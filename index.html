@@ -70,6 +70,11 @@
   #help{font-size:13px; line-height:1.7; color:#6b5138; margin-top:12px;
     background:var(--panel); border:2px solid var(--border); border-radius:12px; padding:10px 14px;}
   #help b{color:var(--ink);}
+  .genreBlock{margin-top:12px; text-align:left;}
+  .genreBlock .glabel{display:block; font-size:13px; font-weight:700; color:#7a5c3e; margin-bottom:5px;}
+  .stageBtn.cleared{border-color:var(--accent2); background:#e6f4f1;}
+  #progressLabel{font-size:14px; font-weight:700; color:var(--accent2); margin-top:8px;}
+  #overlayBtns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
 </style>
 </head>
 <body>
@@ -84,9 +89,9 @@
   <div class="selectBlock">
     <span class="label">遊び方</span>
     <div class="btnRow" id="openingModeRow">
-      <button data-mode="solo" class="openingModeBtn active">ひとりで切替</button>
-      <button data-mode="local2" class="openingModeBtn">ふたり（同じ画面）</button>
-      <button data-mode="online" class="openingModeBtn">オンライン</button>
+      <button data-mode="local2" class="openingModeBtn active">ふたり（同じ画面）</button>
+      <button data-mode="online" class="openingModeBtn">オンライン（2〜6人）</button>
+      <button data-mode="practice" class="openingModeBtn" id="openingPracticeBtn" style="display:none;">練習（切替）</button>
     </div>
   </div>
   <div class="selectBlock">
@@ -100,8 +105,9 @@
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label">ステージ</span>
-    <div class="btnRow" id="openingStageRow"></div>
+    <span class="label">ステージ（全40面・10ジャンル×4面）</span>
+    <div id="progressLabel"></div>
+    <div id="openingStageRow"></div>
   </div>
   <button id="startBtn" class="big">スタート</button>
   <div class="credit">Studio Hot Buns @ YNGMT</div>
@@ -125,18 +131,21 @@
     <div id="overlay">
       <div id="overlayTitle"></div>
       <div id="overlayText"></div>
-      <button id="overlayBtn" class="big"></button>
+      <div id="overlayBtns">
+        <button id="overlayBtn" class="big"></button>
+        <button id="overlayBtn2">ステージ選択へ戻る</button>
+      </div>
     </div>
   </div>
   <div id="statusBar"></div>
 
   <div class="row" id="modeRow">
     <span class="label">遊び方</span>
-    <button data-mode="solo" class="modeBtn active">ひとりで切替</button>
-    <button data-mode="local2" class="modeBtn">ふたり（同じ画面）</button>
+    <button data-mode="local2" class="modeBtn active">ふたり（同じ画面）</button>
     <button data-mode="online" class="modeBtn">オンライン</button>
+    <button data-mode="practice" class="modeBtn" id="practiceBtn" style="display:none;">練習（切替）</button>
     <button id="restartBtn">リスタート（R）</button>
-    <button id="dropKeyBtn">カギを置く（S）</button>
+    <button id="dropKeyBtn">カギを置く（F）</button>
     <button id="toOpeningBtn">オープニングへ戻る</button>
   </div>
 
@@ -145,7 +154,7 @@
     <input id="roomCodeInput" maxlength="6" placeholder="部屋コード" autocomplete="off">
     <button id="joinRoomBtn">部屋に入る</button>
     <button id="copyInviteBtn" disabled>招待リンクをコピー</button>
-    <div id="onlineStatus">オンラインでは、部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数に満たない猫はホストが切替で操作できます。</div>
+    <div id="onlineStatus">オンラインでは、部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。</div>
   </div>
 
   <div class="row" id="stampRow">
@@ -163,16 +172,19 @@
       <button class="touchBtn" id="touchRight" aria-label="右">▶</button>
     </div>
     <div class="touchGroup">
-      <button class="touchBtn wide" id="touchSwitch">猫を切替</button>
+      <button class="touchBtn wide" id="touchSwitch" style="display:none;">猫を切替</button>
+      <button class="touchBtn" id="touchDown" aria-label="しゃがむ">▼</button>
       <button class="touchBtn" id="touchJump" aria-label="ジャンプ">▲</button>
     </div>
   </div>
 
   <div id="help">
-    <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でカギを置く。2Pは ← / → で移動、↑ でジャンプ、↓ でカギを置く。
-    「ひとりで切替」では Tab キーか「猫を切替」ボタンで操作する猫を替えます（▼が付いた猫）。
-    スマホでは画面のボタンで操作します。<br>
-    <b>ルール</b>：カギを取って扉の鍵を開け、<b>全員</b>が扉に入るとクリアです。
+    <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。
+    2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。
+    スマホでは画面のボタンで操作します（▼がしゃがむボタン）。<br>
+    <b>ルール</b>：どの面も<b>人数分の同時協力</b>が必要です。肉球ボタンや肉球マークは、
+    全員が同時に乗ってしゃがみ（↓長押し）続けないと開きません。カギの欠片は1匹1個までで、
+    全員分を制限時間内に扉へ運びます。扉が開いたら、扉の前で<b>全員同時にしゃがむ</b>と入室してクリアです。
     猫の上には乗れますが、乗られている猫はジャンプできません。横から押すこともできます。
     離れるほど画面が引いて全体が見え、近づくと寄ります。失敗すると少し自由に動ける時間のあと、ステージの最初（最終面はチェックポイント）に戻ります。
     人数（2〜6匹）でステージの形と攻略の仕方が変わります。
@@ -185,7 +197,7 @@
 /* ================= 定数 ================= */
 const CAT_W = 46, CAT_H = 42;
 const GRAVITY = 1800, JUMP_VEL = 800, MOVE_SPEED = 270;
-const STAGE_COUNT = 9;
+const STAGE_COUNT = 40;
 const STAMPS = ['待って','いくよ','3・2・1・GO','ごめん','ナイス'];
 const CAT_STYLES=[
   {body:'#e8a05c', belly:'#fbe3c2', stripe:'#c47b3a', ear:'#f4b183', name:'茶トラ'},
@@ -199,262 +211,381 @@ const CAT_STYLES=[
 /* ================= ステージ定義 =================
    buildStage(index, playerCount): 人数（2〜6匹）ごとにレイアウトそのものが
    違うよう、足場・ボタン・物体・カギ・扉の配置を人数で組み替える。 */
+/* ================= ステージ定義（全40面・10ジャンル×4面） =================
+   設計原則: どの面も「猫の数だけの同時行動」なしにはクリアできない。
+   - 肉球ボタン／肉球マーク: 全員が同時に乗ってしゃがみ（↓長押し）続ける
+   - カギの欠片: 猫の数だけあり、1匹1個まで。制限時間内に全員分を扉へ
+   - 順番肉球: 制限時間内に別々の猫が順番に踏む（同じ猫の連続は無効）
+   - リフト定員ちょうど（全員乗車）＋全員一致の操縦、同時押し運搬（人数分）
+   - 扉の入室も全員同時にしゃがむ必要がある（stepSim 側）
+   人数（2〜6匹）ごとに、ボタンの数と位置、欠片の置き場所、足場、棚の高さ
+   などのレイアウトそのものが変わる。 */
+const GENRES=[
+  {name:'積む',          desc:'積み重なって高い所へ'},
+  {name:'同時ボタン',    desc:'全員同時に肉球ボタンを押す'},
+  {name:'ロープ',        desc:'しっぽリボンでつながる'},
+  {name:'毛玉',          desc:'大きな毛玉を全員で押す'},
+  {name:'リフト',        desc:'洗濯かごバルーンは定員ちょうど'},
+  {name:'ひなた',        desc:'日向の中だけ足場が現れる'},
+  {name:'段ボール',      desc:'箱に入って運ばれる'},
+  {name:'信号・見張り',  desc:'見られている間は動けない'},
+  {name:'重いカギと欠片',desc:'重い欠片を全員で運ぶ'},
+  {name:'総集編',        desc:'今までの協力の組み合わせ'}
+];
+const STAGE_TITLES=[
+  '積むことを覚える','棚の上の欠片たち','全員マークで橋を架ける','てっぺんの合図',
+  '離れることを覚える','両端同時ボタン','高さの違うボタン','充電ダッシュ',
+  'しっぽリボン、からまって','アンカーとぶら下がり','絡まる柱の向こう','リボン全員マーク',
+  'ころころ毛玉、坂道注意','全員押しの大きな毛玉','毛玉ふたつ、巣ふたつ','坂道の受け止め役',
+  '洗濯かごバルーン','定員ちょうどで浮く','全員一致の操縦','雲の上の欠片',
+  'ひなたの列車','光の中の欠片','順番肉球の渡河','ふたつの日向',
+  '段ボール宅配便','犬の前を箱で通過','全員押しの宅配便','大きな箱、小さな箱',
+  '声を合わせる','見張りの順番肉球','犬と見張りの間','静止の全員マーク',
+  '重い欠片を運ぶ','制限時間の配達','高所の重い欠片','最後の配達便',
+  '月明かりの屋根裏','リボンと毛玉','ひなたと段ボール','みんなの卒業式'
+];
 function P(x,y,w,h,kind){ return {x:x,y:y,w:w,h:h,kind:kind||'shelf'}; }
 function spawnRow(n,x,y,gap){ const s=[]; for(let i=0;i<n;i++) s.push({x:x+i*(gap||86),y:y}); return s; }
 function baseStage(o){
   return Object.assign({
-    width:1600, height:720, killY:900, platforms:[], spawns:[],
-    keys:[], door:{x:36,y:522,w:78,h:118}, buttons:[], bridge:null,
+    width:1900, height:720, killY:980, platforms:[], spawns:[],
+    keys:[], door:{x:1700,y:522,w:78,h:118}, buttons:[], bridge:null, bridgeOpen:false,
+    marks:[], seqPads:[], seqWindow:2.6, shardWindow:0, bridgeTime:9,
     watcher:null, rope:null, balls:[], nests:[], lifts:[], sun:null,
-    boxes:[], dog:null, spikes:[], checkpoints:[], hint:''
+    boxes:[], dog:null, spikes:[], checkpoints:[], hint:'', genre:0, variant:0
   }, o);
 }
-function buildStage(index, playerCount){
-  const n = Math.max(2, Math.min(6, playerCount||2));
-  if(index===0){
-    // 積む段数が人数で増え、棚の位置と幅、中継足場が変わる
-    const shelfTop = 640 - 154 - (n-1)*CAT_H;      // 全員積んで跳ぶと届く高さ（余裕24px）
-    const shelfX = 640 + (n-2)*70, shelfW = 300 + n*36;
-    const plats=[P(-40,640,1700,120,'floor'), P(shelfX,shelfTop,shelfW,24,'shelf')];
-    if(n>=4) plats.push(P(shelfX-260,640-(n-2)*CAT_H-60,150,20,'step')); // 中継足場
-    if(n>=5) plats.push(P(240,470,170,20,'step'));
-    if(n>=6) plats.push(P(shelfX+shelfW+60,520,150,20,'step'));
-    return baseStage({
-      name:'ステージ1「積むことを覚える」',
-      objective:'高い棚の上のカギを、積み重なって取ろう。扉は右下。',
-      hint:n+'匹なら'+n+'段積みで棚に届くよ',
-      width:1500+(n-2)*90, platforms:plats, spawns:spawnRow(n,140,560),
-      keys:[{x:shelfX+shelfW/2-17,y:shelfTop-46}],
-      door:{x:1330+(n-2)*90,y:522,w:78,h:118}
-    });
+/* 同時協力ゲートの配置: points は {x,y} の配列（y は足場の上面） */
+function gateButtons(points){ return points.map(p=>({x:p.x,y:p.y,w:64,pressed:false})); }
+function gateMarks(points){ return points.map(p=>({x:p.x,y:p.y,w:64,lit:false})); }
+function gatePads(points){ return points.map((p,i)=>({x:p.x,y:p.y,w:64,order:i,lit:false})); }
+/* 横一列に n 個のゲート点を置く。elevated=true なら高さを交互に変え足場も足す */
+function gateRow(st,n,x0,x1,y,elevated){
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const x=n===1?x0:x0+(x1-x0)*i/(n-1);
+    const yy=(elevated&&i%2===1)?y-118:y;
+    if(elevated&&i%2===1) st.platforms.push(P(x-28,yy,120,20,'step'));
+    pts.push({x:x, y:yy});
   }
-  if(index===1){
-    // ボタン数＝人数、谷の幅と棚の高さ、段の数が人数で変わる
-    const gapW = 420 + (n-2)*90;                    // 谷の幅
-    const rightX = 1000 + gapW;
-    const shelfTop = 640 - 150 - (n-1)*30;
-    const buttons=[];
-    for(let i=0;i<n;i++) buttons.push({x:120+i*(760/Math.max(1,n-1)),y:640,w:64,pressed:false});
-    const plats=[
-      P(-40,640,1040,120,'floor'),
-      P(rightX,640,980,120,'floor'),
-      P(950,800,gapW+160,80,'pitfloor'),
-      P(820,735,130,20,'step'),
-      P(rightX+430,shelfTop,340,24,'shelf')
-    ];
-    if(n>=4) plats.push(P(rightX+120,520,150,20,'step'));
-    if(n>=5) plats.push(P(1000+gapW/2-70,760,140,20,'step')); // 谷底の中継段
-    if(n>=6) plats.push(P(rightX+820,500,140,20,'step'));
-    return baseStage({
-      name:'ステージ2「離れることを覚える」',
-      objective:'離れた肉球ボタンを同時に踏むと橋が架かる。カギは右の棚、扉は左端。',
-      hint:n+'匹なら肉球ボタン'+n+'個を同時に踏もう',
-      width:rightX+980, killY:980, platforms:plats, spawns:spawnRow(n,150,560),
-      keys:[{x:rightX+580,y:shelfTop-46}],
-      door:{x:36,y:522,w:78,h:118},
-      buttons:buttons,
-      bridge:{x:1000,y:640,w:gapW,h:22,on:false,anim:0}
-    });
+  return pts;
+}
+function shard(x,y,heavy){ return {x:x,y:y,shard:true,heavy:!!heavy}; }
+function keyAt(x,y,heavy){ return {x:x,y:y,heavy:!!heavy}; }
+/* 左右反転（扉が左側の面用） */
+function flipStage(st){
+  const W=st.width;
+  const fx=(x,w)=>W-x-(w||0);
+  st.platforms.forEach(p=>{ p.x=fx(p.x,p.w); });
+  st.spawns.forEach(s=>{ s.x=fx(s.x,CAT_W); });
+  st.keys.forEach(k=>{ k.x=fx(k.x,34); });
+  st.door.x=fx(st.door.x,st.door.w);
+  st.buttons.forEach(b=>{ b.x=fx(b.x,b.w); });
+  st.marks.forEach(m=>{ m.x=fx(m.x,m.w); });
+  st.seqPads.forEach(m=>{ m.x=fx(m.x,m.w); });
+  if(st.bridge) st.bridge.x=fx(st.bridge.x,st.bridge.w);
+  st.balls.forEach(b=>{ b.x=fx(b.x,b.r*2); });
+  st.nests.forEach(b=>{ b.x=fx(b.x,b.w); });
+  st.lifts.forEach(l=>{ l.x=fx(l.x,l.w); });
+  st.boxes.forEach(b=>{ b.x=fx(b.x,b.w); });
+  st.spikes.forEach(s=>{ s.x=fx(s.x,s.w); });
+  if(st.watcher){ st.watcher.zoneX=fx(st.watcher.zoneX,st.watcher.zoneW);
+    st.watcher.eyeX=st.watcher.zoneX+st.watcher.zoneW/2; }
+  if(st.dog){ st.dog.zoneX=fx(st.dog.zoneX,st.dog.zoneW);
+    st.dog.x=st.dog.zoneX+st.dog.zoneW/2; }
+  if(st.sun){ const a=fx(st.sun.maxX,0), b=fx(st.sun.minX,0);
+    st.sun.minX=a; st.sun.maxX=b; }
+  st.checkpoints=st.checkpoints.map(x=>fx(x,0)).sort((a,b)=>a-b);
+  return st;
+}
+/* 骨格: 左の床 ― 谷（橋）― 右の床（扉）。谷底から戻れる段つき */
+function skeleton(n,v,opt){
+  opt=opt||{};
+  const A=opt.leftW||(880+v*60+n*36);          // 左の床の幅
+  const pit=opt.pitW||(330+v*46+n*24);          // 谷の幅
+  const R=opt.rightW||(760+v*40);               // 右の床の幅
+  const W=A+pit+R;
+  const plats=[P(-40,640,A+40,120,'floor'), P(A+pit,640,R+40,120,'floor')];
+  if(!opt.water){
+    plats.push(P(A-30,800,pit+60,80,'pitfloor'));
+    plats.push(P(A+16,728,124,20,'step'));
+    plats.push(P(A+pit-140,728,124,20,'step'));
   }
-  if(index===2){
-    // 絨毯区間の長さ、目の位置、棚と中継足場が人数で変わる
-    const zoneW = 640 + (n-2)*130;
-    const shelfX = 560 + zoneW + 220;
-    const plats=[P(-40,640,shelfX+560,120,'floor'), P(shelfX,440-(n-2)*14,340,24,'shelf')];
-    if(n>=3) plats.push(P(300,500,140,20,'step'));
-    if(n>=4) plats.push(P(560+zoneW/2-70,470,140,20,'step')); // 絨毯の真ん中の避難足場
-    if(n>=5) plats.push(P(560+zoneW+40,540,130,20,'step'));
-    if(n>=6) plats.push(P(shelfX+380,520,140,20,'step'));
-    return baseStage({
-      name:'ステージ3「声を合わせる」',
-      objective:'見張りの目が開いている間、絨毯の上で動くと見つかる。閉じている間に進もう。',
-      hint:n>=4?'真ん中の足場で一息つけるよ':'目が閉じたら一気に進もう',
-      width:shelfX+560, platforms:plats, spawns:spawnRow(n,120,560),
-      keys:[{x:shelfX+150,y:440-(n-2)*14-46}],
-      door:{x:36,y:522,w:78,h:118},
-      watcher:{zoneX:560,zoneW:zoneW,eyeX:560+zoneW/2,eyeY:250,
-               closed:2.6,warn:0.7,open:2.2}
-    });
-  }
-  if(index===3){
-    // しっぽリボン連結。洗面台の幅、ボタンの数、小島、柱、棚が人数で変わる
-    const pitW = 380 + (n-2)*110;
-    const rightX = 760 + pitW;
-    const shelfTop = 640 - 160 - (n-1)*26;
-    const plats=[
-      P(-40,640,800,120,'floor'),
-      P(rightX,640,900,120,'floor'),
-      P(rightX+380,shelfTop,330,24,'shelf')
-    ];
-    const buttons=[{x:760+pitW/2-32,y:820,w:64,pressed:false}];
-    plats.push(P(760+pitW/2-75,820,150,20,'step'));   // ぶら下がり先の小足場
-    if(n>=3){ buttons.push({x:760+90,y:820,w:64,pressed:false});
-              plats.push(P(760+40,820,150,20,'step')); }
-    if(n>=4) plats.push(P(760+pitW/2-80,560,160,20,'step')); // 中央の小島
-    if(n>=5) plats.push(P(rightX-170,430,44,210,'pillar'));  // リボンが絡む柱
-    if(n>=6){ buttons.push({x:rightX-190,y:820,w:64,pressed:false});
-              plats.push(P(rightX-240,820,150,20,'step')); }
-    return baseStage({
-      name:'ステージ4「しっぽリボン、からまって」',
-      objective:'全員リボンでつながっている。ぶら下がって肉球ボタンを踏み、橋を架けよう。水に落ちると失敗。',
-      hint:n>=6?'両端のボタンと中央、3役に分かれよう':(n>=3?'ボタンは全部同時に踏もう':'1匹がアンカー、1匹がぶら下がろう'),
-      width:rightX+900, killY:860, platforms:plats, spawns:spawnRow(n,130,560),
-      keys:[{x:rightX+520,y:shelfTop-46}],
-      door:{x:36,y:522,w:78,h:118},
-      buttons:buttons,
-      bridge:{x:760,y:640,w:pitW,h:22,on:false,anim:0},
-      rope:{len:300-(n-2)*14}
-    });
-  }
-  if(index===4){
-    // 毛玉。坂の段数、毛玉と巣の数、溝の幅が人数で変わる（完全オリジナル）
-    const ditchW = 240 + (n-2)*60;
-    const rightX = 900 + ditchW;
-    const ballCount = n<=3?1:(n<=5?2:3);
-    const balls=[], nests=[];
-    for(let i=0;i<ballCount;i++){
-      balls.push({x:330+i*150,y:560,r:30,maxR:52});
-      nests.push({x:rightX+330+i*230,y:596,w:110,h:44,filled:false});
-    }
-    const plats=[
-      P(-40,640,940,120,'floor'),
-      P(rightX,640,1250,120,'floor'),
-      P(880,790,ditchW+140,70,'pitfloor'),
-      P(rightX-130,720,120,20,'step'),
-      P(rightX+760,450-(n-2)*12,320,24,'shelf')
-    ];
-    if(n>=3) plats.push(P(560,545,170,20,'step'));       // 受け止め用の段
-    if(n>=4) plats.push(P(rightX+120,520,150,20,'step'));
-    if(n>=5) plats.push(P(900+ditchW/2-80,700,160,20,'step'));
-    if(n>=6) plats.push(P(rightX+560,560,150,20,'step'));
-    return baseStage({
-      name:'ステージ5「ころころ毛玉、坂道注意」',
-      objective:'毛玉を押して溝を渡し、巣に入れると橋が架かる。転がすと毛玉は少し大きくなるよ。',
-      hint:ballCount>1?'毛玉'+ballCount+'個を全部巣へ入れよう':'押す役と受け止める役に分かれよう',
-      width:rightX+1250, killY:980, platforms:plats, spawns:spawnRow(n,120,560),
-      keys:[{x:rightX+900,y:450-(n-2)*12-46}],
-      door:{x:36,y:522,w:78,h:118},
-      balls:balls, nests:nests,
-      bridge:{x:900,y:640,w:ditchW,h:22,on:false,anim:0}
-    });
-  }
-  if(index===5){
-    // 洗濯かごバルーン。吹き抜けの高さ、止まり木、かごの台数と定員が人数で変わる
-    const topY = 190 - (n-2)*8;
-    const liftCount = n>=4?2:1;
-    const lifts=[];
-    for(let i=0;i<liftCount;i++){
-      lifts.push({id:'lift'+i,x:620+i*560,y:560,w:190,h:26,minY:topY+120,maxY:560,
-                  cap:Math.max(1,Math.ceil(n/(liftCount+1))),kind:'lift'});
-    }
-    const plats=[
-      P(-40,640,1900,120,'floor'),
-      P(60,topY,330,24,'shelf'),                 // 扉の足場（左上）
-      P(1330,topY,360,24,'shelf')                // カギの棚（右上）
-    ];
-    if(n>=3) plats.push(P(430,420,150,20,'step'));
-    if(n>=4) plats.push(P(900,400,160,20,'step'));
-    if(n>=5) plats.push(P(1180,500,140,20,'step'));
-    if(n>=6) plats.push(P(700,300,150,20,'step'));
-    return baseStage({
-      name:'ステージ6「洗濯かごバルーン」',
-      objective:'風船かごは乗った数で浮き沈みし、乗員の左右入力で横に動く。カギは右上、扉は左上。',
-      hint:'かごの定員は'+lifts[0].cap+'匹。乗り降りで高さ、左右で進路を調整しよう',
-      width:1860, height:720, killY:900, platforms:plats, spawns:spawnRow(n,150,560),
-      keys:[{x:1480,y:topY-46,heavy:n>=5}],
-      door:{x:150,y:topY-118,w:78,h:118},
-      lifts:lifts
-    });
-  }
-  if(index===6){
-    // ひなたの列車。足場の列数、光の帯の数と幅が人数で変わる（完全オリジナル）
-    const rows = n>=3?2:1;
-    const plats=[P(-40,640,520,120,'floor')];
-    const sunPlats=[];
-    const cols = 6 + (n-2);
-    for(let i=0;i<cols;i++){
-      sunPlats.push(P(560+i*190,520-(i%2)*70,140,20,'sun'));
-      if(rows===2) sunPlats.push(P(650+i*190,380-(i%2)*50,140,20,'sun'));
-    }
-    const rightX = 560 + cols*190 + 60;
-    plats.push(P(rightX,640,760,120,'floor'));
-    plats.push(P(rightX+300,450-(n-2)*10,320,24,'shelf'));
-    if(n>=5) plats.push(P(rightX-40,520,150,20,'step')); // 全員集合足場
-    return baseStage({
-      name:'ステージ7「ひなたの列車」',
-      objective:'日向の中の肉球足場だけが実体化する。光の移動に合わせて渡ろう。水に落ちると失敗。',
-      hint:n>=4?'光は2帯。左右から同時に足場を出そう':'光の中の猫が足場を出すよ',
-      width:rightX+760, killY:800,
-      platforms:plats.concat(sunPlats), spawns:spawnRow(n,110,560,72),
-      keys:[{x:rightX+440,y:450-(n-2)*10-46}],
-      door:{x:36,y:522,w:78,h:118},
-      sun:{bandW:n>=6?430:340, bands:n>=4?2:1, speed:95+(n-2)*8,
-           minX:420, maxX:rightX+120}
-    });
-  }
-  if(index===7){
-    // 段ボール宅配便。箱の数と大きさ、犬の数、トゲ帯が人数で変わる（完全オリジナル）
-    const boxCount = n<=2?1:(n<=4?2:3);
-    const boxes=[];
-    for(let i=0;i<boxCount;i++){
-      const big = (n>=5 && i===0);
-      boxes.push({x:430+i*210,y:big?540:556,w:big?120:84,h:big?100:84,
-                  cap:big?2:1,need:big?2:1});
-    }
-    const spikeW = 300 + (n-2)*70;
-    const plats=[
-      P(-40,640,2400,120,'floor'),
-      P(1760,450-(n-2)*12,330,24,'shelf')
-    ];
-    if(n>=3) plats.push(P(700,500,150,20,'step'));
-    if(n>=4) plats.push(P(1250,480,150,20,'step'));
-    if(n>=6) plats.push(P(2050,540,150,20,'step'));
-    return baseStage({
-      name:'ステージ8「段ボール宅配便」',
-      objective:'箱に入った猫は犬にも画鋲にも見つからない。箱のそばで止まると入れて、ジャンプで出られる。押して運ぼう。',
-      hint:n>=5?'大きい箱は2匹で押そう':'入る役と押す役に分かれよう',
-      width:2360, platforms:plats, spawns:spawnRow(n,110,560,72),
-      keys:[{x:1900,y:450-(n-2)*12-46}],
-      door:{x:36,y:522,w:78,h:118},
-      boxes:boxes,
-      dog:{zoneX:820,zoneW:760+(n-2)*90,x:1150+(n-2)*40,y:640,
-           closed:3.0,warn:0.7,open:2.0,second:n>=4},
-      spikes:[{x:980,y:616,w:spikeW,h:24}]
-    });
-  }
-  // ステージ9「月明かりの屋根裏」: 毛玉→月明かり足場→段ボール→積み。重いカギとチェックポイント
-  const keys=[{x:300,y:594,heavy:true}];
-  if(n>=5) keys.push({x:420,y:594,heavy:true});
-  const plats=[
-    P(-40,640,980,120,'floor'),                    // 区間1 毛玉
-    P(1180,640,420,120,'floor'),
-    P(1180,790,560,70,'pitfloor'),
-    P(2350,640,760,120,'floor'),                   // 区間3 段ボール
-    P(3180,640,900,120,'floor'),                   // 最終 積みと扉
-    P(3480,640-150-(n-1)*24,340,24,'shelf')
-  ];
-  const sunPlats=[];
-  const cols=4+(n-2);
-  for(let i=0;i<cols;i++) sunPlats.push(P(1680+i*165,520-(i%2)*70,135,20,'sun'));
-  if(n>=4) plats.push(P(700,500,150,20,'step'));
-  if(n>=6) plats.push(P(3300,500,150,20,'step'));
-  return baseStage({
-    name:'ステージ9「月明かりの屋根裏」',
-    objective:'重いカギを持つとジャンプが低くなる。毛玉、月明かりの足場、段ボールを乗り継いで、最後は積んで扉へ。',
-    hint:n>=5?'重いカギは2個。運搬役と補助役に分かれよう':'カギ持ちをみんなで助けよう',
-    width:4080, killY:880,
-    platforms:plats.concat(sunPlats), spawns:spawnRow(n,110,560,72),
-    keys:keys,
-    door:{x:3560,y:640-150-(n-1)*24-118,w:78,h:118},
-    balls:[{x:560,y:560,r:30,maxR:50}],
-    nests:[{x:1280,y:596,w:110,h:44,filled:false}],
-    bridge:{x:940,y:640,w:240,h:22,on:false,anim:0},
-    sun:{bandW:360,bands:1,speed:90,minX:1500,maxX:2450},
-    boxes:[{x:2520,y:556,w:84,h:84,cap:1,need:1}],
-    dog:{zoneX:2620,zoneW:520,x:2880,y:640,closed:3.0,warn:0.7,open:2.0,second:false},
-    spikes:[{x:2720,y:616,w:280,h:24}],
-    checkpoints:[1180,2350,3180]
+  const st=baseStage({
+    width:W, killY:opt.water?826:980, platforms:plats,
+    spawns:spawnRow(n,110,560,72),
+    door:{x:W-150,y:522,w:78,h:118},
+    bridge:{x:A,y:640,w:pit,h:22,on:false,anim:0},
+    bridgeOpen:!!opt.bridgeOpen, bridgeTime:opt.bridgeTime||9
   });
+  st.leftW=A; st.pitW=pit; st.rightX=A+pit;
+  return st;
+}
+function finish(st,genre,v,n,objective,hint){
+  st.genre=genre; st.variant=v;
+  st.name=(genre*4+v+1)+'「'+STAGE_TITLES[genre*4+v]+'」';
+  st.objective=objective;
+  st.hint=hint;
+  if(v%2===1&&st.flip!==false) flipStage(st);
+  return st;
+}
+function buildStage(index, playerCount){
+  const n=Math.max(2,Math.min(6,playerCount||2));
+  const g=Math.floor(index/4), v=index%4;
+  const gateKinds=['marks','buttons','seq','marks'];
+  /* ---------- ジャンル1: 積む ---------- */
+  if(g===0){
+    const st=skeleton(n,v,{});
+    const shelfTop=640-154-(n-1)*CAT_H;   // 全員積んで跳ぶと届く高さ
+    const shelfX=430+(n-2)*40+v*30;
+    st.platforms.push(P(shelfX,shelfTop,320,24,'shelf'));
+    for(let i=0;i<n-1;i++)  // 段々の棚（人数で段数が変わる）
+      st.platforms.push(P(190+i*150,640-96-i*54,140,20,'step'));
+    if(v>=2) st.platforms.push(P(st.rightX+150,470-(n-2)*16,300,24,'shelf'));
+    // 欠片 n 個: てっぺん1個＋段々の棚と床に残り
+    st.keys.push(shard(shelfX+140,shelfTop-46));
+    for(let i=0;i<n-1;i++){
+      if(i<n-2||v===0) st.keys.push(shard(230+i*150,640-96-i*54-46));
+      else st.keys.push(shard(st.rightX+250,470-(n-2)*16-46));
+    }
+    st.shardWindow=14-v*2;
+    // 全員マークで橋を架ける（v=1 はボタン、v=2 は順番肉球）
+    const pts=gateRow(st,n,150,st.leftW-190,640,v>=2);
+    if(v===1) st.buttons=gateButtons(pts);
+    else if(v===2){ st.seqPads=gatePads(pts); st.seqWindow=3.4; }
+    else st.marks=gateMarks(pts);
+    return finish(st,g,v,n,
+      '積み重なって棚のカギの欠片を集めよう。欠片は'+n+'個、1匹1個まで。橋は全員同時の合図で架かる。',
+      n+'匹なら'+n+'段積み。マークは全員同時にしゃがんで光らせよう');
+  }
+  /* ---------- ジャンル2: 同時ボタン ---------- */
+  if(g===1){
+    const st=skeleton(n,v,{bridgeTime:11-v});
+    const pts=gateRow(st,n,150,st.leftW-190,640,v>=1);
+    st.buttons=gateButtons(pts);
+    // 橋の先: 棚の上に欠片 n 個（人数で棚の高さと数が変わる）
+    const shelfTop=640-150-(n-1)*26-v*12;
+    st.platforms.push(P(st.rightX+170,shelfTop,430,24,'shelf'));
+    for(let i=0;i<n;i++)
+      st.keys.push(shard(st.rightX+220+i*(360/Math.max(1,n-1)),shelfTop-46));
+    st.shardWindow=13-v*2;
+    if(v>=2) st.platforms.push(P(st.rightX+60,520,140,20,'step'));
+    if(v>=3) st.spikes.push({x:st.rightX+120,y:616,w:150,h:24});
+    return finish(st,g,v,n,
+      '肉球ボタン'+n+'個を全員同時に踏んでしゃがみ続けると橋が充電される。橋が消える前に全員で渡ろう。',
+      'ボタンの上で全員同時に↓長押し。1匹でも離すと充電が減るよ');
+  }
+  /* ---------- ジャンル3: ロープ ---------- */
+  if(g===2){
+    const st=skeleton(n,v,{water:true,leftW:760+v*50+n*30});
+    st.rope={len:308-(n-2)*16-v*10};
+    // 谷の上の小足場にゲート点（ぶら下がって届く位置）
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const x=st.leftW+30+(st.pitW-120)*i/Math.max(1,n-1);
+      const y=640-((i%2)?118:0);
+      if(i%2) st.platforms.push(P(x-28,y,120,20,'step'));
+      else st.platforms.push(P(x-28,640,120,20,'step'));
+      pts.push({x:x,y:y});
+    }
+    if(v===1||v===3) st.buttons=gateButtons(pts); else st.marks=gateMarks(pts);
+    if(v>=2) st.platforms.push(P(st.leftW+st.pitW/2-22,420,44,220,'pillar'));
+    const shelfTop=640-150-(n-1)*24;
+    st.platforms.push(P(st.rightX+200,shelfTop,360,24,'shelf'));
+    st.keys.push(keyAt(st.rightX+360,shelfTop-46));
+    if(v>=2){ // 欠片方式に切り替え
+      st.keys=[]; st.shardWindow=13;
+      for(let i=0;i<n;i++)
+        st.keys.push(shard(st.rightX+230+i*(300/Math.max(1,n-1)),shelfTop-46));
+    }
+    return finish(st,g,v,n,
+      '全員リボンでつながっている。谷の上の合図を全員同時に決めて橋を架けよう。水に落ちると失敗。',
+      'アンカー役とぶら下がり役に分かれて、全員同時にしゃがもう');
+  }
+  /* ---------- ジャンル4: 毛玉 ---------- */
+  if(g===3){
+    const st=skeleton(n,v,{leftW:980+v*60+n*30});
+    const ballCount=v>=2?2:1;
+    for(let i=0;i<ballCount;i++){
+      st.balls.push({x:360+i*240,y:548,r:34+v*3,maxR:56,need:n});
+      st.nests.push({x:st.leftW-250+i*0,y:596,w:120,h:44,filled:false});
+      if(i>0) st.nests[i].x=st.leftW-470;
+    }
+    if(v>=1) st.platforms.push(P(560,540,180,20,'step'));   // 受け止め段
+    if(v>=3) st.spikes.push({x:640,y:616,w:200+(n-2)*50,h:24});
+    const shelfTop=640-150-(n-1)*24;
+    st.platforms.push(P(st.rightX+200,shelfTop,360,24,'shelf'));
+    st.keys=[];
+    st.shardWindow=13-v;
+    for(let i=0;i<n;i++)
+      st.keys.push(shard(st.rightX+230+i*(300/Math.max(1,n-1)),shelfTop-46));
+    return finish(st,g,v,n,
+      '大きな毛玉は'+n+'匹全員で同時に押さないと動かない。巣に入れると橋が架かる。',
+      '全員で同じ方向へ押し続けよう。1匹でも欠けると止まるよ');
+  }
+  /* ---------- ジャンル5: リフト ---------- */
+  if(g===4){
+    const W=1960+v*80;
+    const topY=200-v*14-(n-2)*6;
+    const st=baseStage({
+      width:W, killY:900, flip:false,
+      platforms:[P(-40,640,W+80,120,'floor'),
+                 P(60,topY,360,24,'shelf'),
+                 P(W-460,topY,400,24,'shelf')],
+      spawns:spawnRow(n,140,560,72),
+      door:{x:170,y:topY-118,w:78,h:118},
+      lifts:[{id:'lift0',x:640+v*60,y:560,w:210,h:26,minY:topY+130,maxY:560,
+              cap:n,exact:true,kind:'lift'}]
+    });
+    if(v>=1) st.platforms.push(P(470,430,150,20,'step'));
+    if(v>=2) st.platforms.push(P(1080,410,160,20,'step'));
+    if(v>=3) st.platforms.push(P(760,300,150,20,'step'));
+    // 欠片 n 個: 右上の棚と床に分散。全員でかごに乗って運ぶ
+    st.keys=[]; st.shardWindow=16-v*2;
+    for(let i=0;i<n;i++){
+      if(i%2===0) st.keys.push(shard(W-400+i*70,topY-46));
+      else st.keys.push(shard(1150+i*130,594));
+    }
+    return finish(st,g,v,n,
+      '風船かごは定員ちょうど（'+n+'匹全員）が乗ったときだけ浮く。操縦も全員一致で。欠片を左上の扉へ。',
+      '全員乗って、全員同じ方向を押すと進むよ');
+  }
+  /* ---------- ジャンル6: ひなた ---------- */
+  if(g===5){
+    const cols=6+(n-2)+v;
+    const rightX=620+cols*185+60;
+    const st=baseStage({
+      width:rightX+820, killY:826, flip:false,
+      platforms:[P(-40,640,560,120,'floor'),P(rightX,640,860,120,'floor')],
+      spawns:spawnRow(n,110,560,72),
+      door:{x:36,y:522,w:78,h:118},
+      sun:{bandW:(n>=6?440:350)-v*16,bands:(v>=3||n>=5)?2:1,
+           speed:92+v*14+(n-2)*7,minX:460,maxX:rightX+80}
+    });
+    const rows=(n>=3||v>=1)?2:1;
+    for(let i=0;i<cols;i++){
+      st.platforms.push(P(620+i*185,520-(i%2)*70,140,20,'sun'));
+      if(rows===2) st.platforms.push(P(705+i*185,380-(i%2)*50,140,20,'sun'));
+    }
+    st.platforms.push(P(rightX+280,450-(n-2)*10,340,24,'shelf'));
+    // 欠片 n 個を右側に。帰りは順番肉球で橋を架ける
+    st.keys=[]; st.shardWindow=18-v*2;
+    for(let i=0;i<n;i++)
+      st.keys.push(shard(rightX+320+i*(280/Math.max(1,n-1)),450-(n-2)*10-46));
+    st.bridge={x:520,y:640,w:rightX-520,h:22,on:false,anim:0};
+    st.seqPads=gatePads(gateRow(st,n,rightX+90,rightX+640,640,false));
+    st.seqWindow=3.6-v*0.3;
+    return finish(st,g,v,n,
+      '日向の中の足場だけが現れる。欠片'+n+'個を集め、帰りは順番肉球を別々の猫で踏んで橋を架けよう。',
+      '順番肉球は同じ猫の連続は無効。声をかけて交代しよう');
+  }
+  /* ---------- ジャンル7: 段ボール ---------- */
+  if(g===6){
+    const st=skeleton(n,v,{leftW:1180+v*70+n*30});
+    const boxCount=v>=2?2:1;
+    for(let i=0;i<boxCount;i++){
+      const big=(v>=3&&i===0);
+      st.boxes.push({x:430+i*260,y:big?536:552,w:big?124:88,h:big?104:88,
+                     cap:big?2:1,need:Math.max(1,n-(big?2:1))});
+    }
+    st.dog={zoneX:700,zoneW:560+(n-2)*80+v*40,x:980,y:640,
+            closed:3.0,warn:0.7,open:2.0,second:v>=2};
+    st.spikes.push({x:840,y:616,w:280+(n-2)*60+v*30,h:24});
+    // 全員マーク（箱の中の猫も含め全員参加）で橋
+    const pts=gateRow(st,n,150,620,640,v>=1);
+    if(v===1) st.buttons=gateButtons(pts); else st.marks=gateMarks(pts);
+    const shelfTop=640-150-(n-1)*24;
+    st.platforms.push(P(st.rightX+200,shelfTop,360,24,'shelf'));
+    st.keys=[]; st.shardWindow=14-v;
+    for(let i=0;i<n;i++)
+      st.keys.push(shard(st.rightX+230+i*(300/Math.max(1,n-1)),shelfTop-46));
+    return finish(st,g,v,n,
+      '箱に入った猫は犬にも画鋲にも見つからない。箱は残り全員で押して運び、合図は全員同時に。',
+      '入る役と押す役。押す人数が足りないと箱は動かないよ');
+  }
+  /* ---------- ジャンル8: 信号・見張り ---------- */
+  if(g===7){
+    const st=skeleton(n,v,{leftW:1180+v*70+n*36});
+    const zoneW=680+(n-2)*110+v*40;
+    st.watcher={zoneX:420,zoneW:zoneW,eyeX:420+zoneW/2,eyeY:250,
+                closed:3.0-v*0.2,warn:0.7,open:2.0};
+    if(v>=2) st.dog={zoneX:420,zoneW:zoneW,x:420+zoneW-220,y:640,
+                     closed:3.6,warn:0.7,open:1.8,second:false};
+    // 絨毯の上に順番肉球（別々の猫・制限時間）で橋
+    st.seqPads=gatePads(gateRow(st,n,470,420+zoneW-90,640,v>=1));
+    st.seqWindow=4.2-v*0.4;
+    if(v>=1) st.platforms.push(P(420+zoneW/2-75,470,150,20,'step')); // 避難足場
+    const shelfTop=640-150-(n-1)*24;
+    st.platforms.push(P(st.rightX+200,shelfTop,360,24,'shelf'));
+    st.keys=[]; st.shardWindow=14-v;
+    for(let i=0;i<n;i++)
+      st.keys.push(shard(st.rightX+230+i*(300/Math.max(1,n-1)),shelfTop-46));
+    return finish(st,g,v,n,
+      '見張りの目が開いている間、絨毯の上で動くと見つかる。閉じている間に順番肉球を別々の猫で踏もう。',
+      '順番肉球は制限時間つき。目が閉じたら声を合わせて交代しよう');
+  }
+  /* ---------- ジャンル9: 重いカギと欠片 ---------- */
+  if(g===8){
+    const st=skeleton(n,v,{leftW:1020+v*60+n*30});
+    st.checkpoints=[st.rightX];
+    // 重い欠片 n 個を高さの違う棚に
+    st.keys=[]; st.shardWindow=15-v*2;
+    for(let i=0;i<n;i++){
+      const top=640-110-i*46-v*8;
+      const x=240+i*(700/Math.max(1,n-1));
+      st.platforms.push(P(x-40,top,170,20,'step'));
+      st.keys.push(shard(x+40,top-46,true));
+    }
+    const pts=gateRow(st,n,150,st.leftW-190,640,v>=2);
+    if(v===1) st.seqPads=gatePads(pts), st.seqWindow=3.6;
+    else st.marks=gateMarks(pts);
+    if(v>=2) st.spikes.push({x:st.rightX+140,y:616,w:150,h:24});
+    if(v>=3) st.watcher={zoneX:st.rightX+60,zoneW:520,eyeX:st.rightX+320,eyeY:250,
+                         closed:2.8,warn:0.7,open:2.0};
+    return finish(st,g,v,n,
+      '重いカギの欠片'+n+'個を全員で運ぼう。持つとジャンプが低くなる。配達は制限時間内に全員分。',
+      '1匹1個まで。最後の1個を入れてからが勝負だよ');
+  }
+  /* ---------- ジャンル10: 総集編 ---------- */
+  const st=skeleton(n,v,{leftW:1240+v*60+n*30,bridgeTime:10});
+  st.checkpoints=[st.rightX];
+  if(v===0){ // ロープ＋毛玉
+    st.rope={len:312-(n-2)*14};
+    st.balls.push({x:520,y:548,r:36,maxR:58,need:n});
+    st.nests.push({x:st.leftW-260,y:596,w:120,h:44,filled:false});
+  } else if(v===1){ // ひなた＋段ボール
+    st.sun={bandW:380,bands:n>=5?2:1,speed:104+(n-2)*7,minX:500,maxX:st.leftW+200};
+    for(let i=0;i<5+(n-2);i++)
+      st.platforms.push(P(560+i*185,500-(i%2)*70,140,20,'sun'));
+    st.boxes.push({x:380,y:552,w:88,h:88,cap:1,need:Math.max(1,n-1)});
+    st.dog={zoneX:760,zoneW:520+(n-2)*60,x:1020,y:640,closed:3.0,warn:0.7,open:2.0,second:false};
+    st.marks=gateMarks(gateRow(st,n,150,620,640,true));
+  } else if(v===2){ // リフト＋見張り
+    st.lifts.push({id:'lift0',x:620,y:560,w:210,h:26,minY:320,maxY:560,
+                   cap:n,exact:true,kind:'lift'});
+    st.platforms.push(P(560,300,340,24,'shelf'));
+    st.watcher={zoneX:820,zoneW:560+(n-2)*70,eyeX:1100,eyeY:250,
+                closed:2.9,warn:0.7,open:2.0};
+    st.seqPads=gatePads(gateRow(st,n,860,820+560+(n-2)*70-90,640,false));
+    st.seqWindow=4.0;
+  } else { // 全部入り: 順番肉球＋全員マーク＋重い欠片
+    st.seqPads=gatePads(gateRow(st,n,170,760,640,true));
+    st.seqWindow=3.8;
+    st.marks=gateMarks(gateRow(st,n,st.rightX+90,st.rightX+560,640,false));
+    st.spikes.push({x:st.rightX+640,y:616,w:140,h:24});
+  }
+  const shelfTop=640-150-(n-1)*24;
+  st.platforms.push(P(st.rightX+200,shelfTop,380,24,'shelf'));
+  st.keys=[]; st.shardWindow=16-v*2;
+  for(let i=0;i<n;i++)
+    st.keys.push(shard(st.rightX+230+i*(320/Math.max(1,n-1)),shelfTop-46,v>=3));
+  const objs=[
+    'リボンでつながったまま、大きな毛玉を全員で押して巣へ。欠片も全員分運ぼう。',
+    '日向の足場と段ボールと犬。合図は全員同時、欠片は全員分。',
+    '定員ちょうどのリフトで上がり、見張りの下で順番肉球を決めよう。',
+    '順番肉球、全員マーク、重い欠片。今までの協力の総仕上げだよ。'];
+  return finish(st,g,v,n,objs[v],
+    n+'匹全員の同時行動が何度も必要だよ。声を合わせよう');
 }
 const STAGE_NAMES=[];
 for(let i=0;i<STAGE_COUNT;i++) STAGE_NAMES.push(buildStage(i,2).name);
@@ -472,12 +603,17 @@ function newSim(stageIndex, playerCount){
   return {
     stageIndex:stageIndex, stage:st, playerCount:n,
     cats:st.spawns.map((s,i)=>makeCat(i,s)),
-    keys:st.keys.map(k=>({x:k.x,y:k.y,heavy:!!k.heavy,taken:false,carrier:-1,delivered:false})),
-    doorOpen:false, bridgeOn:false,
+    keys:st.keys.map(k=>({x:k.x,y:k.y,ox:k.x,oy:k.y,heavy:!!k.heavy,shard:!!k.shard,
+      taken:false,carrier:-1,delivered:false})),
+    doorOpen:false, bridgeOn:!!st.bridgeOpen, bridgeTimer:st.bridgeOpen?Infinity:0,
+    charge:0, markHold:0, doorHold:0, shardTimer:-1,
+    seq:{next:0,lastCat:-1,timer:0,done:false}, notice:'', noticeUntil:0,
+    gateParts:{buttons:st.buttons.length===0, marks:st.marks.length===0,
+               seq:st.seqPads.length===0, nest:st.nests.length===0},
     phase:'playing', phaseTimer:0, failReason:'', time:0,
     stamps:{}, stampSeq:0,
     balls:st.balls.map(b=>({kind:'ball',x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2,
-      r:b.r,maxR:b.maxR,vx:0,vy:0,ground:false,locked:false,need:1,pushers:0})),
+      r:b.r,maxR:b.maxR,vx:0,vy:0,ground:false,locked:false,need:b.need||1,pushers:0})),
     boxes:st.boxes.map(b=>({kind:'box',x:b.x,y:b.y,w:b.w,h:b.h,cap:b.cap,need:b.need,
       vx:0,vy:0,ground:false,pushers:0})),
     lifts:st.lifts.map(l=>Object.assign({},l,{vy:0,dx:0,dy:0})),
@@ -529,6 +665,14 @@ function fail(sim, reason){
   if(sim.phase!=='playing') return;
   sim.phase='free'; sim.phaseTimer=1.6; sim.failReason=reason;
 }
+function setSimNotice(sim,msg){ sim.notice=msg; sim.noticeUntil=sim.time+2.6; }
+function gateDone(sim){
+  const g=sim.gateParts;
+  return g.buttons&&g.marks&&g.seq&&g.nest;
+}
+function checkDoor(sim){
+  if(sim.keys.every(k=>k.delivered)&&gateDone(sim)) sim.doorOpen=true;
+}
 function showStamp(sim, catIndex, text){
   sim.stampSeq=(sim.stampSeq||0)+1;
   sim.stamps[catIndex]={text:text,until:sim.time+2.4,id:sim.stampSeq};
@@ -541,8 +685,8 @@ function respawnAfterFail(sim){
     const fresh=newSim(idx,n);
     const cpX=sim.stage.checkpoints[cp];
     fresh.cats.forEach((c,i)=>{ c.x=cpX+30+i*72; c.y=520; });
-    fresh.keys.forEach((k,i)=>{ k.x=cpX+30+i*90; k.y=594; });
-    if(cp>=1) fresh.bridgeOn=true;
+    fresh.keys.forEach((k,i)=>{ k.x=cpX+30+i*90; k.y=594; k.ox=k.x; k.oy=k.y; });
+    if(cp>=1){ fresh.bridgeOn=true; fresh.bridgeTimer=Infinity; }
     fresh.checkpoint=cp; fresh.stamps=stamps;
     Object.assign(sim,fresh);
   } else {
@@ -566,8 +710,10 @@ function stepObjects(sim, inputs, dt){
       const inp=inputs[ci]||{};
       const dir=(inp.right?1:0)-(inp.left?1:0);
       if(!dir) return;
-      const nearX = dir>0 ? (c.x+CAT_W>o.x-6 && c.x+CAT_W<o.x+o.w*0.6)
-                          : (c.x<o.x+o.w+6 && c.x>o.x+o.w*0.4);
+      // 後ろに並んで押す猫も数える（人数分の同時押しのため）
+      const reach=6+(o.need||1)*CAT_W;
+      const nearX = dir>0 ? (c.x+CAT_W>o.x-reach && c.x+CAT_W<o.x+o.w*0.6)
+                          : (c.x<o.x+o.w+reach && c.x>o.x+o.w*0.4);
       const nearY = (c.y+CAT_H>o.y+8) && (c.y<o.y+o.h-8);
       if(nearX&&nearY && (o.pushDir===0||o.pushDir===dir)){
         o.pushDir=dir; o.pushers++;
@@ -627,7 +773,9 @@ function stepObjects(sim, inputs, dt){
       }
     });
   });
-  if(sim.nests.length && sim.nests.every(x=>x.filled)) sim.bridgeOn=true;
+  if(sim.nests.length && sim.nests.every(x=>x.filled)){
+    sim.bridgeOn=true; sim.bridgeTimer=Infinity; sim.gateParts.nest=true; checkDoor(sim);
+  }
   // 箱の中の猫を運ぶ／出入り
   sim.cats.forEach((c,ci)=>{
     const inp=inputs[ci]||{};
@@ -672,14 +820,19 @@ function stepLifts(sim, inputs, dt){
       steer+=(inp.right?1:0)-(inp.left?1:0);
     });
     const oldX=l.x;
-    if(steer!==0) l.x=Math.max(60,Math.min(sim.stage.width-l.w-60,
+    // exact（定員ちょうど）のかごは、全乗員が同じ方向を押したときだけ横に動く
+    const unanimous=riders>0&&Math.abs(steer)===riders;
+    if(steer!==0&&(!l.exact||unanimous)) l.x=Math.max(60,Math.min(sim.stage.width-l.w-60,
       l.x+Math.sign(steer)*95*dt));
     l.dx=l.x-oldX;
     if(l.dx!==0) riderCats.forEach(c=>{ c.x+=l.dx; });
     let vy=0;
-    if(riders===0) vy=55;            // 空なら沈んで戻る
-    else if(riders<=l.cap) vy=-95;   // 定員以内で上昇
-    else vy=95;                      // 定員超過で下降
+    if(l.exact){
+      if(riders===l.cap) vy=-95;     // 定員ちょうど（全員乗車）でだけ上昇
+      else vy=70;                    // 足りなければ沈む
+    } else if(riders===0) vy=55;
+    else if(riders<=l.cap) vy=-95;
+    else vy=95;
     const oldY=l.y;
     l.y=Math.max(l.minY,Math.min(l.maxY,l.y+vy*dt));
     l.dy=l.y-oldY; l.dx=0; l.vy=vy; l.riders=riders;
@@ -812,7 +965,8 @@ function stepSim(sim, inputs, dt){
     if(k.carrier<0){
       const kb={x:k.x,y:k.y,w:34,h:34};
       sim.cats.forEach((c,ci)=>{
-        if(k.carrier<0&&!c.entered&&c.inBox<0&&overlap(catBox(c),kb)){
+        const carrying=sim.keys.some(o=>o.carrier===ci);
+        if(k.carrier<0&&!carrying&&!c.entered&&c.inBox<0&&overlap(catBox(c),kb)){
           k.taken=true; k.carrier=ci; c.hasKey=true;
         }
       });
@@ -821,7 +975,7 @@ function stepSim(sim, inputs, dt){
       if(c){ k.x=c.x+CAT_W/2-17; k.y=c.y-40; }
     }
   });
-  // 扉
+  // 扉への配達（欠片は制限時間内に全員分そろわないと戻る）
   const door=sim.stage.door;
   sim.cats.forEach((c,ci)=>{
     if(c.entered||c.inBox>=0) return;
@@ -830,25 +984,131 @@ function stepSim(sim, inputs, dt){
         if(k.carrier===ci&&!k.delivered){
           k.delivered=true; k.carrier=-1; k.taken=false;
           k.x=door.x+door.w/2-17; k.y=door.y+30;
+          if(sim.stage.shardWindow>0&&sim.shardTimer<0&&
+             !sim.keys.every(o=>o.delivered))
+            sim.shardTimer=sim.stage.shardWindow;
         }
       });
       c.hasKey=sim.keys.some(k=>k.carrier===ci);
-      if(sim.keys.every(k=>k.delivered)) sim.doorOpen=true;
-      if(sim.doorOpen&&sim.phase==='playing'){
-        c.entered=true; c.vx=0; c.vy=0;
-      }
+      checkDoor(sim);
     }
   });
-  if(sim.phase==='playing'&&sim.cats.every(c=>c.entered)){
-    sim.phase=(sim.stageIndex>=STAGE_COUNT-1)?'done':'clear';
+  if(sim.shardTimer>=0&&sim.phase==='playing'){
+    if(sim.keys.every(k=>k.delivered)){ sim.shardTimer=-1; }
+    else {
+      sim.shardTimer-=dt;
+      if(sim.shardTimer<0){
+        sim.shardTimer=-1; sim.doorOpen=false;
+        sim.keys.forEach(k=>{
+          if(k.delivered){ k.delivered=false; k.x=k.ox; k.y=k.oy; }
+        });
+        setSimNotice(sim,'欠片が戻ってしまった！制限時間内に全員分を運ぼう');
+      }
+    }
   }
-  // 肉球ボタンと橋
-  if(sim.stage.buttons.length){
-    sim.stage.buttons.forEach(b=>{
-      b.pressed=sim.cats.some(c=>!c.entered&&c.inBox<0&&c.ground&&
-        (c.x+CAT_W)>b.x&&c.x<b.x+b.w&&Math.abs((c.y+CAT_H)-b.y)<10);
+  // 入室: 扉の前で全員が同時にしゃがみ（↓長押し）続けると全員入室
+  if(sim.doorOpen&&sim.phase==='playing'){
+    const zone={x:door.x-70,y:door.y-30,w:door.w+140,h:door.h+60};
+    const allIn=sim.cats.every((c,ci)=>{
+      const inp=inputs[ci]||{};
+      return !c.entered&&c.inBox<0&&overlap(catBox(c),zone)&&inp.down;
     });
-    if(!sim.bridgeOn&&sim.stage.buttons.every(b=>b.pressed)) sim.bridgeOn=true;
+    if(allIn){
+      sim.doorHold+=dt;
+      if(sim.doorHold>=0.6){
+        sim.cats.forEach(c=>{ c.entered=true; c.vx=0; c.vy=0; });
+        sim.phase=(sim.stageIndex>=STAGE_COUNT-1)?'done':'clear';
+      }
+    } else {
+      sim.doorHold=Math.max(0,sim.doorHold-dt*2);
+    }
+  }
+  // 肉球ボタン: 全員が同時に乗ってしゃがみ続けると橋が充電され、一定時間架かる
+  const standingDown=(pt)=>{
+    // その点に乗ってしゃがんでいる猫の番号（いなければ -1）
+    for(let ci=0;ci<sim.cats.length;ci++){
+      const c=sim.cats[ci], inp=inputs[ci]||{};
+      if(c.entered||c.inBox>=0||!inp.down) continue;
+      if(c.ground&&(c.x+CAT_W)>pt.x&&c.x<pt.x+pt.w&&
+         Math.abs((c.y+CAT_H)-pt.y)<12) return ci;
+    }
+    return -1;
+  };
+  if(sim.stage.buttons.length){
+    const holders=sim.stage.buttons.map(b=>{
+      const ci=standingDown(b); b.pressed=ci>=0; return ci;
+    });
+    const allHeld=holders.every(ci=>ci>=0)&&
+      new Set(holders).size===sim.stage.buttons.length;
+    if(allHeld&&sim.phase==='playing'){
+      sim.charge+=dt;
+      if(sim.charge>=0.8){
+        sim.bridgeOn=true;
+        sim.bridgeTimer=Math.max(sim.bridgeTimer,sim.stage.bridgeTime||9);
+        sim.gateParts.buttons=true; checkDoor(sim);
+      }
+    } else {
+      sim.charge=Math.max(0,sim.charge-dt*1.4);
+    }
+  }
+  // 全員マーク: 全員が別々のマークで同時にしゃがみ続けると橋が固定される
+  if(sim.stage.marks.length){
+    const holders=sim.stage.marks.map(m=>{
+      const ci=standingDown(m); m.lit=ci>=0; return ci;
+    });
+    const allHeld=holders.every(ci=>ci>=0)&&
+      new Set(holders).size===sim.stage.marks.length;
+    if(allHeld&&sim.phase==='playing'){
+      sim.markHold+=dt;
+      if(sim.markHold>=0.8&&!sim.gateParts.marks){
+        sim.gateParts.marks=true;
+        sim.bridgeOn=true; sim.bridgeTimer=Infinity;
+        checkDoor(sim);
+        setSimNotice(sim,'全員マーク成功！橋が架かった');
+      }
+    } else {
+      sim.markHold=Math.max(0,sim.markHold-dt*2);
+    }
+  }
+  // 順番肉球: 制限時間内に別々の猫が順番に踏む（同じ猫の連続は無効）
+  if(sim.stage.seqPads.length&&!sim.seq.done&&sim.phase==='playing'){
+    if(sim.seq.next>0){
+      sim.seq.timer-=dt;
+      if(sim.seq.timer<0){
+        sim.seq.next=0; sim.seq.lastCat=-1;
+        setSimNotice(sim,'順番肉球が時間切れ。最初から踏み直そう');
+      }
+    }
+    const pad=sim.stage.seqPads[sim.seq.next];
+    if(pad){
+      // 同じ肉球に複数乗っていても、前回と違う猫がいればその猫で判定する
+      let ci=-1;
+      for(let i=0;i<sim.cats.length;i++){
+        const c=sim.cats[i], inp=inputs[i]||{};
+        if(c.entered||c.inBox>=0||!inp.down||i===sim.seq.lastCat) continue;
+        if(c.ground&&(c.x+CAT_W)>pad.x&&c.x<pad.x+pad.w&&
+           Math.abs((c.y+CAT_H)-pad.y)<12){ ci=i; break; }
+      }
+      if(ci>=0&&ci!==sim.seq.lastCat){
+        pad.lit=true;
+        sim.seq.lastCat=ci;
+        sim.seq.next++;
+        sim.seq.timer=sim.stage.seqWindow;
+        if(sim.seq.next>=sim.stage.seqPads.length){
+          sim.seq.done=true;
+          sim.gateParts.seq=true;
+          sim.bridgeOn=true; sim.bridgeTimer=Infinity;
+          checkDoor(sim);
+          setSimNotice(sim,'順番肉球成功！橋が架かった');
+        }
+      }
+    }
+    sim.stage.seqPads.forEach((pd,i)=>{ pd.lit=sim.seq.done||i<sim.seq.next; });
+  }
+  // 橋の残り時間
+  if(sim.bridgeOn&&sim.bridgeTimer!==Infinity){
+    sim.bridgeTimer-=dt;
+    if(sim.bridgeTimer<=0){ sim.bridgeOn=false; sim.bridgeTimer=0; sim.charge=0; }
   }
   if(sim.stage.bridge){
     const target=sim.bridgeOn?1:0;
@@ -882,7 +1142,10 @@ function stepSim(sim, inputs, dt){
     sim.stage.spikes.forEach(s=>{
       sim.cats.forEach(c=>{
         if(c.entered||c.inBox>=0) return;
-        if(overlap(catBox(c),s)&&c.y+CAT_H>s.y+8) fail(sim,'画鋲を踏んでしまった！');
+        const shielded=sim.boxes.some(b=>
+          Math.abs((c.x+CAT_W/2)-(b.x+b.w/2))<b.w/2+CAT_W);
+        if(!shielded&&overlap(catBox(c),s)&&c.y+CAT_H>s.y+8)
+          fail(sim,'画鋲を踏んでしまった！');
       });
     });
   }
@@ -1028,6 +1291,46 @@ function drawCat(ctx,c,time,selected){
   }
   ctx.restore();
 }
+function drawShard(ctx,x,y,time,heavy){
+  ctx.save(); ctx.translate(x+17,y+17+Math.sin(time*3+x)*3);
+  ctx.fillStyle=heavy?'#b8860b':'#f6c445';
+  ctx.strokeStyle=heavy?'#8a6d1f':'#d99a16'; ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(0,-16); ctx.lineTo(13,2); ctx.lineTo(4,16); ctx.lineTo(-11,8);
+  ctx.lineTo(-13,-6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff3d6';
+  ctx.beginPath(); ctx.arc(-2,-4,4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.fillStyle='#8a6d1f'; ctx.font='bold 11px sans-serif';
+  ctx.textAlign='center'; ctx.fillText(heavy?'重い欠片':'欠片',x+17,y-6); ctx.restore();
+}
+function drawMark(ctx,m){
+  ctx.save();
+  const cx=m.x+m.w/2, cy=m.y-8;
+  ctx.fillStyle=m.lit?'rgba(42,157,143,.9)':'rgba(255,250,241,.92)';
+  ctx.strokeStyle=m.lit?'#2a9d8f':'#c9553e'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(cx,cy,30,13,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=m.lit?'#fff':'#c9553e';
+  ctx.beginPath(); ctx.ellipse(cx,cy+2,10,6,0,0,Math.PI*2); ctx.fill();
+  [-17,-6,6,17].forEach(dx=>{
+    ctx.beginPath(); ctx.ellipse(cx+dx,cy-6,4,5,0,0,Math.PI*2); ctx.fill();
+  });
+  ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('↓',cx,cy-22);
+  ctx.restore();
+}
+function drawSeqPad(ctx,pd,isNext){
+  ctx.save();
+  const cx=pd.x+pd.w/2, cy=pd.y-8;
+  ctx.fillStyle=pd.lit?'rgba(42,157,143,.92)':(isNext?'rgba(246,196,69,.95)':'rgba(255,250,241,.92)');
+  ctx.strokeStyle=pd.lit?'#2a9d8f':'#d99a16'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(cx,cy,30,13,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=pd.lit?'#fff':'#8a6d1f';
+  ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(String(pd.order+1),cx,cy+1);
+  if(isNext){ ctx.font='bold 15px sans-serif'; ctx.fillText('↓',cx,cy-24); }
+  ctx.restore();
+}
 function drawKey(ctx,x,y,time,heavy){
   const bob=heavy?0:Math.sin(time*3)*3;
   ctx.save(); ctx.translate(x+17,y+17+bob); ctx.rotate(-0.5);
@@ -1071,6 +1374,8 @@ function drawPawButton(ctx,b){
   ctx.save();
   ctx.fillStyle='#c9553e'; roundRect(ctx,b.x,b.y-12+press,b.w,14,7); ctx.fill();
   ctx.fillStyle='#e8836a'; roundRect(ctx,b.x+3,b.y-16+press,b.w-6,12,6); ctx.fill();
+  ctx.fillStyle='#c9553e'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('↓',b.x+b.w/2,b.y-26+press);
   ctx.fillStyle='#fff0e6';
   ctx.beginPath(); ctx.ellipse(b.x+b.w/2,b.y-8+press,9,6,0,0,Math.PI*2); ctx.fill();
   [-16,-6,6,16].forEach((dx,i)=>{
@@ -1338,13 +1643,46 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.restore();
   });
   st.buttons.forEach(b=>drawPawButton(ctx,b));
+  st.marks.forEach(m=>drawMark(ctx,m));
+  st.seqPads.forEach((pd,i)=>drawSeqPad(ctx,pd,!sim.seq.done&&i===sim.seq.next));
+  // 橋の充電・残り時間バー
+  if(st.bridge&&(sim.charge>0.02||(sim.bridgeOn&&sim.bridgeTimer!==Infinity))){
+    const b=st.bridge, frac=sim.bridgeOn?
+      Math.max(0,Math.min(1,sim.bridgeTimer/(st.bridgeTime||9))):
+      Math.min(1,sim.charge/0.8);
+    ctx.save();
+    ctx.fillStyle='rgba(61,44,30,.35)';
+    roundRect(ctx,b.x,b.y-30,b.w,12,6); ctx.fill();
+    ctx.fillStyle=sim.bridgeOn?'#2a9d8f':'#f6c445';
+    roundRect(ctx,b.x,b.y-30,b.w*frac,12,6); ctx.fill();
+    ctx.fillStyle='#6b5138'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(sim.bridgeOn?'橋が消える前に渡ろう！':'全員同時にしゃがんで充電中…',
+      b.x+b.w/2,b.y-38);
+    ctx.restore();
+  }
   const wp=watcherPhase(sim);
   if(st.watcher) drawWatcher(ctx,sim,wp);
   const dp=dogPhase(sim);
   if(st.dog) drawDog(ctx,sim,dp,time);
   sim.lifts.forEach(l=>drawLift(ctx,l,time));
   drawDoor(ctx,st.door,sim.doorOpen);
-  sim.keys.forEach(k=>{ if(!k.delivered) drawKey(ctx,k.x,k.y,time,k.heavy); });
+  sim.keys.forEach(k=>{
+    if(k.delivered) return;
+    if(k.shard) drawShard(ctx,k.x,k.y,time,k.heavy);
+    else drawKey(ctx,k.x,k.y,time,k.heavy);
+  });
+  // 扉の同時入室ゲージ
+  if(sim.doorOpen&&sim.phase==='playing'){
+    const d=st.door;
+    ctx.save();
+    ctx.fillStyle='rgba(61,44,30,.35)';
+    roundRect(ctx,d.x-30,d.y-44,d.w+60,13,6); ctx.fill();
+    ctx.fillStyle='#2a9d8f';
+    roundRect(ctx,d.x-30,d.y-44,(d.w+60)*Math.min(1,sim.doorHold/0.6),13,6); ctx.fill();
+    ctx.fillStyle='#2a7d71'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('扉の前で全員同時に↓長押し！',d.x+d.w/2,d.y-54);
+    ctx.restore();
+  }
   sim.balls.forEach(b=>drawBall(ctx,b,time));
   // リボン連結
   if(st.rope){
@@ -1419,11 +1757,37 @@ function drawScene(ctx,view,sim,selectedCat,time){
            dp.name==='closed'?'rgba(42,157,143,.92)':
            dp.name==='warn'?'rgba(232,131,58,.95)':'rgba(201,85,62,.95)');
   }
+  // 通知・欠片・順番肉球の状態バナー（見張り／犬バナーの下段）
+  (function(){
+    const msgs=[];
+    if(sim.notice&&sim.time<sim.noticeUntil) msgs.push([sim.notice,'rgba(201,85,62,.95)']);
+    const shards=sim.keys.filter(k=>k.shard);
+    if(shards.length){
+      const got=shards.filter(k=>k.delivered).length;
+      let m='カギの欠片 '+got+' / '+shards.length;
+      if(sim.shardTimer>=0) m+='　残り '+Math.ceil(sim.shardTimer)+' 秒で戻る！';
+      msgs.push([m,sim.shardTimer>=0&&sim.shardTimer<4?
+        'rgba(201,85,62,.95)':'rgba(217,154,22,.95)']);
+    }
+    if(st.seqPads.length&&!sim.seq.done&&sim.seq.next>0)
+      msgs.push(['順番肉球 '+(sim.seq.next+1)+' 番目を別の猫で！残り '+
+        Math.max(0,sim.seq.timer).toFixed(1)+' 秒','rgba(217,154,22,.95)']);
+    msgs.slice(0,2).forEach((mm,i)=>{
+      ctx.save();
+      ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
+      const w=ctx.measureText(mm[0]).width+30;
+      ctx.fillStyle=mm[1];
+      roundRect(ctx,view.w/2-w/2,52+i*40,w,34,17); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.textBaseline='middle';
+      ctx.fillText(mm[0],view.w/2,70+i*40);
+      ctx.restore();
+    });
+  })();
   // 画面外のカギ・扉の方向表示
   (function(){
     const targets=[];
     sim.keys.forEach(k=>{ if(!k.delivered&&k.carrier<0)
-      targets.push({x:k.x+17,y:k.y+17,label:'カギ',col:'#d99a16'}); });
+      targets.push({x:k.x+17,y:k.y+17,label:k.shard?'欠片':'カギ',col:'#d99a16'}); });
     if(sim.doorOpen) targets.push({x:st.door.x+st.door.w/2,y:st.door.y+40,label:'扉',col:'#2a9d8f'});
     targets.forEach(t=>{
       const sx=(t.x-camera.cx)*camera.scale+view.w/2;
@@ -1461,12 +1825,26 @@ const view={w:960,h:540};
 let playerCount=2;          // 選択中の猫の数（2〜6）
 let selectedStage=0;
 let sim=newSim(0,2);
-let mode='solo';            // solo | local2 | online
+const PRACTICE=new URLSearchParams(location.search).get('practice')==='1';
+let mode='local2';          // local2 | online | practice(?practice=1 のときだけ)
 let selectedCat=0;
 let paused=false;
 let screen='opening';       // opening | game
 const keys={};
-const touch={left:false,right:false,jump:false};
+const touch={left:false,right:false,jump:false,down:false};
+/* クリア進捗（localStorage） */
+const PROGRESS_KEY='nyancologic-cleared-v3';
+let clearedStages=new Set();
+try{
+  const raw=localStorage.getItem(PROGRESS_KEY);
+  if(raw) clearedStages=new Set(JSON.parse(raw).filter(i=>i>=0&&i<STAGE_COUNT));
+}catch(e){}
+function recordClear(idx){
+  if(clearedStages.has(idx)) return;
+  clearedStages.add(idx);
+  try{ localStorage.setItem(PROGRESS_KEY,JSON.stringify([...clearedStages])); }catch(e){}
+  refreshStageButtons();
+}
 
 function resize(){
   const wrap=document.getElementById('canvasWrap');
@@ -1507,16 +1885,29 @@ function refreshOverlay(){
   const title=document.getElementById('overlayTitle');
   const text=document.getElementById('overlayText');
   const btn=document.getElementById('overlayBtn');
+  const btn2=document.getElementById('overlayBtn2');
   const ds=displaySim();
-  if(ds.phase==='clear'){
+  const waiting=(mode==='online'&&!onlineStarted());
+  if(waiting){
+    title.textContent='プレイヤー待ち';
+    text.textContent='人数分のプレイヤーが揃うまで開始しません。いま '+
+      onlinePresent()+' / '+ds.playerCount+' 人です。招待リンクか部屋コードを送ってください。';
+    btn.textContent='オープニングへ戻る';
+    btn2.style.display='none';
+    ov.classList.add('show');
+  } else if(ds.phase==='clear'){
+    recordClear(ds.stageIndex);
     title.textContent='クリア！';
     text.textContent='みんなで扉に入れたね。感想を語り合ったら次へどうぞ。';
     btn.textContent='次のステージへ';
+    btn2.style.display='';
     ov.classList.add('show');
   } else if(ds.phase==='done'){
-    title.textContent='全ステージクリア！';
+    recordClear(ds.stageIndex);
+    title.textContent='全40ステージクリア！';
     text.textContent='ニャンコロジック、遊んでくれてありがとう。';
     btn.textContent='最初から遊ぶ';
+    btn2.style.display='';
     ov.classList.add('show');
   } else {
     ov.classList.remove('show');
@@ -1539,24 +1930,30 @@ function requestDropKey(){
 }
 const pendingDrop={};
 document.getElementById('restartBtn').addEventListener('click',requestRestart);
-document.getElementById('overlayBtn').addEventListener('click',requestNext);
+document.getElementById('overlayBtn').addEventListener('click',()=>{
+  if(mode==='online'&&!onlineStarted()){ goOpening(); return; }
+  requestNext();
+});
+document.getElementById('overlayBtn2').addEventListener('click',()=>goOpening());
+function goOpening(){
+  if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
+  online.role=null; online.connected=false; online.started=false;
+  online.assignments={}; online.guestInputs={};
+  refreshStageButtons();
+  showScreen('opening');
+}
 document.getElementById('dropKeyBtn').addEventListener('click',requestDropKey);
 
-/* 操作できる猫（オンラインのホストは未割り当ての猫も切替できる） */
+/* 操作できる猫: 練習モード以外、1人が操作できるのは自分の猫だけ */
 function controllableCats(){
-  if(mode==='online'&&online.role==='host'){
-    const assigned=new Set(Object.values(online.assignments));
-    const list=[];
-    for(let i=0;i<sim.playerCount;i++) if(i===0||!assigned.has(i)) list.push(i);
-    return list;
-  }
-  if(mode==='online'&&online.role==='guest') return [online.myCat];
-  if(mode==='local2') return [0,1];
-  return sim.cats.map(c=>c.i);
+  if(mode==='practice') return sim.cats.map(c=>c.i);
+  if(mode==='online') return [online.myCat];
+  return [0,1];
 }
 function myCatIndex(){
-  if(mode==='online'&&online.role==='guest') return online.myCat;
-  return selectedCat;
+  if(mode==='online') return online.myCat;
+  if(mode==='practice') return selectedCat;
+  return selectedCat; // local2 のタッチ対象（既定は1P）
 }
 function cycleCat(){
   const list=controllableCats();
@@ -1565,20 +1962,22 @@ function cycleCat(){
   setStatus((selectedCat+1)+'番の猫（'+CAT_STYLES[selectedCat].name+'）を操作中');
 }
 function localInputs(){
-  const inputs=sim.cats.map(()=>({left:false,right:false,jump:false,drop:false}));
-  const p1={left:!!keys['KeyA'],right:!!keys['KeyD'],jump:!!keys['KeyW'],drop:!!keys['KeyS']};
-  const p2={left:!!keys['ArrowLeft'],right:!!keys['ArrowRight'],jump:!!keys['ArrowUp'],drop:!!keys['ArrowDown']};
-  if(mode==='solo'){
+  const inputs=sim.cats.map(()=>({left:false,right:false,jump:false,down:false,drop:false}));
+  const p1={left:!!keys['KeyA'],right:!!keys['KeyD'],jump:!!keys['KeyW'],
+            down:!!keys['KeyS'],drop:!!keys['KeyF']};
+  const p2={left:!!keys['ArrowLeft'],right:!!keys['ArrowRight'],jump:!!keys['ArrowUp'],
+            down:!!keys['ArrowDown'],drop:!!keys['Slash']};
+  if(mode==='practice'){
     const sel=inputs[selectedCat];
     sel.left=p1.left||p2.left; sel.right=p1.right||p2.right;
-    sel.jump=p1.jump||p2.jump; sel.drop=p1.drop||p2.drop;
+    sel.jump=p1.jump||p2.jump; sel.down=p1.down||p2.down; sel.drop=p1.drop||p2.drop;
   } else if(mode==='local2'){
     Object.assign(inputs[0],p1); Object.assign(inputs[1],p2);
   } else if(mode==='online'){
-    const mine=inputs[myCatIndex()];
+    const mine=inputs[online.myCat];
     if(mine){
       mine.left=p1.left||p2.left; mine.right=p1.right||p2.right;
-      mine.jump=p1.jump||p2.jump; mine.drop=p1.drop||p2.drop;
+      mine.jump=p1.jump||p2.jump; mine.down=p1.down||p2.down; mine.drop=p1.drop||p2.drop;
     }
     if(online.role==='host'){
       Object.keys(online.assignments).forEach(uid=>{
@@ -1588,9 +1987,9 @@ function localInputs(){
       });
     }
   }
-  const tIdx=myCatIndex();
-  const t=inputs[tIdx];
-  if(t){ t.left=t.left||touch.left; t.right=t.right||touch.right; t.jump=t.jump||touch.jump; }
+  const t=inputs[myCatIndex()];
+  if(t){ t.left=t.left||touch.left; t.right=t.right||touch.right;
+         t.jump=t.jump||touch.jump; t.down=t.down||touch.down; }
   Object.keys(pendingDrop).forEach(k=>{
     if(inputs[k]) inputs[k].drop=true;
     delete pendingDrop[k];
@@ -1602,7 +2001,7 @@ window.addEventListener('keydown',e=>{
   if(e.repeat) return;
   keys[e.code]=true;
   if(screen!=='game') return;
-  if(e.code==='Tab'&&mode!=='local2'&&!(mode==='online'&&online.role==='guest')) cycleCat();
+  if(e.code==='Tab'&&mode==='practice') cycleCat();
   if(e.code==='KeyR') requestRestart();
   if(e.code==='Enter'&&(displaySim().phase==='clear'||displaySim().phase==='done')) requestNext();
 });
@@ -1618,14 +2017,11 @@ function bindTouch(id,prop){
   el.addEventListener('pointerleave',off);
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
-bindTouch('touchLeft','left'); bindTouch('touchRight','right'); bindTouch('touchJump','jump');
+bindTouch('touchLeft','left'); bindTouch('touchRight','right');
+bindTouch('touchJump','jump'); bindTouch('touchDown','down');
 document.getElementById('touchSwitch').addEventListener('click',()=>{
-  if(mode==='online'&&online.role==='guest'){ setStatus('オンラインでは自分の猫だけを操作します'); return; }
-  if(mode==='local2'){ selectedCat=(selectedCat+1)%2;
-    setStatus('タッチ操作の対象は'+(selectedCat+1)+'番の猫です'); return; }
-  cycleCat();
+  if(mode==='practice') cycleCat();
 });
-
 function setMode(m){
   mode=m;
   document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
@@ -1635,9 +2031,9 @@ function setMode(m){
     b.disabled=(m==='local2'&&b.dataset.count!=='2');
   });
   if(m==='local2'&&playerCount!==2){ playerCount=2; refreshCountButtons(); }
-  if(m==='solo') setStatus('Tabキーか「猫を切替」で操作する猫を替えます');
-  if(m==='local2') setStatus('1P: A/D/W、2P: 矢印キー。タッチは切替ボタンで対象を替えます');
-  if(m==='online') setStatus('部屋を作るか、部屋コードを入れて入ってください');
+  if(m==='practice') setStatus('練習モード: Tabキーか「猫を切替」で操作する猫を替えます');
+  if(m==='local2') setStatus('1P: A/D/W/S、2P: 矢印キー。しゃがみ（S／↓）長押しが同時協力の合図です');
+  if(m==='online') setStatus('部屋を作るか、部屋コードを入れて入ってください。人数が揃うまで開始しません');
 }
 document.querySelectorAll('.modeBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -1659,20 +2055,38 @@ document.querySelectorAll('.countBtn').forEach(btn=>{
     refreshCountButtons();
   });
 });
-/* オープニングのステージ選択 */
-(function(){
+/* オープニングのステージ選択（ジャンルごと） */
+function refreshStageButtons(){
   const row=document.getElementById('openingStageRow');
-  STAGE_NAMES.forEach((name,i)=>{
-    const b=document.createElement('button');
-    b.className='stageBtn'+(i===0?' active':'');
-    b.textContent=(i+1)+' '+name.replace(/^ステージ\d+「|」$/g,'');
-    b.addEventListener('click',()=>{
-      selectedStage=i;
-      row.querySelectorAll('.stageBtn').forEach(x=>x.classList.toggle('active',x===b));
-    });
-    row.appendChild(b);
+  row.innerHTML='';
+  GENRES.forEach((genre,gi)=>{
+    const block=document.createElement('div');
+    block.className='genreBlock';
+    const label=document.createElement('span');
+    label.className='glabel';
+    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」― '+genre.desc;
+    block.appendChild(label);
+    const btnRow=document.createElement('div');
+    btnRow.className='btnRow';
+    for(let v=0;v<4;v++){
+      const i=gi*4+v;
+      const b=document.createElement('button');
+      b.className='stageBtn'+(i===selectedStage?' active':'')+
+        (clearedStages.has(i)?' cleared':'');
+      b.textContent=(i+1)+' '+STAGE_TITLES[i]+(clearedStages.has(i)?' ✓':'');
+      b.addEventListener('click',()=>{
+        selectedStage=i;
+        refreshStageButtons();
+      });
+      btnRow.appendChild(b);
+    }
+    block.appendChild(btnRow);
+    row.appendChild(block);
   });
-})();
+  document.getElementById('progressLabel').textContent=
+    'クリア済み '+clearedStages.size+' / '+STAGE_COUNT+' 面';
+}
+refreshStageButtons();
 function showScreen(name){
   screen=name;
   document.getElementById('opening').style.display=name==='opening'?'block':'none';
@@ -1683,14 +2097,9 @@ document.getElementById('startBtn').addEventListener('click',()=>{
   showScreen('game');
   const n=mode==='local2'?2:playerCount;
   loadStage(selectedStage,n);
-  if(mode==='online') setStatus('「部屋を作る（ホスト）」で部屋を作るか、部屋コードで入ってください。猫は'+n+'匹です。');
+  if(mode==='online') setStatus('「部屋を作る（ホスト）」で部屋を作るか、部屋コードで入ってください。猫は'+n+'匹、人数が揃うまで開始しません。');
 });
-document.getElementById('toOpeningBtn').addEventListener('click',()=>{
-  if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
-  online.role=null; online.connected=false;
-  online.assignments={}; online.guestInputs={};
-  showScreen('opening');
-});
+document.getElementById('toOpeningBtn').addEventListener('click',goOpening);
 /* スタンプ */
 document.querySelectorAll('.stampBtn').forEach(btn=>{
   btn.addEventListener('click',()=>sendStamp(btn.dataset.stamp));
@@ -1710,12 +2119,34 @@ let guestSim=newSim(0,2);
 const online={
   role:null, room:null, code:null, connected:false,
   myCat:1, assignments:{}, guestInputs:{}, hostId:null,
+  started:false, present:1,
   actInput:null, actState:null, actStamp:null, actReq:null, actAssign:null,
   prevSnap:null, currSnap:null, prevAt:0, currAt:0,
   lastInputSent:'', lastInputAt:0, lastSnapAt:0,
   sendReq:function(){}, sendStamp:function(){}
 };
 function displaySim(){ return (mode==='online'&&online.role==='guest')?guestSim:sim; }
+function onlinePresent(){
+  if(online.role==='host') return Object.keys(online.assignments).length+1;
+  return online.present||1;
+}
+function onlineStarted(){
+  if(mode!=='online') return true;
+  if(online.role==='host') return onlinePresent()>=sim.playerCount;
+  if(online.role==='guest') return !!online.started;
+  return false;
+}
+function refreshWaiting(){
+  refreshOverlay();
+  if(online.role==='host'&&mode==='online'){
+    const present=onlinePresent();
+    if(present<sim.playerCount)
+      setOnlineStatus('部屋コード「'+online.code+'」で待っています。いま '+present+
+        ' / '+sim.playerCount+' 人。人数が揃うまで開始しません。あなたは1番の猫（茶トラ）です。');
+    else
+      setOnlineStatus('全員揃いました（'+present+'人）。開始します。あなたは1番の猫（茶トラ）です。');
+  }
+}
 function setOnlineStatus(msg){ document.getElementById('onlineStatus').textContent=msg; }
 function wrapAction(room,name){
   const a=room.makeAction(name);
@@ -1775,7 +2206,7 @@ async function startOnline(role,code){
   if(role==='host'){
     online.myCat=0; selectedCat=0;
     loadStage(selectedStage,playerCount);
-    setOnlineStatus('部屋コード「'+code+'」で待っています。招待リンクを相手に送ってください。あなたは1番の猫（茶トラ）で、猫は全部で'+playerCount+'匹です。');
+    refreshWaiting();
     onRoomEvent(room,'onUserJoin',arg=>{
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
       if(!userId||online.assignments[userId]!==undefined) return;
@@ -1789,8 +2220,7 @@ async function startOnline(role,code){
       online.assignments[userId]=cat;
       online.connected=true;
       online.actAssign.send({cat:cat,count:sim.playerCount},userId);
-      setOnlineStatus('相手が入りました（'+(cat+1)+'番の猫）。いま'+
-        (Object.keys(online.assignments).length+1)+'人が接続中です。');
+      refreshWaiting();
       sendSnapshot(true);
     });
     onRoomEvent(room,'onUserLeave',arg=>{
@@ -1800,14 +2230,16 @@ async function startOnline(role,code){
         delete online.assignments[userId];
         delete online.guestInputs[userId];
         online.connected=Object.keys(online.assignments).length>0;
-        setOnlineStatus((cat+1)+'番の猫の相手が切断しました。その猫は切替で操作できます。');
+        setOnlineStatus((cat+1)+'番の猫の相手が切断しました。人数が揃うまで一時停止します。');
+        refreshOverlay();
+        sendSnapshot(true);
       }
     });
     online.actInput.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
       if(!uid||online.assignments[uid]===undefined||!data) return;
       online.guestInputs[uid]={left:!!data.left,right:!!data.right,
-        jump:!!data.jump,drop:!!data.drop};
+        jump:!!data.jump,down:!!data.down,drop:!!data.drop};
     });
     online.actStamp.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
@@ -1841,12 +2273,13 @@ async function startOnline(role,code){
       online.myCat=data.cat;
       online.connected=true;
       setOnlineStatus('ホストと接続しました。あなたは'+(data.cat+1)+'番の猫（'+
-        CAT_STYLES[data.cat].name+'）です。');
+        CAT_STYLES[data.cat].name+'）です。人数が揃うまで待機します。');
     });
     online.actState.onMessage((data)=>{
       if(!data) return;
       online.prevSnap=online.currSnap; online.prevAt=online.currAt;
       online.currSnap=data; online.currAt=performance.now();
+      online.started=!!data.started; online.present=data.present||1;
       if(!online.connected){
         online.connected=true;
         setOnlineStatus('ホストと接続しました。あなたは'+(online.myCat+1)+'番の猫です。');
@@ -1866,9 +2299,15 @@ function snapshotOf(s){
     cats:s.cats.map(c=>({x:c.x,y:c.y,vx:c.vx,vy:c.vy,face:c.face,ground:c.ground,
       hasKey:c.hasKey,entered:c.entered,squash:c.squash,walkPhase:c.walkPhase,
       blink:c.blink,standingOn:c.standingOn,inBox:c.inBox})),
-    keys:s.keys.map(k=>({x:k.x,y:k.y,heavy:k.heavy,taken:k.taken,
+    keys:s.keys.map(k=>({x:k.x,y:k.y,heavy:k.heavy,shard:k.shard,taken:k.taken,
       carrier:k.carrier,delivered:k.delivered})),
     doorOpen:s.doorOpen, bridgeOn:s.bridgeOn,
+    started:onlineStarted(), present:onlinePresent(),
+    charge:s.charge, bridgeTimer:(s.bridgeTimer===Infinity?-1:s.bridgeTimer),
+    markHold:s.markHold, doorHold:s.doorHold, shardTimer:s.shardTimer,
+    marks:s.stage.marks.map(m=>!!m.lit),
+    seq:{next:s.seq.next,done:s.seq.done,timer:s.seq.timer},
+    notice:(s.time<s.noticeUntil)?s.notice:'',
     bridgeAnim:s.stage.bridge?s.stage.bridge.anim:0,
     buttons:s.stage.buttons.map(b=>!!b.pressed),
     balls:s.balls.map(b=>({x:b.x,y:b.y,r:b.r,vx:b.vx,locked:b.locked})),
@@ -1900,6 +2339,18 @@ function applyGuestSnapshot(now){
   guestSim.doorOpen=curr.doorOpen; guestSim.bridgeOn=curr.bridgeOn;
   if(guestSim.stage.bridge) guestSim.stage.bridge.anim=curr.bridgeAnim||0;
   guestSim.stage.buttons.forEach((b,i)=>{ b.pressed=!!(curr.buttons||[])[i]; });
+  guestSim.stage.marks.forEach((m,i)=>{ m.lit=!!(curr.marks||[])[i]; });
+  guestSim.charge=curr.charge||0;
+  guestSim.bridgeTimer=(curr.bridgeTimer===-1)?Infinity:(curr.bridgeTimer||0);
+  guestSim.markHold=curr.markHold||0;
+  guestSim.doorHold=curr.doorHold||0;
+  guestSim.shardTimer=(curr.shardTimer===undefined?-1:curr.shardTimer);
+  if(curr.seq){ guestSim.seq.next=curr.seq.next; guestSim.seq.done=curr.seq.done;
+    guestSim.seq.timer=curr.seq.timer; }
+  guestSim.stage.seqPads.forEach((pd,i)=>{
+    pd.lit=guestSim.seq.done||i<guestSim.seq.next; });
+  if(curr.notice){ guestSim.notice=curr.notice;
+    guestSim.noticeUntil=guestSim.time+1; }
   guestSim.keys=curr.keys.map(k=>Object.assign({},k));
   (curr.balls||[]).forEach((sb,i)=>{ const b=guestSim.balls[i]; if(!b)return;
     b.x=sb.x; b.y=sb.y; b.r=sb.r; b.w=b.h=sb.r*2; b.vx=sb.vx; b.locked=sb.locked; });
@@ -1938,7 +2389,8 @@ function sendGuestInput(){
     left:!!keys['KeyA']||!!keys['ArrowLeft']||touch.left,
     right:!!keys['KeyD']||!!keys['ArrowRight']||touch.right,
     jump:!!keys['KeyW']||!!keys['ArrowUp']||touch.jump,
-    drop:!!keys['KeyS']||!!keys['ArrowDown']
+    down:!!keys['KeyS']||!!keys['ArrowDown']||touch.down,
+    drop:!!keys['KeyF']||!!keys['Slash']
   };
   const key=JSON.stringify(mine);
   const now=performance.now();
@@ -2013,6 +2465,9 @@ function frame(now){
     if(isGuest){
       applyGuestSnapshot(now);
       sendGuestInput();
+    } else if(mode==='online'&&online.role==='host'&&!onlineStarted()){
+      refreshOverlay();
+      sendSnapshot(false);
     } else {
       accumulator+=dt;
       let guard=0;
@@ -2028,16 +2483,20 @@ function frame(now){
   }
   const ds=displaySim();
   updateCamera(view,ds.cats,dt,false,ds.stage);
-  const sel=(mode==='online')?myCatIndex():(mode==='solo'?selectedCat:
-    (mode==='local2'?selectedCat:-1));
+  const sel=(mode==='online'||mode==='practice')?myCatIndex():-1;
   drawScene(ctx,view,ds,sel,now/1000);
 }
 
 /* ================= 初期化 ================= */
 showScreen('opening');
 loadStage(0,2);
-setMode('solo');
+setMode('local2');
 refreshCountButtons();
+if(PRACTICE){
+  document.getElementById('openingPracticeBtn').style.display='';
+  document.getElementById('practiceBtn').style.display='';
+  document.getElementById('touchSwitch').style.display='';
+}
 requestAnimationFrame(frame);
 (function(){
   const params=new URLSearchParams(location.search);
@@ -2059,6 +2518,14 @@ window.__nyan={
   get camera(){ return camera; },
   get online(){ return online; },
   get mode(){ return mode; },
+  get practice(){ return PRACTICE; },
+  modes:function(){
+    return [...document.querySelectorAll('.openingModeBtn')]
+      .filter(b=>b.style.display!=='none').map(b=>b.dataset.mode);
+  },
+  onlineStarted:onlineStarted,
+  onlinePresent:onlinePresent,
+  cleared:function(){ return [...clearedStages]; },
   get screen(){ return screen; },
   buildStage:buildStage,
   loadStage:function(idx,count){ showScreen('game'); loadStage(idx,count); },
@@ -2085,7 +2552,9 @@ window.__nyan={
       b:st.buttons.map(b=>[b.x,b.y]),
       k:st.keys.map(k=>[k.x,k.y,k.heavy?1:0]),
       d:[st.door.x,st.door.y], w:st.width,
-      balls:st.balls.length, boxes:st.boxes.map(b=>[b.x,b.w,b.cap]),
+      balls:st.balls.map(b=>[b.x,b.need]), boxes:st.boxes.map(b=>[b.x,b.w,b.cap,b.need]),
+      marks:st.marks.map(m=>[m.x,m.y]), pads:st.seqPads.map(m=>[m.x,m.y]),
+      shards:st.keys.filter(k=>k.shard).length, shardWindow:st.shardWindow,
       lifts:st.lifts.map(l=>[l.x,l.cap]),
       rope:st.rope?st.rope.len:0,
       sun:st.sun?[st.sun.bandW,st.sun.bands]:0,
@@ -2099,6 +2568,11 @@ window.__nyan={
       cats:sim.cats.map(c=>({x:Math.round(c.x),y:Math.round(c.y),ground:c.ground,
         standingOn:c.standingOn,hasKey:c.hasKey,entered:c.entered,inBox:c.inBox})),
       buttons:sim.stage.buttons.map(b=>!!b.pressed),
+      marks:sim.stage.marks.map(m=>!!m.lit),
+      charge:sim.charge, bridgeTimer:sim.bridgeTimer, doorHold:sim.doorHold,
+      shardTimer:sim.shardTimer, gateParts:Object.assign({},sim.gateParts),
+      seq:{next:sim.seq.next,lastCat:sim.seq.lastCat,done:sim.seq.done,timer:sim.seq.timer},
+      notice:sim.notice,
       balls:sim.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:Math.round(b.r),locked:b.locked})),
       boxes:sim.boxes.map(b=>({x:Math.round(b.x),y:Math.round(b.y)})),
       lifts:sim.lifts.map(l=>({x:Math.round(l.x),y:Math.round(l.y),riders:l.riders||0})),
