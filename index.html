@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ニャンコロジック Nyancologic</title>
+<title>ニャンコロジック NYANCOLOGIC</title>
+<meta name="theme-color" content="#e8833a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ニャンコロジック">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="manifest.json">
 <style>
   :root{
     --bg:#fdf6ec; --panel:#fffaf1; --ink:#3d2c1e; --accent:#e8833a; --accent2:#2a9d8f;
@@ -25,6 +32,8 @@
   #openingCanvasWrap{width:100%; aspect-ratio:16/6; max-height:300px; margin:14px auto 4px;
     border:3px solid var(--border); border-radius:14px; overflow:hidden; background:#f7e8d0;}
   #openingCanvas{display:block; width:100%; height:100%;}
+  .langRow{display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;}
+  .langRow button{min-height:36px; padding:5px 14px; font-size:13px;}
   .credit{font-size:14px; color:#8a6f52; margin:10px 0 2px; letter-spacing:.03em;}
   .selectBlock{margin-top:16px; text-align:left;}
   .selectBlock .label{display:block; font-size:13px; font-weight:700; color:#7a5c3e; margin-bottom:6px;}
@@ -154,28 +163,32 @@
 
 <!-- ================= オープニング画面 ================= -->
 <section id="opening">
-  <h1>ニャンコロジック</h1>
-  <div class="logo-en">Nyan<span class="co">Co</span>Logic</div>
-  <div class="subtitle">協力パズル ― カギを扉まで運んで、みんなで入ろう</div>
+  <div class="langRow" aria-label="Language">
+    <button class="langBtn" data-lang="ja">日本語</button>
+    <button class="langBtn" data-lang="en">English</button>
+  </div>
+  <h1 class="gameTitle">ニャンコロジック</h1>
+  <div class="logo-en">NYAN<span class="co">CO</span>LOGIC</div>
+  <div class="subtitle" data-i18n="subtitle">協力パズル ― カギを扉まで運んで、みんなで入ろう</div>
   <div id="openingCanvasWrap"><canvas id="openingCanvas"></canvas></div>
 
   <div class="selectBlock">
-    <span class="label">遊び方</span>
+    <span class="label" data-i18n="howToPlay">遊び方</span>
     <div class="btnRow" id="openingModeRow">
-      <button data-mode="local2" class="openingModeBtn active">ふたり（同じ画面）</button>
-      <button data-mode="online" class="openingModeBtn">オンライン（2〜6人）</button>
-      <button data-mode="practice" class="openingModeBtn" id="openingPracticeBtn" style="display:none;">練習（切替）</button>
+      <button data-mode="local2" class="openingModeBtn active" data-i18n="local2">ふたり（同じ画面）</button>
+      <button data-mode="online" class="openingModeBtn" data-i18n="online26">オンライン（2〜6人）</button>
+      <button data-mode="practice" class="openingModeBtn" id="openingPracticeBtn" style="display:none;" data-i18n="practice">練習（切替）</button>
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label">猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）</span>
+    <span class="label" data-i18n="catNamesLabel">猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）</span>
     <div class="btnRow">
-      <input id="name1Input" class="nameInput" maxlength="8" placeholder="1Pのなまえ" autocomplete="off">
-      <input id="name2Input" class="nameInput" maxlength="8" placeholder="2Pのなまえ" autocomplete="off">
+      <input id="name1Input" class="nameInput" maxlength="8" data-i18n-ph="name1Ph" placeholder="1Pのなまえ" autocomplete="off">
+      <input id="name2Input" class="nameInput" maxlength="8" data-i18n-ph="name2Ph" placeholder="2Pのなまえ" autocomplete="off">
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label">猫の数（人数でステージの形が変わります）</span>
+    <span class="label" data-i18n="catCountLabel">猫の数（人数でステージの形が変わります）</span>
     <div class="btnRow" id="openingCountRow">
       <button data-count="2" class="countBtn active">2匹</button>
       <button data-count="3" class="countBtn">3匹</button>
@@ -185,10 +198,10 @@
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label">モード</span>
+    <span class="label" data-i18n="modeLabel">モード</span>
     <div class="btnRow" id="darkRow">
-      <button data-dark="0" class="darkBtn active">通常（60面）</button>
-      <button data-dark="1" class="darkBtn">DARK（高難度16面）</button>
+      <button data-dark="0" class="darkBtn active" data-i18n="normal60">通常（60面）</button>
+      <button data-dark="1" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
     </div>
   </div>
   <div class="selectBlock">
@@ -196,20 +209,24 @@
     <div id="progressLabel"></div>
     <div id="openingStageRow"></div>
   </div>
-  <button id="startBtn" class="big">スタート</button>
+  <button id="startBtn" class="big" data-i18n="start">スタート</button>
   <div class="credit">Studio Hot Buns @ YNGMT</div>
 </section>
 
 <!-- ================= ゲーム画面 ================= -->
 <div id="gameMain">
 <header>
-  <h1>ニャンコロジック</h1>
-  <div class="logo-en">Nyan<span class="co">Co</span>Logic</div>
-  <div class="subtitle">協力パズル ― カギを扉まで運んで、みんなで入ろう</div>
+  <h1 class="gameTitle">ニャンコロジック</h1>
+  <div class="logo-en">NYAN<span class="co">CO</span>LOGIC</div>
+  <div class="subtitle" data-i18n="subtitle">協力パズル ― カギを扉まで運んで、みんなで入ろう</div>
 </header>
 <main>
   <div id="stageInfo">
     <span id="stageName"></span>
+    <span class="langRow" style="margin-left:auto;" aria-label="Language">
+      <button class="langBtn" data-lang="ja">日本語</button>
+      <button class="langBtn" data-lang="en">English</button>
+    </span>
   </div>
   <div id="canvasWrap">
     <canvas id="game"></canvas>
@@ -219,8 +236,8 @@
       <div id="overlayText"></div>
       <div id="overlayBtns">
         <button id="overlayBtn" class="big"></button>
-        <button id="overlayBtn2">もういちど</button>
-        <button id="overlayBtn3">ステージをえらぶ</button>
+        <button id="overlayBtn2" data-i18n="again">もういちど</button>
+        <button id="overlayBtn3" data-i18n="chooseStage">ステージをえらぶ</button>
       </div>
     </div>
   </div>
@@ -228,32 +245,32 @@
   <!-- コントローラ（ゲーム画面のすぐ下） -->
   <div class="row" id="touchRow">
     <div class="touchGroup">
-      <button class="touchBtn" id="touchLeft" aria-label="左">◀</button>
-      <button class="touchBtn" id="touchRight" aria-label="右">▶</button>
+      <button class="touchBtn" id="touchLeft" data-i18n-aria="left" aria-label="左">◀</button>
+      <button class="touchBtn" id="touchRight" data-i18n-aria="right" aria-label="右">▶</button>
     </div>
     <div class="touchGroup">
-      <button class="touchBtn wide" id="touchSwitch" style="display:none;">猫を切替</button>
-      <button class="touchBtn" id="touchDown" aria-label="しゃがむ">▼</button>
-      <button class="touchBtn" id="touchJump" aria-label="ジャンプ">▲</button>
+      <button class="touchBtn wide" id="touchSwitch" style="display:none;" data-i18n="switchCat">猫を切替</button>
+      <button class="touchBtn" id="touchDown" data-i18n-aria="crouch" aria-label="しゃがむ">▼</button>
+      <button class="touchBtn" id="touchJump" data-i18n-aria="jump" aria-label="ジャンプ">▲</button>
     </div>
   </div>
 
   <!-- スタート／つぎへ等の進行ボタン（コントローラのすぐ下） -->
   <div id="progressRow">
     <button id="startNextBtn" class="big" disabled>スタート</button>
-    <button id="againBtn">もういちど</button>
-    <button id="chooseStageBtn">ステージをえらぶ</button>
+    <button id="againBtn" data-i18n="again">もういちど</button>
+    <button id="chooseStageBtn" data-i18n="chooseStage">ステージをえらぶ</button>
     <button id="maximizeBtn">最大化</button>
   </div>
 
   <!-- ステージ選択（オンラインでも部屋を出ずに選べる） -->
   <div id="stageSelectPanel">
     <div class="panelHead">
-      <span class="panelTitle">ステージをえらぶ</span>
+      <span class="panelTitle" data-i18n="chooseStage">ステージをえらぶ</span>
       <span class="btnRow" style="overflow-x:auto;">
-        <button data-dark="0" class="panelDarkBtn active">通常（60面）</button>
-        <button data-dark="1" class="panelDarkBtn">DARK（16面）</button>
-        <button id="closeStagePanelBtn">とじる</button>
+        <button data-dark="0" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
+        <button data-dark="1" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
+        <button id="closeStagePanelBtn" data-i18n="close">とじる</button>
       </span>
     </div>
     <div id="stageSelectNote"></div>
@@ -263,30 +280,30 @@
   <div id="statusBar"></div>
 
   <div class="row" id="modeRow">
-    <span class="label">遊び方</span>
-    <button data-mode="local2" class="modeBtn active">ふたり（同じ画面）</button>
-    <button data-mode="online" class="modeBtn">オンライン</button>
-    <button data-mode="practice" class="modeBtn" id="practiceBtn" style="display:none;">練習（切替）</button>
-    <button id="restartBtn">リスタート（R）</button>
-    <button id="dropKeyBtn">カギを置く（F）</button>
-    <button id="toOpeningBtn">オープニングへ戻る</button>
+    <span class="label" data-i18n="howToPlay">遊び方</span>
+    <button data-mode="local2" class="modeBtn active" data-i18n="local2">ふたり（同じ画面）</button>
+    <button data-mode="online" class="modeBtn" data-i18n="online">オンライン</button>
+    <button data-mode="practice" class="modeBtn" id="practiceBtn" style="display:none;" data-i18n="practice">練習（切替）</button>
+    <button id="restartBtn" data-i18n="restart">リスタート（R）</button>
+    <button id="dropKeyBtn" data-i18n="dropKey">カギを置く（F）</button>
+    <button id="toOpeningBtn" data-i18n="toOpening">オープニングへ戻る</button>
   </div>
 
   <div id="onlinePanel">
     <div id="onlineNameRow">
-      <span class="label">自分のなまえ（8文字まで・空欄なら番号表示）</span>
-      <input id="onlineNameInput" class="nameInput" maxlength="8" placeholder="自分のなまえ" autocomplete="off">
-      <button id="applyOnlineNameBtn">なまえを決める</button>
+      <span class="label" data-i18n="myNameLabel">自分のなまえ（8文字まで・空欄なら番号表示）</span>
+      <input id="onlineNameInput" class="nameInput" maxlength="8" data-i18n-ph="myNamePh" placeholder="自分のなまえ" autocomplete="off">
+      <button id="applyOnlineNameBtn" data-i18n="setName">なまえを決める</button>
     </div>
-    <button id="createRoomBtn">部屋を作る（ホスト）</button>
-    <input id="roomCodeInput" maxlength="6" placeholder="部屋コード" autocomplete="off">
-    <button id="joinRoomBtn">部屋に入る</button>
-    <button id="copyInviteBtn" disabled>招待リンクをコピー</button>
+    <button id="createRoomBtn" data-i18n="createRoom">部屋を作る（ホスト）</button>
+    <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="部屋コード" autocomplete="off">
+    <button id="joinRoomBtn" data-i18n="joinRoom">部屋に入る</button>
+    <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピー</button>
     <div id="onlineStatus">部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。</div>
   </div>
 
   <div class="row" id="stampRow">
-    <span class="label">スタンプ</span>
+    <span class="label" data-i18n="stamps">スタンプ</span>
     <button class="stampBtn" data-stamp="待って">待って</button>
     <button class="stampBtn" data-stamp="いくよ">いくよ</button>
     <button class="stampBtn" data-stamp="3・2・1・GO">3・2・1・GO</button>
@@ -294,7 +311,7 @@
     <button class="stampBtn" data-stamp="ナイス">ナイス</button>
   </div>
 
-  <div id="help">
+  <div id="help" data-i18n-html="help">
     <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。
     2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。
     スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br>
@@ -323,6 +340,242 @@ const CAT_STYLES=[
   {body:'#3a3a42', belly:'#55555f', ear:'#6b6b78', name:'黒'},
   {body:'#ffffff', belly:'#fff6ea', ear:'#f2b8c6', name:'白'}
 ];
+
+
+/* ================= 言語（日本語／English） =================
+   表示言語は各自のブラウザに保存する。オンラインで同期されるのは
+   ゲーム状態だけで、文言は各参加者の言語で表示する。 */
+const LANG_KEY='nyancologic-lang';
+let lang='ja';
+try{ const savedLang=localStorage.getItem(LANG_KEY);
+  if(savedLang==='en'||savedLang==='ja') lang=savedLang; }catch(e){}
+const I18N={
+ ja:{
+  subtitle:'協力パズル ― カギを扉まで運んで、みんなで入ろう',
+  howToPlay:'遊び方', local2:'ふたり（同じ画面）', online26:'オンライン（2〜6人）',
+  online:'オンライン', practice:'練習（切替）',
+  catNamesLabel:'猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）',
+  name1Ph:'1Pのなまえ', name2Ph:'2Pのなまえ',
+  catCountLabel:'猫の数（人数でステージの形が変わります）',
+  modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
+  dark16short:'DARK（16面）', start:'スタート', again:'もういちど',
+  chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
+  switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
+  restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
+  myNameLabel:'自分のなまえ（8文字まで・空欄なら番号表示）', myNamePh:'自分のなまえ',
+  setName:'なまえを決める', createRoom:'部屋を作る（ホスト）', roomCodePh:'部屋コード',
+  joinRoom:'部屋に入る', copyInvite:'招待リンクをコピー', stamps:'スタンプ',
+  maximize:'最大化', unmaximize:'最大化を解除',
+  cats:'匹', genre:'ジャンル',
+  stageSelectDark:'ステージ（DARK 全16面・4ジャンル×4面）',
+  stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
+  progressDark:'DARK クリア済み {n} / {total} 面',
+  progressNormal:'クリア済み {n} / {total} 面',
+  waitingBtn:'スタート待ち（{present} / {count}人）',
+  askNext:'ホストに「つぎへ」をお願いする', nextStage:'つぎのステージへ',
+  askFirst:'ホストに「最初へ」をお願いする', backFirst:'最初へ戻る',
+  playing:'スタート（プレイ中）',
+  waitingTitle:'プレイヤー待ち',
+  waitingText:'人数分のプレイヤーが揃うまで開始しません。いま {present} / {count} 人です。招待リンクか部屋コードを送ってください。',
+  leaveRoom:'オープニングへ戻る（部屋を出る）',
+  clearTitle:'クリア！',
+  clearGuest:'みんなで扉に入れたね。ホストが「つぎへ」を押すと、全員で次のステージへ進みます。部屋に入り直す必要はありません。',
+  clearHost:'みんなで扉に入れたね。感想を語り合ったら「つぎへ」でそのまま次のステージへどうぞ。部屋に入り直す必要はありません。',
+  next:'つぎへ', first:'最初へ',
+  allClearDark:'DARK全16面クリア！', allClearNormal:'全60面クリア！',
+  doneGuest:'最終面クリアです。ホストが「最初へ」を押すと最初の面に戻ります。「ステージをえらぶ」から好きな面も選べます（ホストの選択が全員に反映されます）。部屋に入り直す必要はありません。',
+  doneHost:'最終面クリアです。「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。部屋に入り直す必要はありません。',
+  askRestart:'ホストにリスタートをお願いしました',
+  restarted:'ステージの最初に戻りました',
+  askedNext:'ホストに「つぎへ」をお願いしました。ホストが押すと全員で進みます',
+  hostChooses:'ステージを選べるのはホストです。ホストが選ぶと全員に反映されます',
+  movedStage:'部屋はそのままで、ステージ {stage} へ移りました。全員に反映されます',
+  panelGuest:'ステージを選べるのはホストです。ホストが選ぶと、部屋を出ることなく全員がそのステージへ移ります。',
+  panelOnline:'選ぶと、部屋を出ることなく全員がそのステージへ移ります。',
+  panelLocal:'選ぶとそのステージへ移ります。',
+  controlling:'{n}番の猫（{name}）を操作中',
+  practiceStatus:'練習モード: Tabキーか「猫を切替」で操作する猫を替えます',
+  localStatus:'1P: A/D/W/S、2P: 矢印キー。',
+  onlineStatus:'部屋を作るか、部屋コードを入れて入ってください。人数が揃うまで開始しません',
+  onlineStart:'「部屋を作る（ホスト）」で部屋を作るか、部屋コードで入ってください。猫は{n}匹、人数が揃うまで開始しません。',
+  hostWaiting:'部屋コード「{code}」で待っています。いま {present} / {count} 人。人数が揃うまで開始しません。あなたは1番の猫（茶トラ）です。',
+  hostReady:'全員揃いました（{present}人）。開始します。あなたは1番の猫（茶トラ）です。',
+  connecting:'接続の準備中…（通信部品を読み込んでいます）',
+  loadFail:'通信部品の読み込みに失敗しました。ネット接続を確認してください。ローカルモードはそのまま遊べます。',
+  connectFail:'部屋への接続開始に失敗しました：{msg}',
+  roomFull:'部屋は満員です（猫{count}匹）。これ以上は入室できません。',
+  peerLeft:'{n}番の猫の相手が切断しました。人数が揃うまで一時停止します。',
+  peerRestart:'相手のリクエストでリスタートしました',
+  peerNext:'相手が「つぎへ」をお願いしています。ホストの「つぎへ」で全員が進みます',
+  joinedWaiting:'部屋コード「{code}」に入りました。ホストとの接続を待っています…',
+  hostLeft:'ホストが切断しました。部屋を作り直すか、入り直してください。',
+  connectedAs:'ホストと接続しました。あなたは{n}番の猫（{name}）です。人数が揃うまで待機します。',
+  connectedAsShort:'ホストと接続しました。あなたは{n}番の猫です。',
+  nameSet:'なまえを「{name}」にしました。',
+  nameBlank:'なまえは空欄です。番号で表示されます。',
+  enterRoomCode:'部屋コードを入力してください（6文字）。',
+  inviteCopied:'招待リンクをコピーしました：{url}',
+  inviteLink:'招待リンク：{url}',
+  inviteStatus:'招待リンクの部屋コード「{code}」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。',
+  invitePrompt:'なまえを入れて「部屋に入る」を押してください',
+  onlineIntro:'部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。',
+  help:'<b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br><b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br><b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br><b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。',
+  stampWait:'待って', stampGo:'いくよ', stampReady:'3・2・1・GO',
+  stampSorry:'ごめん', stampNice:'ナイス',
+  heavy:'重い', delivery:'宅配便', capacity:'定員{n}匹', vacuum:'吸い込み',
+  punch:'パンチ', hit:'命中！', target:'的', nestFull:'毛玉入り', nest:'毛玉の巣',
+  tack:'画鋲', bridgeSoon:'橋が消える前に渡ろう！', charging:'全員同時にしゃがんで充電中…',
+  moving:'動く足場', mine:'地雷', water:'迫る水！',
+  doorHint:'扉の前で全員同時に↓長押し！', tryAgain:'もう一度いこう！',
+  watcherClosed:'見張りは目を閉じている…今だ！', watcherWarn:'目が開きそう…止まって！',
+  watcherOpen:'見ている！動くな！',
+  dogClosed:'犬は昼寝中…今だ！', dogWarn:'犬が起きそう…止まって！',
+  dogOpen:'犬が起きている！動くな！',
+  dogBannerClosed:'犬は昼寝中…今だ！', dogBannerWarn:'犬が起きそう…止まって！',
+  dogBannerOpen:'犬が起きている！動くな！',
+  timeLeft:'残り時間 {n} 秒', targetsLeft:'的 {hit} / {total}',
+  secondsLeft:'　残り {n} 秒',
+  toolsDone:'道具で渡れた猫 {done} / {count} 匹',
+  ropeTension:'紐の張り {n}%', ropeTooTight:'　張りすぎ！',
+  seqNext:'座布団 {n} 番目を別の猫で！残り {sec} 秒',
+  keyLabel:'カギ', doorLabel:'扉',
+  tooFar:'離れすぎ！これ以上は離れられないよ'
+ },
+ en:{
+  subtitle:'A co-op puzzle — carry the key to the door, and everyone goes in',
+  howToPlay:'How to play', local2:'Two players (same screen)', online26:'Online (2–6 players)',
+  online:'Online', practice:'Practice (switch)',
+  catNamesLabel:'Cat names (up to 8 characters; blank shows the number. For two players on one screen)',
+  name1Ph:'1P name', name2Ph:'2P name',
+  catCountLabel:'Number of cats (the stage shape changes with player count)',
+  modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
+  dark16short:'DARK (16 stages)', start:'Start', again:'Again',
+  chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
+  switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
+  restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
+  myNameLabel:'Your name (up to 8 characters; blank shows the number)', myNamePh:'Your name',
+  setName:'Set name', createRoom:'Create room (host)', roomCodePh:'Room code',
+  joinRoom:'Join room', copyInvite:'Copy invite link', stamps:'Stamps',
+  maximize:'Maximize', unmaximize:'Exit maximize',
+  cats:' cats', genre:'Genre ',
+  stageSelectDark:'Stages (DARK: 16 stages, 4 genres × 4)',
+  stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
+  progressDark:'DARK cleared {n} / {total}',
+  progressNormal:'Cleared {n} / {total}',
+  waitingBtn:'Waiting to start ({present} / {count} players)',
+  askNext:'Ask the host for “Next”', nextStage:'Next stage',
+  askFirst:'Ask the host for “First”', backFirst:'Back to first',
+  playing:'Start (playing)',
+  waitingTitle:'Waiting for players',
+  waitingText:'The game starts when everyone is here. Now {present} / {count}. Send the invite link or room code.',
+  leaveRoom:'Back to opening (leave room)',
+  clearTitle:'Clear!',
+  clearGuest:'Everyone made it through the door. When the host presses “Next”, everyone moves to the next stage together. No need to rejoin the room.',
+  clearHost:'Everyone made it through the door. Chat about it, then press “Next” to go straight to the next stage. No need to rejoin the room.',
+  next:'Next', first:'First',
+  allClearDark:'All 16 DARK stages clear!', allClearNormal:'All 60 stages clear!',
+  doneGuest:'Final stage clear. When the host presses “First”, you return to the first stage. You can also pick a stage with “Choose stage” (the host’s choice applies to everyone). No need to rejoin the room.',
+  doneHost:'Final stage clear. Press “First” to return to the first stage, or “Choose stage” to pick one. No need to rejoin the room.',
+  askRestart:'Asked the host to restart',
+  restarted:'Back to the start of the stage',
+  askedNext:'Asked the host for “Next”. Everyone moves when the host presses it',
+  hostChooses:'Only the host can choose the stage. The host’s choice applies to everyone',
+  movedStage:'Moved to stage {stage} without leaving the room. It applies to everyone',
+  panelGuest:'Only the host can choose the stage. When the host chooses, everyone moves without leaving the room.',
+  panelOnline:'Choosing moves everyone to that stage without leaving the room.',
+  panelLocal:'Choosing moves you to that stage.',
+  controlling:'Controlling cat {n} ({name})',
+  practiceStatus:'Practice mode: press Tab or “Switch cat” to change cats',
+  localStatus:'1P: A/D/W/S, 2P: arrow keys.',
+  onlineStatus:'Create a room, or enter a room code to join. The game starts when everyone is here',
+  onlineStart:'Create a room with “Create room (host)”, or join with a room code. {n} cats; the game starts when everyone is here.',
+  hostWaiting:'Waiting with room code “{code}”. Now {present} / {count}. The game starts when everyone is here. You are cat 1 (brown tabby).',
+  hostReady:'Everyone is here ({present} players). Starting. You are cat 1 (brown tabby).',
+  connecting:'Preparing connection… (loading the networking part)',
+  loadFail:'Could not load the networking part. Check your connection. Local play still works.',
+  connectFail:'Could not start connecting to the room: {msg}',
+  roomFull:'The room is full ({count} cats). No more players can join.',
+  peerLeft:'The player for cat {n} disconnected. Paused until everyone is back.',
+  peerRestart:'Restarted at a teammate’s request',
+  peerNext:'A teammate is asking for “Next”. Everyone moves when the host presses “Next”',
+  joinedWaiting:'Joined room “{code}”. Waiting to connect to the host…',
+  hostLeft:'The host disconnected. Create a new room or join again.',
+  connectedAs:'Connected to the host. You are cat {n} ({name}). Waiting for everyone.',
+  connectedAsShort:'Connected to the host. You are cat {n}.',
+  nameSet:'Your name is now “{name}”.',
+  nameBlank:'Name is blank. You will be shown by number.',
+  enterRoomCode:'Enter the room code (6 characters).',
+  inviteCopied:'Invite link copied: {url}',
+  inviteLink:'Invite link: {url}',
+  inviteStatus:'Invite room code “{code}”. Enter your name (blank shows the number), then press “Join room”.',
+  invitePrompt:'Enter your name and press “Join room”',
+  onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen).',
+  help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key with F. 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.',
+  stampWait:'Wait', stampGo:'Let’s go', stampReady:'3·2·1·GO',
+  stampSorry:'Sorry', stampNice:'Nice',
+  heavy:'HEAVY', delivery:'DELIVERY', capacity:'Seats {n}', vacuum:'VACUUM',
+  punch:'PUNCH', hit:'HIT!', target:'TARGET', nestFull:'Yarn in!', nest:'Yarn nest',
+  tack:'Tacks', bridgeSoon:'Cross before the bridge vanishes!', charging:'Everyone crouch together to charge…',
+  moving:'Moving platform', mine:'Mine', water:'Rising water!',
+  doorHint:'Everyone hold ↓ together at the door!', tryAgain:'Let’s try again!',
+  watcherClosed:'The watcher’s eyes are closed… now!', watcherWarn:'Eyes opening… freeze!',
+  watcherOpen:'It’s watching! Don’t move!',
+  dogClosed:'Sleeping… now!', dogWarn:'Waking up… freeze!',
+  dogOpen:'Awake! Don’t move!',
+  dogBannerClosed:'The dog is napping… now!', dogBannerWarn:'The dog is waking… freeze!',
+  dogBannerOpen:'The dog is awake! Don’t move!',
+  timeLeft:'Time left {n}s', targetsLeft:'Targets {hit} / {total}',
+  secondsLeft:'  {n}s left',
+  toolsDone:'Cats across by tool {done} / {count}',
+  ropeTension:'Rope tension {n}%', ropeTooTight:'  Too tight!',
+  seqNext:'Cushion {n}: a different cat! {sec}s left',
+  keyLabel:'KEY', doorLabel:'DOOR',
+  tooFar:'Too far apart! You cannot spread further'
+ }
+};
+function T(key,params){
+  let s=(I18N[lang]&&I18N[lang][key])||I18N.ja[key]||key;
+  if(params) Object.keys(params).forEach(k=>{
+    s=s.split('{'+k+'}').join(String(params[k])); });
+  return s;
+}
+/* 内部で日本語のまま同期される通知・失敗理由・スタンプを各自の言語で表示 */
+const MSG_EN={
+ '時間切れ！':'Time up!',
+ '迫る水にのまれた！':'Swallowed by the rising water!',
+ '落下物に当たってしまった！':'Hit by a falling object!',
+ '地雷を踏んでしまった！':'Stepped on a mine!',
+ '落ちてしまった！':'You fell!',
+ '見張りに見つかった！':'The watcher spotted you!',
+ '犬が起きてしまった！':'The dog woke up!',
+ '画鋲を踏んでしまった！':'Stepped on the tacks!',
+ '全員が道具で渡れた！':'Everyone crossed by tool!',
+ '騙しボタン！充電が消えた':'Decoy button! Charge lost',
+ 'その的は担当済み':'That target is already taken',
+ '全員同時シュート成功！橋が架かった':'Everyone shot together! Bridge up',
+ '的が戻ってしまった':'The targets reset',
+ 'カギが元の場所に戻った':'The key returned to its place',
+ '全員マーク成功！橋が架かった':'Everyone on the cushions! Bridge up',
+ '時間切れ':'Time up',
+ '座布団成功！橋が架かった':'Cushions complete! Bridge up',
+ '待って':'Wait','いくよ':'Let’s go','3・2・1・GO':'3·2·1·GO',
+ 'ごめん':'Sorry','ナイス':'Nice'
+};
+function localizeMsg(msg){
+  if(!msg||lang==='ja') return msg||'';
+  if(MSG_EN[msg]) return MSG_EN[msg];
+  let m=msg.match(/^(\d+)番の猫を吸い込んだ！$/);
+  if(m) return 'Vacuumed up cat '+m[1]+'!';
+  m=msg.match(/^(\d+)番の猫をパンチで飛ばした！$/);
+  if(m) return 'Punched cat '+m[1]+' flying!';
+  m=msg.match(/^的を当てた！あと(\d+)個$/);
+  if(m) return 'Target hit! '+m[1]+' to go';
+  return msg;
+}
+const CAT_NAMES_EN=['Brown tabby','Black-and-white','Calico','Gray','Black','White'];
+function catStyleName(i){
+  return lang==='en'?CAT_NAMES_EN[i]:CAT_STYLES[i].name;
+}
 
 /* ================= ステージ定義 =================
    buildStage(index, playerCount): 人数（2〜6匹）ごとにレイアウトそのものが
@@ -382,6 +635,48 @@ const DARK_TITLES=[
   'みはる','きえる','じゅんばん','はこぶ',
   'すう','とばす','わたす','そつぎょう'
 ];
+const GENRES_EN=['HELLO','DISTANCE','FORMATION','DANGER','TIME LIMIT','SHOOTING',
+  'STOP & GO','MINI GAMES','TOP DOWN','SKILLS & DEVICES','DODGER','GO GO GO',
+  'SPECIAL','GADGETS','LAST'];
+const STAGE_TITLES_EN=[
+  'STACK','SPREAD','CLIMB','ALIGN',
+  'PULL','SWING','LIFT','LINK',
+  'LINE','EXPAND','HEIGHT','SUMMIT',
+  'DODGE','HIDE','CARRY','FREEZE',
+  'HURRY','SHINE','HEAVY','PUSH',
+  'AIM','CHASE','WATCH','READY',
+  'WAIT','SUNNY','SPIN','PASS',
+  'ROLL','ORDER','SHOVE','CATCH',
+  'LOOK','LOST','COUNT','CURL',
+  'FLOAT','BRIGHT','RIDE','SUCK',
+  'HIDE','FREEZE','DODGE','PUSH',
+  'RUN','ROLL','SWING','FLEE',
+  'CAREFUL','HEAVY','SUNNY','GRADUATE',
+  'SUCK','LAUNCH','PASS','TOOLS',
+  'MOONLIGHT','LINK','SUNNY','GRADUATE'
+];
+const DARK_GENRES_EN=['DARK HELLO','DARK DISTANCE','DARK STOP & GO','DARK GADGETS'];
+const DARK_TITLES_EN=[
+  'DARKNESS','TRICKED','HIGH','FINALE',
+  'LIFELINE','PENDULUM','LIFT','DARKNESS',
+  'WATCH','VANISH','ORDER','CARRY',
+  'SUCK','LAUNCH','PASS','GRADUATE'
+];
+function stageTitleWord(index){
+  const dark=index>=NORMAL_COUNT;
+  const li=dark?index-NORMAL_COUNT:index;
+  if(lang==='en') return dark?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li];
+  return dark?DARK_TITLES[li]:STAGE_TITLES[li];
+}
+function genreName(dark,gi){
+  if(lang==='en') return dark?DARK_GENRES_EN[gi]:GENRES_EN[gi];
+  return dark?DARK_GENRES[gi].name:GENRES[gi].name;
+}
+function stageDisplayName(index){
+  const dark=index>=NORMAL_COUNT;
+  const li=dark?index-NORMAL_COUNT:index;
+  return (dark?'DARK ':'')+(li+1)+'「'+stageTitleWord(index)+'」';
+}
 function P(x,y,w,h,kind){ return {x:x,y:y,w:w,h:h,kind:kind||'shelf'}; }
 function spawnRow(n,x,y,gap){ const s=[]; for(let i=0;i<n;i++) s.push({x:x+i*(gap||86),y:y}); return s; }
 function baseStage(o){
@@ -1908,6 +2203,31 @@ function drawCat(ctx,c,time,selected){
   ctx.quadraticCurveTo(-34,-18+wag*10,-36,-38+wag*16); ctx.stroke();
   if(st.stripe){ ctx.strokeStyle=st.stripe; ctx.lineWidth=8;
     ctx.beginPath(); ctx.moveTo(-35,-32+wag*14); ctx.lineTo(-36,-38+wag*16); ctx.stroke(); }
+  /* 足は4本: 奥側の前足・後ろ足を少しずらして薄く先に描き、
+     手前側の前足・後ろ足を体の後で描く。歩行は対角の足がそろう。 */
+  const step=walking?Math.sin(c.walkPhase)*8:0;
+  const liftA=walking?Math.max(0,Math.sin(c.walkPhase))*5:0;
+  const liftB=walking?Math.max(0,-Math.sin(c.walkPhase))*5:0;
+  // 手前: 後ろ足 pawA / 前足 pawB、奥: 後ろ足 pawC / 前足 pawD
+  let pawA=[-14+step,-3.5-liftA], pawB=[8-step,-3.5-liftB];
+  let pawC=[-24-step,-4.5-liftB], pawD=[18+step,-4.5-liftA];
+  if(jumping){ pawA=[-10,-12]; pawB=[6,-16]; pawC=[-20,-9]; pawD=[16,-13]; }
+  else if(falling){ pawA=[-18,-5]; pawB=[18,-5]; pawC=[-27,-8]; pawD=[9,-10]; }
+  else if(pushing){ pawA=[-17,-3]; pawB=[3,-3]; pawC=[-26,-4]; pawD=[12,-4]; }
+  else if(crouching){ pawA=[-15,-2.5]; pawB=[12,-2.5]; pawC=[-24,-3.5]; pawD=[21,-3.5]; }
+  const drawLeg=(paw,far)=>{
+    ctx.save();
+    if(far) ctx.globalAlpha=0.5;
+    ctx.strokeStyle=st.patch||st.body; ctx.lineWidth=far?5.8:6.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(paw[0]*0.55,-13); ctx.lineTo(paw[0],paw[1]); ctx.stroke();
+    ctx.fillStyle=st.patch||st.body;
+    ctx.beginPath(); ctx.ellipse(paw[0],paw[1],far?6.5:7.5,far?4:4.5,0,0,Math.PI*2); ctx.fill();
+    if(!far){
+      ctx.fillStyle='#f2a7b8';
+      ctx.beginPath(); ctx.ellipse(paw[0]+3,paw[1]+1,3,2.2,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  };
   ctx.fillStyle=st.body;
   ctx.beginPath(); ctx.ellipse(0,-17,23,17,0,0,Math.PI*2); ctx.fill();
   ctx.fillStyle=st.belly;
@@ -1919,23 +2239,8 @@ function drawCat(ctx,c,time,selected){
   if(st.stripe){ ctx.strokeStyle=st.stripe; ctx.lineWidth=3.4; ctx.lineCap='round';
     [-12,-4,4].forEach(dx=>{ ctx.beginPath();
       ctx.moveTo(dx,-32); ctx.quadraticCurveTo(dx+2,-26,dx,-21); ctx.stroke(); }); }
-  const step=walking?Math.sin(c.walkPhase)*8:0;
-  const liftA=walking?Math.max(0,Math.sin(c.walkPhase))*5:0;
-  const liftB=walking?Math.max(0,-Math.sin(c.walkPhase))*5:0;
-  let pawA=[-13+step,-3.5-liftA], pawB=[9-step,-3.5-liftB];
-  if(jumping){ pawA=[-8,-13]; pawB=[8,-15]; }        // 足を畳む
-  else if(falling){ pawA=[-19,-6]; pawB=[19,-6]; }   // 足を開く
-  else if(pushing){ pawA=[-17,-3]; pawB=[2,-3]; }    // 後ろ足で踏ん張る
-  else if(crouching){ pawA=[-15,-2.5]; pawB=[13,-2.5]; }
-  ctx.strokeStyle=st.patch||st.body; ctx.lineWidth=6.5; ctx.lineCap='round';
-  [pawA,pawB].forEach(([dx,dy])=>{
-    ctx.beginPath(); ctx.moveTo(dx*0.55,-13); ctx.lineTo(dx,dy); ctx.stroke(); });
-  ctx.fillStyle=st.patch||st.body;
-  [pawA,pawB].forEach(([dx,dy])=>{
-    ctx.beginPath(); ctx.ellipse(dx,dy,7.5,4.5,0,0,Math.PI*2); ctx.fill(); });
-  ctx.fillStyle='#f2a7b8';
-  [pawA,pawB].forEach(([dx,dy])=>{
-    ctx.beginPath(); ctx.ellipse(dx+3,dy+1,3,2.2,0,0,Math.PI*2); ctx.fill(); });
+  drawLeg(pawC,true); drawLeg(pawD,true);   // 奥側の2本（薄く）
+  drawLeg(pawA,false); drawLeg(pawB,false); // 手前側の2本
   if(c.hasKey){ // カギを頭上に掲げる前足
     ctx.strokeStyle=st.patch||st.body; ctx.lineWidth=6.5;
     ctx.beginPath(); ctx.moveTo(10,-24); ctx.lineTo(17,-52); ctx.stroke();
@@ -2132,7 +2437,7 @@ function drawKey(ctx,x,y,time,heavy){
   ctx.restore();
   if(heavy){
     ctx.save(); ctx.fillStyle='#8a6d1f'; ctx.font='bold 12px sans-serif';
-    ctx.textAlign='center'; ctx.fillText('重い',x+17,y-6); ctx.restore();
+    ctx.textAlign='center'; ctx.fillText(T('heavy'),x+17,y-6); ctx.restore();
   }
 }
 function drawDoor(ctx,door,open){
@@ -2189,8 +2494,8 @@ function drawWatcher(ctx,sim,wp){
   ctx.ellipse(ex,ey,86,54,0,Math.PI*(1.08-openAmt*0.35),Math.PI*1.92);
   ctx.stroke();
   ctx.fillStyle='#6b5138'; ctx.font='bold 19px sans-serif'; ctx.textAlign='center';
-  const label=!wp?'':wp.name==='closed'?'見張りは目を閉じている…今だ！':
-              wp.name==='warn'?'目が開きそう…止まって！':'見ている！動くな！';
+  const label=!wp?'':wp.name==='closed'?T('watcherClosed'):
+              wp.name==='warn'?T('watcherWarn'):T('watcherOpen');
   ctx.fillText(label,ex,ey-78);
   ctx.restore();
 }
@@ -2219,7 +2524,7 @@ function drawDog(ctx,sim,dp,time){
       ctx.beginPath(); ctx.moveTo(60,-50); ctx.lineTo(72,-50); ctx.stroke(); }
     ctx.beginPath(); ctx.ellipse(86,-38,7,5.5,0,0,Math.PI*2); ctx.fill(); // 鼻
     ctx.fillStyle='#6b5138'; ctx.font='bold 19px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(awake?'起きている！動くな！':warn?'起きそう…止まって！':'昼寝中…今だ！',10,-104);
+    ctx.fillText(awake?T('dogOpen'):warn?T('dogWarn'):T('dogClosed'),10,-104);
     if(!awake&&!warn){
       ctx.fillStyle='#7a9cc4'; ctx.font='bold 22px sans-serif';
       ctx.fillText('Z z',86,-84+Math.sin(time*2)*4);
@@ -2256,7 +2561,7 @@ function drawBox(ctx,b,sim){
   ctx.strokeStyle='rgba(120,80,45,.35)';
   ctx.strokeRect(b.x+6,b.y+22,b.w-12,b.h-30);
   ctx.fillStyle='#8a5a33'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('宅配便',b.x+b.w/2,b.y+b.h/2+14);
+  ctx.fillText(T('delivery'),b.x+b.w/2,b.y+b.h/2+14);
   // 中の猫の耳だけ見える
   const inside=sim.cats.filter(c=>c.inBox>=0&&sim.boxes[c.inBox]===b);
   inside.forEach((c,i)=>{
@@ -2290,7 +2595,7 @@ function drawLift(ctx,l,time){
   }
   ctx.beginPath(); ctx.moveTo(l.x,l.y+16); ctx.lineTo(l.x+l.w,l.y+16); ctx.stroke();
   ctx.fillStyle='#6b5138'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('定員'+l.cap+'匹',cx,l.y+l.h+20);
+  ctx.fillText(T('capacity',{n:l.cap}),cx,l.y+l.h+20);
   ctx.restore();
 }
 
@@ -2339,7 +2644,7 @@ function drawVacuum(ctx,t,sim,time){
     });
   }
   ctx.fillStyle='#2e506e'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('吸い込み',t.x+t.w/2,t.y-8);
+  ctx.fillText(T('vacuum'),t.x+t.w/2,t.y-8);
   ctx.restore();
 }
 function drawPunch(ctx,t,time){
@@ -2360,7 +2665,7 @@ function drawPunch(ctx,t,time){
   ctx.beginPath(); ctx.ellipse(gx+t.dir*12,gy+9,13,10,t.dir*0.4,0,Math.PI*2); ctx.fill();
   ctx.fillStyle='#fff0e6'; roundRect(ctx,gx-16,gy+14,32,11,5); ctx.fill();
   ctx.fillStyle='#8a3b2a'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('パンチ',t.x+t.w/2,t.y+t.h+17);
+  ctx.fillText(T('punch'),t.x+t.w/2,t.y+t.h+17);
   ctx.restore();
 }
 
@@ -2374,7 +2679,7 @@ function drawTarget(ctx,t,time){
   ctx.fillStyle=t.hit?'#2a9d8f':'#fff';
   ctx.beginPath(); ctx.arc(t.x,t.y,t.r*0.3,0,Math.PI*2); ctx.fill();
   ctx.fillStyle='#6b5138'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-  ctx.fillText(t.hit?'命中！':'的',t.x,t.y-t.r-8);
+  ctx.fillText(t.hit?T('hit'):T('target'),t.x,t.y-t.r-8);
   ctx.restore();
 }
 function drawScene(ctx,view,sim,selectedCat,time){
@@ -2491,7 +2796,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.strokeStyle='rgba(90,55,25,.6)'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.ellipse(nest.x+nest.w/2,nest.y+nest.h-14,nest.w/2-8,14,0,0,Math.PI); ctx.stroke();
     ctx.fillStyle='#6b5138'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(nest.filled?'毛玉入り':'毛玉の巣',nest.x+nest.w/2,nest.y-8);
+    ctx.fillText(nest.filled?T('nestFull'):T('nest'),nest.x+nest.w/2,nest.y-8);
     ctx.restore();
   });
   // 画鋲
@@ -2502,7 +2807,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
       ctx.lineTo(x+16,s.y+s.h); ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle='#c9553e'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('画鋲',s.x+s.w/2,s.y-8);
+    ctx.fillText(T('tack'),s.x+s.w/2,s.y-8);
     ctx.restore();
   });
   // チェックポイント旗
@@ -2529,7 +2834,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.fillStyle=sim.bridgeOn?'#2a9d8f':'#f6c445';
     roundRect(ctx,b.x,b.y-30,b.w*frac,12,6); ctx.fill();
     ctx.fillStyle='#6b5138'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(sim.bridgeOn?'橋が消える前に渡ろう！':'全員同時にしゃがんで充電中…',
+    ctx.fillText(sim.bridgeOn?T('bridgeSoon'):T('charging'),
       b.x+b.w/2,b.y-38);
     ctx.restore();
   }
@@ -2544,7 +2849,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.fillStyle='#7a9cc4'; roundRect(ctx,m.x,m.y,m.w,m.h,7); ctx.fill();
     ctx.fillStyle='#a8c4e0'; roundRect(ctx,m.x,m.y,m.w,8,4); ctx.fill();
     ctx.fillStyle='#33506e'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('動く足場',m.x+m.w/2,m.y-7);
+    ctx.fillText(T('moving'),m.x+m.w/2,m.y-7);
     ctx.restore();
   });
   st.mines.forEach(mn=>{
@@ -2553,7 +2858,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.fillStyle='#c9553e';
     ctx.beginPath(); ctx.arc(mn.x+mn.w/2,mn.y+8,6,0,Math.PI*2); ctx.fill();
     ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('地雷',mn.x+mn.w/2,mn.y-6);
+    ctx.fillText(T('mine'),mn.x+mn.w/2,mn.y-6);
     ctx.restore();
   });
   st.decoys.forEach(dc=>{
@@ -2588,7 +2893,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
       ctx.arc(sim.scrollX,y+27,26,Math.PI*0.55,Math.PI*1.45);
     ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 17px sans-serif'; ctx.textAlign='right';
-    ctx.fillText('迫る水！',sim.scrollX-14,80);
+    ctx.fillText(T('water'),sim.scrollX-14,80);
     ctx.restore();
   }
   sim.tools.forEach(t=>{
@@ -2609,7 +2914,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.fillStyle='#2a9d8f';
     roundRect(ctx,d.x-30,d.y-44,(d.w+60)*Math.min(1,sim.doorHold/0.6),13,6); ctx.fill();
     ctx.fillStyle='#2a7d71'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('扉の前で全員同時に↓長押し！',d.x+d.w/2,d.y-54);
+    ctx.fillText(T('doorHint'),d.x+d.w/2,d.y-54);
     ctx.restore();
   }
   sim.balls.forEach(b=>drawBall(ctx,b,time));
@@ -2656,7 +2961,8 @@ function drawScene(ctx,view,sim,selectedCat,time){
     if(!s||sim.time>s.until||c.entered) return;
     ctx.save();
     ctx.font='bold 19px sans-serif';
-    const w=ctx.measureText(s.text).width+26;
+    const stampText=localizeMsg(s.text);
+    const w=ctx.measureText(stampText).width+26;
     const bx=c.x+CAT_W/2-w/2, by=c.y-92;
     ctx.fillStyle='#fff'; ctx.strokeStyle='#c9a876'; ctx.lineWidth=2;
     roundRect(ctx,bx,by,w,36,12); ctx.fill(); ctx.stroke();
@@ -2665,16 +2971,16 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.lineTo(c.x+CAT_W/2,by+47); ctx.closePath();
     ctx.fillStyle='#fff'; ctx.fill();
     ctx.fillStyle='#3d2c1e'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(s.text,c.x+CAT_W/2,by+19);
+    ctx.fillText(stampText,c.x+CAT_W/2,by+19);
     ctx.restore();
   });
   if(sim.phase==='free'){
     ctx.save();
     ctx.font='bold 34px sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='#c9553e';
-    ctx.fillText(sim.failReason,camera.cx,camera.cy-190);
+    ctx.fillText(localizeMsg(sim.failReason),camera.cx,camera.cy-190);
     ctx.font='bold 19px sans-serif'; ctx.fillStyle='#6b5138';
-    ctx.fillText('もう一度いこう！',camera.cx,camera.cy-152);
+    ctx.fillText(T('tryAgain'),camera.cx,camera.cy-152);
     ctx.restore();
   }
   ctx.restore();
@@ -2689,38 +2995,37 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.restore();
   };
   if(st.watcher&&wp){
-    banner(wp.name==='closed'?'見張りは目を閉じている…今だ！':
-           wp.name==='warn'?'目が開きそう…止まって！':'見ている！動くな！',
+    banner(wp.name==='closed'?T('watcherClosed'):
+           wp.name==='warn'?T('watcherWarn'):T('watcherOpen'),
            wp.name==='closed'?'rgba(42,157,143,.92)':
            wp.name==='warn'?'rgba(232,131,58,.95)':'rgba(201,85,62,.95)');
   } else if(st.dog&&dp){
-    banner(dp.name==='closed'?'犬は昼寝中…今だ！':
-           dp.name==='warn'?'犬が起きそう…止まって！':'犬が起きている！動くな！',
+    banner(dp.name==='closed'?T('dogBannerClosed'):
+           dp.name==='warn'?T('dogBannerWarn'):T('dogBannerOpen'),
            dp.name==='closed'?'rgba(42,157,143,.92)':
            dp.name==='warn'?'rgba(232,131,58,.95)':'rgba(201,85,62,.95)');
   }
   // 通知・順番座布団・道具の状態バナー（見張り／犬バナーの下段）
   (function(){
     const msgs=[];
-    if(sim.notice&&sim.time<sim.noticeUntil) msgs.push([sim.notice,'rgba(201,85,62,.95)']);
+    if(sim.notice&&sim.time<sim.noticeUntil) msgs.push([localizeMsg(sim.notice),'rgba(201,85,62,.95)']);
     if(st.timeLimit>0)
-      msgs.push(['残り時間 '+Math.max(0,Math.ceil(sim.timeLeft))+' 秒',
+      msgs.push([T('timeLeft',{n:Math.max(0,Math.ceil(sim.timeLeft))}),
         sim.timeLeft<10?'rgba(201,85,62,.95)':'rgba(90,110,160,.95)']);
     if(st.targets.length&&!sim.gateParts.targets)
-      msgs.push(['的 '+sim.targets.filter(t=>t.hit).length+' / '+sim.targets.length+
-        (sim.targetTimer>=0?'　残り '+sim.targetTimer.toFixed(1)+' 秒':''),
+      msgs.push([T('targetsLeft',{hit:sim.targets.filter(t=>t.hit).length,total:sim.targets.length})+
+        (sim.targetTimer>=0?T('secondsLeft',{n:sim.targetTimer.toFixed(1)}):''),
         'rgba(201,85,62,.95)']);
     if(st.tools.length&&!sim.gateParts.tools){
       const done=sim.toolTransported.filter(Boolean).length;
-      msgs.push(['道具で渡れた猫 '+done+' / '+sim.playerCount+' 匹','rgba(232,131,58,.95)']);
+      msgs.push([T('toolsDone',{done:done,count:sim.playerCount}),'rgba(232,131,58,.95)']);
     }
     if(st.rope&&sim.ropeTension>0.02)
-      msgs.push(['紐の張り '+Math.round(Math.min(1,sim.ropeTension/0.38)*100)+
-        '%'+(sim.ropeTension>0.3?'　張りすぎ！':''),
+      msgs.push([T('ropeTension',{n:Math.round(Math.min(1,sim.ropeTension/0.38)*100)})+
+        (sim.ropeTension>0.3?T('ropeTooTight'):''),
         sim.ropeTension>0.3?'rgba(201,85,62,.95)':'rgba(232,131,58,.95)']);
     if(st.seqPads.length&&!sim.seq.done&&sim.seq.next>0)
-      msgs.push(['座布団 '+(sim.seq.next+1)+' 番目を別の猫で！残り '+
-        Math.max(0,sim.seq.timer).toFixed(1)+' 秒','rgba(217,154,22,.95)']);
+      msgs.push([T('seqNext',{n:sim.seq.next+1,sec:Math.max(0,sim.seq.timer).toFixed(1)}),'rgba(217,154,22,.95)']);
     msgs.slice(0,2).forEach((mm,i)=>{
       ctx.save();
       ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
@@ -2736,8 +3041,8 @@ function drawScene(ctx,view,sim,selectedCat,time){
   (function(){
     const targets=[];
     sim.keys.forEach(k=>{ if(!k.delivered&&k.carrier<0)
-      targets.push({x:k.x+17,y:k.y+17,label:'カギ',col:'#d99a16'}); });
-    if(sim.doorOpen) targets.push({x:st.door.x+st.door.w/2,y:st.door.y+40,label:'扉',col:'#2a9d8f'});
+      targets.push({x:k.x+17,y:k.y+17,label:T('keyLabel'),col:'#d99a16'}); });
+    if(sim.doorOpen) targets.push({x:st.door.x+st.door.w/2,y:st.door.y+40,label:T('doorLabel'),col:'#2a9d8f'});
     targets.forEach(t=>{
       const sx=(t.x-camera.cx)*camera.scale+view.w/2;
       const sy=(t.y-camera.cy)*camera.scale+view.h/2;
@@ -2758,7 +3063,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.save();
     ctx.fillStyle='rgba(201,85,62,.92)';
     ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
-    const msg='離れすぎ！これ以上は離れられないよ';
+    const msg=T('tooFar');
     const w=ctx.measureText(msg).width+28;
     roundRect(ctx,view.w/2-w/2,10,w,32,16); ctx.fill();
     ctx.fillStyle='#fff'; ctx.textBaseline='middle';
@@ -2860,25 +3165,43 @@ window.addEventListener('resize',resize);
 function setStatus(msg){ document.getElementById('statusBar').textContent=msg; }
 function refreshStageInfo(){
   const ds=displaySim();
-  document.getElementById('stageName').textContent=ds.stage.name;
+  document.getElementById('stageName').textContent=stageDisplayName(ds.stageIndex);
 }
 let stageTitleTimer=null;
-function showStageTitle(st){
+let titlePending=false;   // 全員が揃ったら一語タイトルを出す
+let titleShownFor=-1;     // 表示済みのステージ番号（同じ面で二重に出さない）
+function hideStageTitle(){
+  const el=document.getElementById('stageTitleBig');
+  if(el) el.classList.remove('show');
+  if(stageTitleTimer){ clearTimeout(stageTitleTimer); stageTitleTimer=null; }
+}
+/* 一語タイトルの大表示は、全員が参加して開始できる状態になってから。
+   オンライン待機中は人数の表示だけにし、揃った時点で出す。 */
+function maybeShowStageTitle(){
+  if(!titlePending) return;
+  if(mode==='online'&&!onlineStarted()){ hideStageTitle(); return; }
+  const ds=displaySim();
+  if(titleShownFor===ds.stageIndex&&screen==='game'){ titlePending=false; return; }
   const el=document.getElementById('stageTitleBig');
   if(!el) return;
-  const dark=st.dark;
-  const li=dark?sim.stageIndex-NORMAL_COUNT:sim.stageIndex;
   el.querySelector('.genre').textContent='';
-  el.querySelector('.word').textContent=
-    dark?DARK_TITLES[li]:STAGE_TITLES[li];
+  el.querySelector('.word').textContent=stageTitleWord(ds.stageIndex);
   el.classList.add('show');
+  titlePending=false;
+  titleShownFor=ds.stageIndex;
   if(stageTitleTimer) clearTimeout(stageTitleTimer);
   stageTitleTimer=setTimeout(()=>el.classList.remove('show'),1700);
+}
+function queueStageTitle(){
+  titlePending=true;
+  titleShownFor=-1;
+  hideStageTitle();
+  maybeShowStageTitle();
 }
 function loadStage(idx,count){
   const n=count||sim.playerCount||playerCount;
   sim=newSim(idx,n);
-  showStageTitle(sim.stage);
+  queueStageTitle();
   if(selectedCat>=n) selectedCat=0;
   refreshStageInfo();
   updateCamera(view,sim.cats,0,true,sim.stage);
@@ -2894,16 +3217,16 @@ function refreshProgressRow(){
   const ds=displaySim();
   const waiting=(mode==='online'&&!onlineStarted());
   if(waiting){
-    btn.textContent='スタート待ち（'+onlinePresent()+' / '+ds.playerCount+'人）';
+    btn.textContent=T('waitingBtn',{present:onlinePresent(),count:ds.playerCount});
     btn.disabled=true;
   } else if(ds.phase==='clear'){
-    btn.textContent=isGuest()?'ホストに「つぎへ」をお願いする':'つぎのステージへ';
+    btn.textContent=isGuest()?T('askNext'):T('nextStage');
     btn.disabled=false;
   } else if(ds.phase==='done'){
-    btn.textContent=isGuest()?'ホストに「最初へ」をお願いする':'最初へ戻る';
+    btn.textContent=isGuest()?T('askFirst'):T('backFirst');
     btn.disabled=false;
   } else {
-    btn.textContent='スタート（プレイ中）';
+    btn.textContent=T('playing');
     btn.disabled=true;
   }
 }
@@ -2916,34 +3239,32 @@ function refreshOverlay(){
   const btn3=document.getElementById('overlayBtn3');
   const ds=displaySim();
   const waiting=(mode==='online'&&!onlineStarted());
+  if(waiting) hideStageTitle(); else maybeShowStageTitle();
   refreshProgressRow();
   if(waiting){
-    title.textContent='プレイヤー待ち';
-    text.textContent='人数分のプレイヤーが揃うまで開始しません。いま '+
-      onlinePresent()+' / '+ds.playerCount+' 人です。招待リンクか部屋コードを送ってください。';
-    btn.textContent='オープニングへ戻る（部屋を出る）';
+    title.textContent=T('waitingTitle');
+    text.textContent=T('waitingText',{present:onlinePresent(),count:ds.playerCount});
+    btn.textContent=T('leaveRoom');
     btn2.style.display='none';
     btn3.style.display='none';
     ov.classList.add('show');
   } else if(ds.phase==='clear'){
     recordClear(ds.stageIndex);
-    title.textContent='クリア！';
-    text.textContent=isGuest()?
-      'みんなで扉に入れたね。ホストが「つぎへ」を押すと、全員で次のステージへ進みます。部屋に入り直す必要はありません。':
-      'みんなで扉に入れたね。感想を語り合ったら「つぎへ」でそのまま次のステージへどうぞ。部屋に入り直す必要はありません。';
-    btn.textContent=isGuest()?'ホストに「つぎへ」をお願いする':'つぎへ';
-    btn2.textContent='もういちど';
+    title.textContent=T('clearTitle');
+    text.textContent=isGuest()?T('clearGuest'):T('clearHost');
+    btn.textContent=isGuest()?T('askNext'):T('next');
+    btn2.textContent=T('again');
+    btn3.textContent=T('chooseStage');
     btn2.style.display='';
     btn3.style.display='';
     ov.classList.add('show');
   } else if(ds.phase==='done'){
     recordClear(ds.stageIndex);
-    title.textContent=(ds.stageIndex>=NORMAL_COUNT?'DARK全16面':'全60面')+'クリア！';
-    text.textContent=isGuest()?
-      '最終面クリアです。ホストが「最初へ」を押すと最初の面に戻ります。「ステージをえらぶ」から好きな面も選べます（ホストの選択が全員に反映されます）。部屋に入り直す必要はありません。':
-      '最終面クリアです。「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。部屋に入り直す必要はありません。';
-    btn.textContent=isGuest()?'ホストに「最初へ」をお願いする':'最初へ';
-    btn2.textContent='もういちど';
+    title.textContent=ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal');
+    text.textContent=isGuest()?T('doneGuest'):T('doneHost');
+    btn.textContent=isGuest()?T('askFirst'):T('first');
+    btn2.textContent=T('again');
+    btn3.textContent=T('chooseStage');
     btn2.style.display='';
     btn3.style.display='';
     ov.classList.add('show');
@@ -2952,15 +3273,15 @@ function refreshOverlay(){
   }
 }
 function requestRestart(){
-  if(mode==='online'&&online.role==='guest'){ online.sendReq('restart'); setStatus('ホストにリスタートをお願いしました'); return; }
+  if(mode==='online'&&online.role==='guest'){ online.sendReq('restart'); setStatus(T('askRestart')); return; }
   loadStage(sim.stageIndex);
   if(mode==='online'&&online.role==='host') sendSnapshot(true);
-  setStatus('ステージの最初に戻りました');
+  setStatus(T('restarted'));
 }
 function requestNext(){
   if(isGuest()){
     online.sendReq('next');
-    setStatus('ホストに「つぎへ」をお願いしました。ホストが押すと全員で進みます');
+    setStatus(T('askedNext'));
     return;
   }
   if(sim.phase==='clear'||sim.phase==='done'){
@@ -2971,7 +3292,7 @@ function requestNext(){
    ホストが選ぶとスナップショットで全員が同じステージへ移る。 */
 function chooseStage(idx,keepPanel){
   if(isGuest()){
-    setStatus('ステージを選べるのはホストです。ホストが選ぶと全員に反映されます');
+    setStatus(T('hostChooses'));
     return false;
   }
   selectedStage=idx;
@@ -2984,8 +3305,8 @@ function chooseStage(idx,keepPanel){
   if(!keepPanel) toggleStagePanel(false);
   if(mode==='online'&&online.role==='host'){
     sendSnapshot(true);
-    setStatus('部屋はそのままで、ステージ '+(idx>=NORMAL_COUNT?
-      'DARK '+(idx-NORMAL_COUNT+1):(idx+1))+' へ移りました。全員に反映されます');
+    setStatus(T('movedStage',{stage:idx>=NORMAL_COUNT?
+      'DARK '+(idx-NORMAL_COUNT+1):(idx+1)}));
   }
   return true;
 }
@@ -2996,10 +3317,7 @@ function refreshStagePanel(){
   document.querySelectorAll('.panelDarkBtn').forEach(b=>
     b.classList.toggle('active',(b.dataset.dark==='1')===panelDark));
   document.getElementById('stageSelectNote').textContent=isGuest()?
-    'ステージを選べるのはホストです。ホストが選ぶと、部屋を出ることなく全員がそのステージへ移ります。':
-    (mode==='online'?
-      '選ぶと、部屋を出ることなく全員がそのステージへ移ります。':
-      '選ぶとそのステージへ移ります。');
+    T('panelGuest'):(mode==='online'?T('panelOnline'):T('panelLocal'));
   const genres=panelDark?DARK_GENRES:GENRES;
   const titles=panelDark?DARK_TITLES:STAGE_TITLES;
   const cleared=panelDark?clearedDark:clearedStages;
@@ -3011,7 +3329,7 @@ function refreshStagePanel(){
     block.className='genreBlock';
     const label=document.createElement('span');
     label.className='glabel';
-    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」';
+    label.textContent=T('genre')+(gi+1)+'「'+genreName(panelDark,gi)+'」';
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
@@ -3021,7 +3339,7 @@ function refreshStagePanel(){
       b.className='stageBtn panelStageBtn'+(i===current?' active':'')+
         (cleared.has(li)?' cleared':'');
       b.dataset.stage=i;
-      b.textContent=(li+1)+' '+titles[li]+(cleared.has(li)?' ✓':'');
+      b.textContent=(li+1)+' '+stageTitleWord(offset+li)+(cleared.has(li)?' ✓':'');
       b.disabled=isGuest();
       b.addEventListener('click',()=>chooseStage(i,false));
       btnRow.appendChild(b);
@@ -3095,7 +3413,7 @@ function cycleCat(){
   const list=controllableCats();
   const pos=list.indexOf(selectedCat);
   selectedCat=list[(pos+1)%list.length];
-  setStatus((selectedCat+1)+'番の猫（'+CAT_STYLES[selectedCat].name+'）を操作中');
+  setStatus(T('controlling',{n:selectedCat+1,name:catStyleName(selectedCat)}));
 }
 function localInputs(){
   const inputs=sim.cats.map(()=>({left:false,right:false,jump:false,down:false,drop:false}));
@@ -3167,9 +3485,9 @@ function setMode(m){
     b.disabled=(m==='local2'&&b.dataset.count!=='2');
   });
   if(m==='local2'&&playerCount!==2){ playerCount=2; refreshCountButtons(); }
-  if(m==='practice') setStatus('練習モード: Tabキーか「猫を切替」で操作する猫を替えます');
-  if(m==='local2') setStatus('1P: A/D/W/S、2P: 矢印キー。');
-  if(m==='online') setStatus('部屋を作るか、部屋コードを入れて入ってください。人数が揃うまで開始しません');
+  if(m==='practice') setStatus(T('practiceStatus'));
+  if(m==='local2') setStatus(T('localStatus'));
+  if(m==='online') setStatus(T('onlineStatus'));
 }
 document.querySelectorAll('.modeBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -3200,13 +3518,13 @@ function refreshStageButtons(){
   const cleared=selectedDark?clearedDark:clearedStages;
   const offset=selectedDark?NORMAL_COUNT:0;
   document.getElementById('stageSelectLabel').textContent=selectedDark?
-    'ステージ（DARK 全16面・4ジャンル×4面）':'ステージ（全60面・15ジャンル×4面）';
+    T('stageSelectDark'):T('stageSelectNormal');
   genres.forEach((genre,gi)=>{
     const block=document.createElement('div');
     block.className='genreBlock';
     const label=document.createElement('span');
     label.className='glabel';
-    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」';
+    label.textContent=T('genre')+(gi+1)+'「'+genreName(selectedDark,gi)+'」';
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
@@ -3215,7 +3533,7 @@ function refreshStageButtons(){
       const b=document.createElement('button');
       b.className='stageBtn'+(i===selectedStage?' active':'')+
         (cleared.has(li)?' cleared':'');
-      b.textContent=(li+1)+' '+titles[li]+(cleared.has(li)?' ✓':'');
+      b.textContent=(li+1)+' '+stageTitleWord(offset+li)+(cleared.has(li)?' ✓':'');
       b.addEventListener('click',()=>{
         selectedStage=i;
         refreshStageButtons();
@@ -3226,8 +3544,8 @@ function refreshStageButtons(){
     row.appendChild(block);
   });
   document.getElementById('progressLabel').textContent=selectedDark?
-    'DARK クリア済み '+clearedDark.size+' / '+DARK_COUNT+' 面':
-    'クリア済み '+clearedStages.size+' / '+NORMAL_COUNT+' 面';
+    T('progressDark',{n:clearedDark.size,total:DARK_COUNT}):
+    T('progressNormal',{n:clearedStages.size,total:NORMAL_COUNT});
 }
 document.querySelectorAll('.darkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -3250,7 +3568,7 @@ document.getElementById('startBtn').addEventListener('click',()=>{
   showScreen('game');
   const n=mode==='local2'?2:playerCount;
   loadStage(selectedStage,n);
-  if(mode==='online') setStatus('「部屋を作る（ホスト）」で部屋を作るか、部屋コードで入ってください。猫は'+n+'匹、人数が揃うまで開始しません。');
+  if(mode==='online') setStatus(T('onlineStart',{n:n}));
 });
 document.getElementById('toOpeningBtn').addEventListener('click',goOpening);
 /* スタンプ */
@@ -3294,10 +3612,9 @@ function refreshWaiting(){
   if(online.role==='host'&&mode==='online'){
     const present=onlinePresent();
     if(present<sim.playerCount)
-      setOnlineStatus('部屋コード「'+online.code+'」で待っています。いま '+present+
-        ' / '+sim.playerCount+' 人。人数が揃うまで開始しません。あなたは1番の猫（茶トラ）です。');
+      setOnlineStatus(T('hostWaiting',{code:online.code,present:present,count:sim.playerCount}));
     else
-      setOnlineStatus('全員揃いました（'+present+'人）。開始します。あなたは1番の猫（茶トラ）です。');
+      setOnlineStatus(T('hostReady',{present:present}));
   }
 }
 function setOnlineStatus(msg){ document.getElementById('onlineStatus').textContent=msg; }
@@ -3324,7 +3641,7 @@ function makeRoomCode(){
   return s;
 }
 async function startOnline(role,code){
-  setOnlineStatus('接続の準備中…（通信部品を読み込んでいます）');
+  setOnlineStatus(T('connecting'));
   let joinRoom;
   if(window.__NYAN_FAKE_ROOM__){
     joinRoom=window.__NYAN_FAKE_ROOM__;
@@ -3334,7 +3651,7 @@ async function startOnline(role,code){
       joinRoom=mod.joinRoom;
       if(typeof joinRoom!=='function') throw new Error('joinRoom not found');
     }catch(e){
-      setOnlineStatus('通信部品の読み込みに失敗しました。ネット接続を確認してください。ローカルモードはそのまま遊べます。');
+      setOnlineStatus(T('loadFail'));
       return false;
     }
   }
@@ -3346,7 +3663,7 @@ async function startOnline(role,code){
   try{
     room=joinRoom({appId:'jpeqtx/nyancologic'},code);
   }catch(e){
-    setOnlineStatus('部屋への接続開始に失敗しました：'+e.message);
+    setOnlineStatus(T('connectFail',{msg:e.message}));
     return false;
   }
   online.room=room;
@@ -3370,7 +3687,7 @@ async function startOnline(role,code){
       let cat=-1;
       for(let i=1;i<sim.playerCount;i++) if(!used.has(i)){ cat=i; break; }
       if(cat<0){
-        setOnlineStatus('部屋は満員です（猫'+sim.playerCount+'匹）。これ以上は入室できません。');
+        setOnlineStatus(T('roomFull',{count:sim.playerCount}));
         return;
       }
       online.assignments[userId]=cat;
@@ -3386,7 +3703,7 @@ async function startOnline(role,code){
         delete online.assignments[userId];
         delete online.guestInputs[userId];
         online.connected=Object.keys(online.assignments).length>0;
-        setOnlineStatus((cat+1)+'番の猫の相手が切断しました。人数が揃うまで一時停止します。');
+        setOnlineStatus(T('peerLeft',{n:cat+1}));
         refreshOverlay();
         sendSnapshot(true);
       }
@@ -3411,14 +3728,14 @@ async function startOnline(role,code){
     online.actReq.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
       if(!data||online.assignments[uid]===undefined) return;
-      if(data.type==='restart'){ loadStage(sim.stageIndex); sendSnapshot(true); setStatus('相手のリクエストでリスタートしました'); }
-      if(data.type==='next') setStatus('相手が「つぎへ」をお願いしています。ホストの「つぎへ」で全員が進みます');
+      if(data.type==='restart'){ loadStage(sim.stageIndex); sendSnapshot(true); setStatus(T('peerRestart')); }
+      if(data.type==='next') setStatus(T('peerNext'));
       if(data.type==='drop') pendingDrop[online.assignments[uid]]=true;
     });
   } else {
     guestSim=newSim(selectedStage,2);
     refreshStageInfo(); refreshOverlay();
-    setOnlineStatus('部屋コード「'+code+'」に入りました。ホストとの接続を待っています…');
+    setOnlineStatus(T('joinedWaiting',{code:code}));
     onRoomEvent(room,'onUserJoin',arg=>{
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
       if(!online.hostId) online.hostId=userId;
@@ -3427,7 +3744,7 @@ async function startOnline(role,code){
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
       if(userId===online.hostId||online.connected){
         online.connected=false;
-        setOnlineStatus('ホストが切断しました。部屋を作り直すか、入り直してください。');
+        setOnlineStatus(T('hostLeft'));
       }
     });
     online.actAssign.onMessage((data)=>{
@@ -3435,8 +3752,7 @@ async function startOnline(role,code){
       online.myCat=data.cat;
       online.connected=true;
       try{ online.actName.send({name:readOnlineName()}); }catch(e){}
-      setOnlineStatus('ホストと接続しました。あなたは'+(data.cat+1)+'番の猫（'+
-        CAT_STYLES[data.cat].name+'）です。人数が揃うまで待機します。');
+      setOnlineStatus(T('connectedAs',{n:data.cat+1,name:catStyleName(data.cat)}));
     });
     online.actState.onMessage((data)=>{
       if(!data) return;
@@ -3445,7 +3761,7 @@ async function startOnline(role,code){
       online.started=!!data.started; online.present=data.present||1;
       if(!online.connected){
         online.connected=true;
-        setOnlineStatus('ホストと接続しました。あなたは'+(online.myCat+1)+'番の猫です。');
+        setOnlineStatus(T('connectedAsShort',{n:online.myCat+1}));
       }
     });
     online.sendReq=(type)=>{ try{ online.actReq.send({type:type}); }catch(e){} };
@@ -3507,7 +3823,7 @@ function applyGuestSnapshot(now){
     selectedDark=curr.stage>=NORMAL_COUNT;
     refreshStageInfo();
     refreshStagePanel();
-    const keepSim=sim; sim=guestSim; showStageTitle(guestSim.stage); sim=keepSim;
+    queueStageTitle();
   }
   guestSim.phase=curr.phase; guestSim.failReason=curr.failReason||'';
   guestSim.time=curr.time; guestSim.checkpoint=curr.checkpoint;
@@ -3594,7 +3910,7 @@ function setMaximized(on){
   maximized=!!on;
   document.body.classList.toggle('maximized',maximized);
   document.getElementById('maximizeBtn').textContent=
-    maximized?'最大化を解除':'最大化';
+    maximized?T('unmaximize'):T('maximize');
   requestAnimationFrame(resize);
   setTimeout(resize,60);
   setTimeout(resize,320);
@@ -3641,8 +3957,7 @@ document.getElementById('onlineNameInput').addEventListener('keydown',e=>{
 });
 document.getElementById('applyOnlineNameBtn').addEventListener('click',()=>{
   const name=applyMyOnlineName();
-  setOnlineStatus(name?('なまえを「'+name+'」にしました。'):
-    'なまえは空欄です。番号で表示されます。');
+  setOnlineStatus(name?T('nameSet',{name:name}):T('nameBlank'));
 });
 document.getElementById('roomCodeInput').addEventListener('keydown',e=>{
   e.stopPropagation();
@@ -3652,7 +3967,7 @@ document.getElementById('createRoomBtn').addEventListener('click',()=>{
 });
 document.getElementById('joinRoomBtn').addEventListener('click',()=>{
   const code=document.getElementById('roomCodeInput').value.trim().toUpperCase();
-  if(code.length<4){ setOnlineStatus('部屋コードを入力してください（6文字）。'); return; }
+  if(code.length<4){ setOnlineStatus(T('enterRoomCode')); return; }
   startOnline('guest',code);
 });
 document.getElementById('copyInviteBtn').addEventListener('click',async()=>{
@@ -3660,9 +3975,9 @@ document.getElementById('copyInviteBtn').addEventListener('click',async()=>{
   const url=location.origin+location.pathname+'?room='+online.code;
   try{
     await navigator.clipboard.writeText(url);
-    setOnlineStatus('招待リンクをコピーしました：'+url);
+    setOnlineStatus(T('inviteCopied',{url:url}));
   }catch(e){
-    setOnlineStatus('招待リンク：'+url);
+    setOnlineStatus(T('inviteLink',{url:url}));
   }
 });
 
@@ -3735,6 +4050,72 @@ function frame(now){
   drawScene(ctx,view,ds,sel,now/1000);
 }
 
+
+/* ================= 言語の適用 ================= */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.title=lang==='en'?'NYANCOLOGIC':'ニャンコロジック NYANCOLOGIC';
+  document.querySelectorAll('.gameTitle').forEach(el=>{
+    el.innerHTML=lang==='en'?'NYAN<span class="co" style="color:var(--accent)">CO</span>LOGIC':'ニャンコロジック';
+  });
+  document.querySelectorAll('.logo-en').forEach(el=>{
+    el.style.display=lang==='en'?'none':'';
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.textContent=T(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    el.placeholder=T(el.dataset.i18nPh);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{
+    el.setAttribute('aria-label',T(el.dataset.i18nAria));
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    el.innerHTML=T(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('.countBtn').forEach(b=>{
+    b.textContent=b.dataset.count+T('cats');
+  });
+  const stampKeys={'待って':'stampWait','いくよ':'stampGo',
+    '3・2・1・GO':'stampReady','ごめん':'stampSorry','ナイス':'stampNice'};
+  document.querySelectorAll('.stampBtn').forEach(b=>{
+    b.textContent=T(stampKeys[b.dataset.stamp]||'stampNice');
+  });
+  document.querySelectorAll('.langBtn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.lang===lang);
+  });
+  document.getElementById('maximizeBtn').textContent=
+    maximized?T('unmaximize'):T('maximize');
+  // 状態文が定型文のときだけ新しい言語に置き換える（部屋の状態は消さない）
+  const sb=document.getElementById('statusBar');
+  ['localStatus','practiceStatus','onlineStatus'].forEach(k=>{
+    if(sb.textContent===I18N.ja[k]||sb.textContent===I18N.en[k])
+      sb.textContent=T(k);
+  });
+  const os=document.getElementById('onlineStatus');
+  if(!online.room&&(os.textContent===I18N.ja.onlineIntro||
+     os.textContent===I18N.en.onlineIntro||os.textContent.startsWith('部屋を作る／入るときに')))
+    os.textContent=T('onlineIntro');
+  refreshStageButtons();
+  if(document.getElementById('stageSelectPanel').classList.contains('show'))
+    refreshStagePanel();
+  refreshStageInfo();
+  refreshOverlay();
+  const titleEl=document.getElementById('stageTitleBig');
+  if(titleEl&&titleEl.classList.contains('show')){
+    titleEl.querySelector('.word').textContent=
+      stageTitleWord(displaySim().stageIndex);
+  }
+}
+function setLang(next){
+  lang=(next==='en')?'en':'ja';
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  applyLang();
+}
+document.querySelectorAll('.langBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>setLang(btn.dataset.lang));
+});
+
 /* ================= 初期化 ================= */
 try{
   const savedNames=JSON.parse(localStorage.getItem('nyancologic-names')||'[]');
@@ -3753,6 +4134,7 @@ if(PRACTICE){
   document.getElementById('practiceBtn').style.display='';
   document.getElementById('touchSwitch').style.display='';
 }
+applyLang();
 requestAnimationFrame(frame);
 (function(){
   const params=new URLSearchParams(location.search);
@@ -3761,8 +4143,8 @@ requestAnimationFrame(frame);
     showScreen('game');
     setMode('online');
     document.getElementById('roomCodeInput').value=code;
-    setOnlineStatus('招待リンクの部屋コード「'+code+'」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。');
-    setStatus('なまえを入れて「部屋に入る」を押してください');
+    setOnlineStatus(T('inviteStatus',{code:code}));
+    setStatus(T('invitePrompt'));
   }
 })();
 
@@ -3807,6 +4189,11 @@ window.__nyan={
   dogPhase:function(){ return dogPhase(sim); },
   startOnline:startOnline,
   toggleMaximize:toggleMaximize,
+  get lang(){ return lang; },
+  setLang:setLang,
+  stageTitleWord:stageTitleWord,
+  drawCat:drawCat,
+  get titlePending(){ return titlePending; },
   get maximized(){ return maximized; },
   applyMyOnlineName:applyMyOnlineName,
   chooseStage:chooseStage,
