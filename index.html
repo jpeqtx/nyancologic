@@ -1102,8 +1102,15 @@ function buildTemplateStage(index, playerCount){
   if(g===10){
     // 全員が弾性のある紐でつながれる。張力で引っ張り合い、
     // ぶら下がって振り回し、落ちた猫を引っ張り上げる物理面。
+    // 振り子面(v=1)の谷幅は、2匹でも届く幅にする。高台(上面y=430)の
+    // 谷側の端にアンカーがしゃがみ、紐(2匹で長さ322、伸び上限1.38倍=
+    // 444)が対岸の床の高さで届く横距離は約391px。谷幅470pxでは
+    // 対岸まで約120px届かず、2匹では渡れなかった(実測: 672通りの
+    // 操作探索で着地0件、最接近でも145px不足)。谷幅270pxなら
+    // 対岸の縁を約100px越えて着地でき、積み跳び(高台の端から約261px)
+    // でも谷は越えられない。
     const st=skeleton(n,v,{water:v!==2,pitfloor:v===2,leftW:820+v*60+n*36,
-                           pitW:430+v*40+(n-2)*30});
+                           pitW:v===1?270+(n-2)*34:430+v*40+(n-2)*30});
     st.rope={len:330-(n-2)*14-v*8,elastic:true,stiff:0.55};
     const shelfTop=640-170-(n-1)*24;
     st.platforms.push(P(st.rightX+200,shelfTop,360,24,'shelf'));
@@ -1120,9 +1127,14 @@ function buildTemplateStage(index, playerCount){
       st.marks=gateMarks(pts);
     } else if(v===1){
       // 振り子: 左岸の高台からぶら下がって対岸へ。対岸のボタン全員同時で橋
-      st.platforms.push(P(st.leftW-260,430,240,22,'shelf'));
-      st.platforms.push(P(st.leftW-150,520,150,20,'step'));
-      const pts=gateRow(st,n,st.rightX+80,st.rightX+560,640,false);
+      // 段と高台は階段状にずらす(段が高台の真下に重なると、段から跳ぶ
+      // 猫が高台の裏側に頭をぶつけて登れない)。
+      st.platforms.push(P(st.leftW-220,430,200,22,'shelf'));
+      st.platforms.push(P(st.leftW-340,520,150,20,'step'));
+      // 座布団の間隔は紐で届く範囲にする(2匹で480px離れると、
+      // 紐の長さ322pxでは両方に同時に座れない)。
+      const bw=Math.min(480,(n-1)*220);
+      const pts=gateRow(st,n,st.rightX+80,st.rightX+80+bw,640,false);
       st.buttons=gateButtons(pts);
     } else if(v===2){
       // 引っ張り上げ: カギは谷底。1匹が降りて取り、上の全員がしゃがんで
@@ -1959,9 +1971,20 @@ function stepSim(sim, inputs, dt){
     // かごの上では左右入力がかごの操縦になるので、猫自身は少しだけ動く
     const onLift=c.standingPlatform&&c.standingPlatform.kind==='lift';
     if(c.ground&&inp.down) c.momentumX=0; // しゃがんで踏ん張る猫は紐に引きずられない
-    c.vx=dir*(onLift?45:MOVE_SPEED)+(c.momentumX||0);
-    if(c.ground) c.momentumX=0;
-    else c.momentumX=(c.momentumX||0)*Math.pow(0.5,dt);
+    // 紐でぶら下がっている間は、左右入力で振り子の勢いを育てられる。
+    // 通常の空中移動と同じく速度を入力方向の一定値へ戻してしまうと、
+    // 振れ幅が育たず、振り回して渡る面が渡れなくなる。
+    const hanging=!!sim.stage.rope&&!c.ground&&sim.cats.some((o,oi)=>
+      Math.abs(oi-ci)===1&&!o.entered&&
+      Math.hypot((o.x-c.x),(o.y-c.y))>sim.stage.rope.len*0.9);
+    if(hanging){
+      c.vx=Math.max(-640,Math.min(640,(c.vx||0)+dir*2200*dt));
+      c.momentumX=0;
+    } else {
+      c.vx=dir*(onLift?45:MOVE_SPEED)+(c.momentumX||0);
+      if(c.ground) c.momentumX=0;
+      else c.momentumX=(c.momentumX||0)*Math.pow(0.5,dt);
+    }
     if(dir!==0){ c.face=dir; c.walkPhase+=dt*11; }
     c.coyote=c.ground?0.09:Math.max(0,c.coyote-dt);
     const jumpPressed=!!inp.jump&&!c.prevJump;
@@ -2088,7 +2111,7 @@ function stepSim(sim, inputs, dt){
     const anchorW=c=>{
       const inp=inputs[c.i]||{};
       if(c.inBox>=0||c.sucked>=0) return 0;
-      if(c.ground&&inp.down) return 0.01;  // 踏ん張るアンカー
+      if(c.ground&&inp.down) return 0;  // 踏ん張るアンカーは紐に引きずられない
       if(c.ground) return 0.45;
       return 1;                            // 空中は引っ張られやすい
     };
