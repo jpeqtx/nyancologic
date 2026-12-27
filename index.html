@@ -139,6 +139,42 @@
   #stageSelectNote{font-size:13px; color:#6b5138; margin-top:6px;}
   /* スマホ: ゲーム画面 → コントローラ → スタート／つぎへ の順で、
      スクロールしなくても同時に見える配置にする */
+  /* プレイログ画面 */
+  #logPanel{position:fixed; inset:0; z-index:80; display:none;
+    background:rgba(61,44,30,.5); padding:14px;}
+  #logPanel.show{display:flex;}
+  #logBox{background:var(--panel); border:3px solid var(--border);
+    border-radius:14px; margin:auto; width:min(860px,100%);
+    max-height:calc(100dvh - 28px); display:flex; flex-direction:column;
+    padding:14px; text-align:left;}
+  #logHead{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  #logTitle{font-weight:800; font-size:18px; margin-right:auto;}
+  #logBtns{display:flex; flex-wrap:wrap; gap:8px; overflow-x:auto; padding-bottom:2px;}
+  #logBtns button{flex:none; white-space:nowrap;}
+  #logSummary{font-size:13px; color:#6b5138; margin-top:8px;}
+  #logNote{font-size:12px; color:#8a6f52; margin-top:2px;}
+  #logText{flex:1 1 auto; min-height:180px; overflow:auto; margin:10px 0 0;
+    background:#fff; border:2px solid var(--border); border-radius:10px;
+    padding:10px 12px; font-size:12px; line-height:1.65;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    white-space:pre-wrap; word-break:break-all;}
+  #logText .anom{color:#b3261e; font-weight:700;}
+  #openingLogRow{margin-top:14px;}
+  #replayList{margin-top:10px; overflow:auto; flex:0 1 auto; min-height:0;}
+  .replayRow{display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    padding:6px 0; border-top:1px solid var(--border); font-size:13px;}
+  .replayRow .rinfo{flex:1 1 220px; min-width:0;}
+  .replayRow button{flex:none; white-space:nowrap; min-height:36px; padding:4px 12px;}
+  #replayImport{margin-top:10px;}
+  #replayImportText{width:100%; min-height:56px; font:inherit; font-size:12px;
+    border:2px solid var(--border); border-radius:10px; padding:8px; background:#fff; color:var(--ink);}
+  #replayBar{position:fixed; top:8px; left:50%; transform:translateX(-50%);
+    z-index:90; display:none; flex-wrap:wrap; gap:8px; align-items:center;
+    justify-content:center; max-width:calc(100vw - 16px);
+    background:rgba(61,44,30,.92); color:#fff; border-radius:999px;
+    padding:8px 14px; font-size:14px; font-weight:700;}
+  #replayBar.show{display:flex;}
+  #replayBar button{flex:none; white-space:nowrap; min-height:36px; padding:4px 14px;}
   @media (max-width:640px){
     header{padding:4px 8px 0;}
     header h1{font-size:20px;}
@@ -209,6 +245,9 @@
     <div id="openingStageRow"></div>
   </div>
   <button id="startBtn" class="big" data-i18n="start">スタート</button>
+  <div class="btnRow" id="openingLogRow" style="justify-content:center;">
+    <button id="openingLogBtn" data-i18n="log">ログ</button>
+  </div>
   <div class="credit">Studio Hot Buns @ YNGMT</div>
 </section>
 
@@ -286,6 +325,7 @@
     <button id="restartBtn" data-i18n="restart">リスタート（R）</button>
     <button id="dropKeyBtn" data-i18n="dropKey">カギを置く（F）</button>
     <button id="toOpeningBtn" data-i18n="toOpening">オープニングへ戻る</button>
+    <button id="logBtn" data-i18n="log">ログ</button>
   </div>
 
   <div id="onlinePanel">
@@ -320,6 +360,39 @@
   </div>
   <div class="credit" style="text-align:center;">Studio Hot Buns @ YNGMT</div>
 </main>
+</div>
+
+<!-- ================= プレイログ画面 ================= -->
+<div id="logPanel" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <div id="logBox">
+    <div id="logHead">
+      <span id="logTitle" data-i18n="logTitle">プレイログ</span>
+      <span id="logBtns">
+        <button id="logCopyBtn" data-i18n="logCopy">コピー</button>
+        <button id="logDownloadBtn" data-i18n="logDownload">テキストで保存</button>
+        <button id="logClearBtn" data-i18n="logClear">消去</button>
+        <button id="logCloseBtn" data-i18n="close">とじる</button>
+      </span>
+    </div>
+    <div id="logSummary"></div>
+    <div id="logNote" data-i18n="logNote">このブラウザの中だけに保存されます。名前や部屋コードは記録されません。</div>
+    <pre id="logText"></pre>
+    <div id="replayHead" style="font-weight:800;margin-top:12px;" data-i18n="replayTitle">リプレイ</div>
+    <div id="replayList"></div>
+    <div id="replayImport">
+      <textarea id="replayImportText" data-i18n-ph="replayImportPh" placeholder="リプレイ記録を貼り付け"></textarea>
+      <div class="btnRow" style="margin-top:6px;">
+        <button id="replayImportBtn" data-i18n="replayImport">読み込む</button>
+        <button id="replayFileBtn" data-i18n="replayFile">ファイルから読み込む</button>
+        <input type="file" id="replayFileInput" accept=".txt,.json,text/plain" style="display:none;">
+      </div>
+    </div>
+  </div>
+</div>
+<div id="replayBar">
+  <span id="replayBarText"></span>
+  <button id="replaySpeedBtn">1x</button>
+  <button id="replayStopBtn" data-i18n="replayStop">再生を止める</button>
 </div>
 <script>
 'use strict';
@@ -366,6 +439,27 @@ const I18N={
   setName:'なまえを決める', createRoom:'部屋を作る（ホスト）', roomCodePh:'部屋コード',
   joinRoom:'部屋に入る', copyInvite:'招待リンクをコピー', stamps:'スタンプ',
   maximize:'最大化', unmaximize:'最大化を解除',
+  log:'ログ', logTitle:'プレイログ', logCopy:'コピー',
+  logDownload:'テキストで保存', logClear:'消去',
+  logNote:'このブラウザの中だけに保存されます。名前や部屋コードは記録されません。',
+  logSummary:'記録 {n} 件（うち異常 {a} 件）／最大 {max} 件まで保存し、古いものから消えます',
+  logEmpty:'まだ記録がありません。',
+  logCopied:'ログをコピーしました',
+  logCopyFail:'コピーできませんでした。「テキストで保存」を使ってください',
+  logCleared:'ログを消去しました',
+  logClearConfirm:'プレイログをすべて消去しますか？',
+  replayTitle:'リプレイ', replayPlay:'再生', replayCopy:'記録をコピー',
+  replaySave:'記録を保存', replayImport:'読み込む',
+  replayFile:'ファイルから読み込む', replayImportPh:'リプレイ記録を貼り付け',
+  replayStop:'再生を止める', replayPlaying:'リプレイ再生中',
+  replayDone:'リプレイ終了', replayImported:'リプレイ記録を読み込みました',
+  replayImportFail:'リプレイ記録を読み込めませんでした',
+  replayOnlineBlock:'オンライン接続中は再生できません。部屋を出てから再生してください',
+  replayGuestNote:'ゲスト側のため全員の入力が分からず、再生できません',
+  replayNone:'リプレイ記録はまだありません。',
+  replayResultClear:'クリア', replayResultFail:'失敗',
+  replayResultRetry:'リトライ', replayResultMove:'ステージ移動',
+  replayResultLeave:'離脱', replayResultPlaying:'プレイ中',
   cats:'匹', genre:'ジャンル',
   stageSelectDark:'ステージ（DARK 全16面・4ジャンル×4面）',
   stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
@@ -419,7 +513,7 @@ const I18N={
   inviteStatus:'招待リンクの部屋コード「{code}」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。',
   invitePrompt:'なまえを入れて「部屋に入る」を押してください',
   onlineIntro:'部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。',
-  help:'<b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br><b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br><b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br><b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。',
+  help:'<b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br><b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br><b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br><b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。<br><b>ログ</b>：「ログ」ボタンで、プレイの記録（開始・失敗・クリア・異常）を見たり、コピーや保存ができます。記録はこのブラウザの中だけに残ります。',
   stampWait:'待って', stampGo:'いくよ', stampReady:'3・2・1・GO',
   stampSorry:'ごめん', stampNice:'ナイス',
   heavy:'重い', delivery:'宅配便', capacity:'定員{n}匹', vacuum:'吸い込み',
@@ -457,6 +551,27 @@ const I18N={
   setName:'Set name', createRoom:'Create room (host)', roomCodePh:'Room code',
   joinRoom:'Join room', copyInvite:'Copy invite link', stamps:'Stamps',
   maximize:'Maximize', unmaximize:'Exit maximize',
+  log:'Log', logTitle:'Play log', logCopy:'Copy',
+  logDownload:'Save as text', logClear:'Clear',
+  logNote:'Stored only in this browser. Names and room codes are not recorded.',
+  logSummary:'{n} entries ({a} anomalies) / keeps up to {max}, oldest removed first',
+  logEmpty:'No entries yet.',
+  logCopied:'Log copied',
+  logCopyFail:'Could not copy. Use “Save as text” instead',
+  logCleared:'Log cleared',
+  logClearConfirm:'Clear the whole play log?',
+  replayTitle:'Replays', replayPlay:'Play', replayCopy:'Copy record',
+  replaySave:'Save record', replayImport:'Import',
+  replayFile:'Import from file', replayImportPh:'Paste a replay record',
+  replayStop:'Stop replay', replayPlaying:'Playing replay',
+  replayDone:'Replay finished', replayImported:'Replay record imported',
+  replayImportFail:'Could not import that replay record',
+  replayOnlineBlock:'Cannot play a replay while connected online. Leave the room first',
+  replayGuestNote:'Guest side: not all inputs are known, so this cannot be replayed',
+  replayNone:'No replay records yet.',
+  replayResultClear:'Clear', replayResultFail:'Fail',
+  replayResultRetry:'Retry', replayResultMove:'Moved stage',
+  replayResultLeave:'Left', replayResultPlaying:'Playing',
   cats:' cats', genre:'Genre ',
   stageSelectDark:'Stages (DARK: 16 stages, 4 genres × 4)',
   stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
@@ -510,7 +625,7 @@ const I18N={
   inviteStatus:'Invite room code “{code}”. Enter your name (blank shows the number), then press “Join room”.',
   invitePrompt:'Enter your name and press “Join room”',
   onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen).',
-  help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key with F. 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.',
+  help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key with F. 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.<br><b>Log</b>: the “Log” button shows the play record (starts, fails, clears, anomalies) and can copy or save it. The record stays in this browser only.',
   stampWait:'Wait', stampGo:'Let’s go', stampReady:'3·2·1·GO',
   stampSorry:'Sorry', stampNice:'Nice',
   heavy:'HEAVY', delivery:'DELIVERY', capacity:'Seats {n}', vacuum:'VACUUM',
@@ -1285,17 +1400,28 @@ const STAGE_NAMES=[];
 for(let i=0;i<STAGE_COUNT;i++) STAGE_NAMES.push(buildStage(i,2).name);
 
 /* ================= シミュレーション（ホスト／ローカルで実行） ================= */
+let simRngState=123456789;
+function simRandom(){
+  simRngState|=0; simRngState=(simRngState+0x6D2B79F5)|0;
+  let t=Math.imul(simRngState^(simRngState>>>15),1|simRngState);
+  t=(t+Math.imul(t^(t>>>7),61|t))^t;
+  return ((t^(t>>>14))>>>0)/4294967296;
+}
+let nextSimSeed=null;
 function makeCat(i, spawn){
   return {i:i, x:spawn.x, y:spawn.y, vx:0, vy:0, face:1, ground:false,
           standingOn:-1, standingPlatform:null, riderCount:0, hasKey:false,
           entered:false, prevJump:false, coyote:0, squash:0, walkPhase:0,
-          blink:Math.random()*3, inBox:-1, boxTimer:0, dx:0, sucked:-1, shootCd:0, momentumX:0};
+          blink:simRandom()*3, inBox:-1, boxTimer:0, dx:0, sucked:-1, shootCd:0, momentumX:0};
 }
 function newSim(stageIndex, playerCount){
   const n = Math.max(2, Math.min(6, playerCount||2));
   const st = buildStage(stageIndex, n);
+  const seed=(nextSimSeed!==null?nextSimSeed:
+    Math.floor(Math.random()*2147483647))|0;
+  nextSimSeed=null; simRngState=seed;
   return {
-    stageIndex:stageIndex, stage:st, playerCount:n,
+    stageIndex:stageIndex, stage:st, playerCount:n, seed:seed,
     cats:st.spawns.map((s,i)=>makeCat(i,s)),
     keys:st.keys.map(k=>({x:k.x,y:k.y,ox:k.x,oy:k.y,heavy:!!k.heavy,
       taken:false,carrier:-1,delivered:false})),
@@ -1681,6 +1807,7 @@ function stepLifts(sim, inputs, dt){
 
 /* inputs: [{left,right,jump,drop}, ...] 猫の数ぶん */
 function stepSim(sim, inputs, dt){
+  replayRecordStep(sim,inputs);
   sim.time+=dt;
   if(sim.phase==='free'){
     sim.phaseTimer-=dt;
@@ -1867,7 +1994,7 @@ function stepSim(sim, inputs, dt){
     }
     c.vy=Math.min(c.vy+GRAVITY*dt,1100);
     c.squash*=Math.pow(0.0018,dt);
-    c.blink-=dt; if(c.blink<-0.13) c.blink=2.2+Math.random()*2.4;
+    c.blink-=dt; if(c.blink<-0.13) c.blink=2.2+simRandom()*2.4;
 
     const startX=c.x;
     c.x+=c.vx*dt;
@@ -3275,6 +3402,581 @@ function recordClear(idx){
   refreshStageButtons();
 }
 
+/* ================= プレイログ（localStorage） =================
+   利用者が増えるほどバグ発見が早まるよう、開始・失敗・クリア・異常を
+   このブラウザ内に記録する。外部へは送信しない。
+   名前・部屋コードなど個人を特定する情報は記録しない。 */
+const LOG_KEY='nyancologic-playlog-v1';
+const LOG_MAX=500;                 // 件数の上限（古いものから消す）
+const LOG_MAX_BYTES=180000;        // 保存量の上限（およそ）
+let playLog=[];
+try{
+  const rawLog=localStorage.getItem(LOG_KEY);
+  if(rawLog) playLog=JSON.parse(rawLog).filter(x=>typeof x==='string');
+}catch(e){ playLog=[]; }
+function logStamp(d){
+  const z=n=>String(n).padStart(2,'0');
+  const off=-d.getTimezoneOffset(), sign=off<0?'-':'+';
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+
+    z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+
+    sign+z(Math.floor(Math.abs(off)/60))+':'+z(Math.abs(off)%60);
+}
+function logStageLabel(idx){
+  return idx>=NORMAL_COUNT?'DARK'+(idx-NORMAL_COUNT+1):String(idx+1);
+}
+function logTitleBoth(idx){
+  const dark=idx>=NORMAL_COUNT, li=dark?idx-NORMAL_COUNT:idx;
+  const ja=dark?DARK_TITLES[li]:STAGE_TITLES[li];
+  const en=dark?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li];
+  return ja+'/'+en;
+}
+function logClean(v){
+  return String(v===undefined||v===null?'':v)
+    .replace(/(https?:\/\/[^\s"']*?)\?[^\s"']*/g,'$1')  // URLのクエリを落とす
+    .replace(/[?&]room=[^\s"']*/gi,'')   // 部屋コードを落とす
+    .replace(/[\r\n"]+/g,' ').trim().slice(0,220);
+}
+function logSave(){
+  while(playLog.length>LOG_MAX) playLog.shift();
+  let json=JSON.stringify(playLog);
+  while(json.length>LOG_MAX_BYTES&&playLog.length>1){
+    playLog.shift(); json=JSON.stringify(playLog);
+  }
+  try{ localStorage.setItem(LOG_KEY,json); }catch(e){}
+}
+function logAdd(kind,fields){
+  const parts=[logStamp(new Date()),kind];
+  if(fields) Object.keys(fields).forEach(k=>{
+    const v=fields[k];
+    if(v===undefined||v===null||v==='') return;
+    const sv=logClean(v);
+    parts.push(k+'='+((typeof v==='number'||/^[A-Za-z0-9_.\/+?-]+$/.test(sv))?
+      sv:'"'+sv+'"'));
+  });
+  playLog.push(parts.join(' '));
+  logSave();
+  if(kind==='ANOMALY'){ try{ replaySnapshot(); }catch(e){} }
+  if(document.getElementById('logPanel')&&
+     document.getElementById('logPanel').classList.contains('show'))
+    renderLog();
+  return parts.join(' ');
+}
+function logAnomalyCount(){
+  return playLog.filter(l=>l.indexOf(' ANOMALY ')>=0).length;
+}
+function logText(){
+  const head=[
+    'NYANCOLOGIC play log',
+    'exported: '+logStamp(new Date()),
+    'entries: '+playLog.length+' (anomalies: '+logAnomalyCount()+')',
+    'note: stored in this browser only; no names or room codes recorded',
+    '---'
+  ];
+  return head.concat(playLog).join('\n')+'\n';
+}
+/* 現在のステージの記録状態。画面の遷移を見張って記録する。 */
+let logSess=null;
+let logRetryAt=0;
+function logRole(){
+  try{ return mode==='online'?(online.role||'-'):'-'; }catch(e){ return '-'; }
+}
+function logContext(ds){
+  return {stage:logStageLabel(ds.stageIndex),
+    title:logTitleBoth(ds.stageIndex), cats:ds.playerCount,
+    mode:mode, role:logRole()};
+}
+function logStartSession(ds,how){
+  if(replayRec) replayFinish(how==='move'?'move':'leave');
+  const now=Date.now();
+  logSess={stageIndex:ds.stageIndex, playerCount:ds.playerCount,
+    mode:mode, role:logRole(), phase:ds.phase, lastSimTime:ds.time,
+    stageStartAt:now, attemptStartAt:now, attempt:1, fails:0, retries:0,
+    failTimes:[], lastLoopAnomalyAt:0,
+    fallDur:ds.cats.map(()=>0), fallFlagged:ds.cats.map(()=>false)};
+  const f=logContext(ds); f.how=how;
+  logAdd('START',f);
+  replayBegin(ds,how);
+}
+function logObserve(dt){
+  if(replayPlay) return;
+  if(screen!=='game') return;
+  let ds;
+  try{ ds=displaySim(); }catch(e){ return; }
+  if(!ds||!ds.cats) return;
+  // オンライン待機中は開始として記録しない（揃ってから START）
+  try{ if(mode==='online'&&!onlineStarted()) return; }catch(e){ return; }
+  const now=Date.now();
+  if(!logSess||logSess.stageIndex!==ds.stageIndex||
+     logSess.playerCount!==ds.playerCount||logSess.mode!==mode||
+     logSess.role!==logRole()){
+    if(logSess&&logSess.stageIndex!==ds.stageIndex){
+      logAdd('MOVE',{from:logStageLabel(logSess.stageIndex),
+        to:logStageLabel(ds.stageIndex),
+        title:logTitleBoth(ds.stageIndex), cats:ds.playerCount,
+        mode:mode, role:logRole(),
+        prevSec:Math.round((now-logSess.stageStartAt)/100)/10,
+        prevFails:logSess.fails});
+      logStartSession(ds,'move');
+    } else {
+      logStartSession(ds,logSess?'config':'start');
+    }
+    return;
+  }
+  const prev=logSess.phase;
+  if(prev==='playing'&&ds.phase==='free'){
+    logSess.fails++;
+    const attemptSec=(now-logSess.attemptStartAt)/1000;
+    const f=logContext(ds);
+    f.reason=ds.failReason||''; f.attempt=logSess.attempt;
+    f.attemptSec=Math.round(attemptSec*10)/10; f.fails=logSess.fails;
+    f.sec=Math.round((now-logSess.stageStartAt)/100)/10;
+    logAdd('FAIL',f);
+    if(replayRec){ replayRec.result='fail'; replaySnapshot(); }
+    // 異常: 開始・再開直後の失敗（配置や再開位置の異常の疑い）
+    if(attemptSec<1.0){
+      const a=logContext(ds); a.kind='early-fail';
+      a.attemptSec=Math.round(attemptSec*100)/100;
+      a.reason=ds.failReason||'';
+      logAdd('ANOMALY',a);
+    }
+    // 異常: 短時間の連続失敗（失敗ループの疑い）
+    logSess.failTimes=logSess.failTimes.filter(t=>now-t<10000);
+    logSess.failTimes.push(now);
+    if(logSess.failTimes.length>=3&&now-logSess.lastLoopAnomalyAt>30000){
+      logSess.lastLoopAnomalyAt=now;
+      const a=logContext(ds); a.kind='fail-loop?';
+      a.failsIn10s=logSess.failTimes.length; a.reason=ds.failReason||'';
+      logAdd('ANOMALY',a);
+    }
+  } else if(prev==='free'&&ds.phase==='playing'){
+    logSess.attempt++; logSess.attemptStartAt=now;
+    logSess.fallDur=ds.cats.map(()=>0);
+    logSess.fallFlagged=ds.cats.map(()=>false);
+    const f=logContext(ds); f.attempt=logSess.attempt; f.fails=logSess.fails;
+    logAdd('RESPAWN',f);
+  } else if(prev==='playing'&&(ds.phase==='clear'||ds.phase==='done')){
+    const f=logContext(ds);
+    f.sec=Math.round((now-logSess.stageStartAt)/100)/10;
+    f.fails=logSess.fails; f.retries=logSess.retries;
+    f.attempts=logSess.attempt;
+    logAdd(ds.phase==='done'?'CLEAR-FINAL':'CLEAR',f);
+    replayFinish(ds.phase==='done'?'clear-final':'clear');
+  } else if(prev==='playing'&&ds.phase==='playing'&&
+            ds.time<logSess.lastSimTime-0.5&&now-logRetryAt>1000){
+    // 手動リスタート（ゲスト側ではホストのリスタートもここで拾う）
+    logSess.retries++; logSess.attempt++; logSess.attemptStartAt=now;
+    logSess.fallDur=ds.cats.map(()=>0);
+    logSess.fallFlagged=ds.cats.map(()=>false);
+    const f=logContext(ds); f.attempt=logSess.attempt;
+    f.fails=logSess.fails; f.retries=logSess.retries;
+    logAdd('RETRY',f);
+    replayFinish('retry'); replayBegin(ds,'retry');
+  }
+  logSess.phase=ds.phase;
+  logSess.lastSimTime=ds.time;
+  // 異常: 長時間の落下（穴に落ち続ける状態の検出）
+  if(dt>0&&ds.phase==='playing'&&!ds.stage.topdown){
+    ds.cats.forEach((c,i)=>{
+      const falling=!c.ground&&!c.entered&&c.inBox<0&&c.sucked<0&&c.vy>250;
+      if(falling){
+        logSess.fallDur[i]=(logSess.fallDur[i]||0)+dt;
+        if(logSess.fallDur[i]>1.2&&!logSess.fallFlagged[i]){
+          logSess.fallFlagged[i]=true;
+          const a=logContext(ds); a.kind='long-fall'; a.cat=i+1;
+          a.fallSec=Math.round(logSess.fallDur[i]*10)/10;
+          a.y=Math.round(c.y);
+          logAdd('ANOMALY',a);
+        }
+      } else {
+        logSess.fallDur[i]=0;
+      }
+    });
+  }
+}
+/* コンソールエラーも異常として残す */
+window.addEventListener('error',e=>{
+  const a={kind:'error',msg:(e&&e.message)||'unknown'};
+  try{
+    const ds=displaySim();
+    if(screen==='game'&&ds){ a.stage=logStageLabel(ds.stageIndex);
+      a.title=logTitleBoth(ds.stageIndex); a.cats=ds.playerCount; }
+  }catch(err){}
+  a.mode=mode; a.role=logRole();
+  if(e&&e.filename) a.at=logClean(e.filename)+':'+(e.lineno||0);
+  logAdd('ANOMALY',a);
+});
+window.addEventListener('unhandledrejection',e=>{
+  const r=e&&e.reason;
+  logAdd('ANOMALY',{kind:'unhandled-rejection',
+    msg:(r&&r.message)||String(r||'unknown'), mode:mode, role:logRole()});
+});
+(function(){
+  const origError=console.error;
+  let inLog=false;
+  console.error=function(){
+    origError.apply(console,arguments);
+    if(inLog) return;
+    inLog=true;
+    try{
+      logAdd('ANOMALY',{kind:'console-error',
+        msg:[].map.call(arguments,x=>
+          (x&&x.message)||String(x)).join(' '), mode:mode, role:logRole()});
+    }catch(e){}
+    inLog=false;
+  };
+})();
+
+/* ================= リプレイ記録 =================
+   ステージ開始からクリア／移動／離脱まで、各猫の入力の変化だけを
+   tick（1/120秒）単位で記録する。ホスト／同じ画面では全員の入力が
+   分かるので再現できる。ゲスト側は全員の入力が分からないため、
+   再生できない記録として残す。 */
+const REPLAY_KEY='nyancologic-replays-v1';
+const REPLAY_MAX=20;
+const REPLAY_MAX_BYTES=350000;
+const REPLAY_MAX_TICKS=120*60*30;   // 30分ぶん
+let replayRecords=[];
+try{
+  const rawRep=localStorage.getItem(REPLAY_KEY);
+  if(rawRep) replayRecords=JSON.parse(rawRep).filter(r=>r&&typeof r==='object');
+}catch(e){ replayRecords=[]; }
+let replayRec=null;        // 記録中のプレイ
+let replayPlay=null;       // 再生中の状態
+function replaySaveAll(){
+  while(replayRecords.length>REPLAY_MAX) replayRecords.shift();
+  let json=JSON.stringify(replayRecords);
+  while(json.length>REPLAY_MAX_BYTES&&replayRecords.length>1){
+    replayRecords.shift(); json=JSON.stringify(replayRecords);
+  }
+  try{ localStorage.setItem(REPLAY_KEY,json); }catch(e){}
+}
+function replayUpsert(rec){
+  const i=replayRecords.findIndex(r=>r.id===rec.id);
+  const copy=JSON.parse(JSON.stringify(rec));
+  if(i>=0) replayRecords[i]=copy; else replayRecords.push(copy);
+  replaySaveAll();
+}
+function replayBegin(ds,how){
+  if(replayPlay) return;
+  const guest=(mode==='online'&&logRole()==='guest');
+  replayRec={
+    v:1, id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),
+    date:logStamp(new Date()), stage:ds.stageIndex,
+    title:logTitleBoth(ds.stageIndex), cats:ds.playerCount,
+    mode:mode, role:logRole(), seed:(ds.seed===undefined?0:ds.seed),
+    how:how||'start', result:'playing', sec:0, ticks:0, fails:0,
+    playable:!guest, incomplete:guest,
+    note:guest?'guest-inputs-unknown':'',
+    inputs:[], stamps:[], lastBits:ds.cats.map(()=>0), truncated:false
+  };
+  if(guest){
+    logAdd('REPLAY',{stage:logStageLabel(ds.stageIndex),
+      title:logTitleBoth(ds.stageIndex), cats:ds.playerCount,
+      playable:'no', reason:'guest-inputs-unknown'});
+    replayUpsert(replayRec);
+  }
+}
+function replayFinish(result){
+  if(!replayRec) return;
+  replayRec.result=result;
+  replayRec.sec=Math.round(replayRec.ticks/120*10)/10;
+  if(logSess) replayRec.fails=logSess.fails;
+  const done=replayRec; replayRec=null;
+  delete done.lastBits;
+  replayUpsert(done);
+}
+function replaySnapshot(){
+  if(!replayRec) return;
+  replayRec.sec=Math.round(replayRec.ticks/120*10)/10;
+  if(logSess) replayRec.fails=logSess.fails;
+  const copy=Object.assign({},replayRec); delete copy.lastBits;
+  replayUpsert(copy);
+}
+function inputBits(inp){
+  if(!inp) return 0;
+  return (inp.left?1:0)|(inp.right?2:0)|(inp.jump?4:0)|
+         (inp.down?8:0)|(inp.drop?16:0);
+}
+function replayRecordStep(s,inputs){
+  if(replayPlay||!replayRec||!replayRec.playable) return;
+  try{ if(s!==sim) return; }catch(e){ return; }
+  if(replayRec.ticks>=REPLAY_MAX_TICKS){ replayRec.truncated=true; return; }
+  const tick=replayRec.ticks;
+  for(let i=0;i<replayRec.cats;i++){
+    const bits=inputBits(inputs&&inputs[i]);
+    if(bits!==replayRec.lastBits[i]){
+      replayRec.inputs.push([tick,i,bits]);
+      replayRec.lastBits[i]=bits;
+    }
+  }
+  replayRec.ticks++;
+  if(replayRec.ticks%600===0) replaySnapshot();   // 5秒ごとに保存
+}
+function replayRecordStamp(cat,text){
+  if(replayPlay||!replayRec||!replayRec.playable) return;
+  replayRec.stamps.push([replayRec.ticks,cat,text]);
+}
+function replayExportText(rec){
+  const copy=Object.assign({},rec); delete copy.lastBits;
+  return 'NYANCOLOGIC-REPLAY v1\n'+JSON.stringify(copy)+'\n';
+}
+function replayImportText(text){
+  const start=String(text||'').indexOf('{');
+  if(start<0) return null;
+  let rec;
+  try{ rec=JSON.parse(String(text).slice(start)); }catch(e){ return null; }
+  if(!rec||rec.v!==1) return null;
+  if(!(rec.stage>=0&&rec.stage<STAGE_COUNT)) return null;
+  if(!(rec.cats>=2&&rec.cats<=6)) return null;
+  if(!Array.isArray(rec.inputs)||!Array.isArray(rec.stamps)) return null;
+  rec.inputs=rec.inputs.filter(a=>Array.isArray(a)&&a.length===3&&
+    a[0]>=0&&a[1]>=0&&a[1]<rec.cats&&a[2]>=0&&a[2]<=31)
+    .sort((a,b)=>a[0]-b[0]);
+  rec.stamps=rec.stamps.filter(a=>Array.isArray(a)&&a.length===3&&
+    STAMPS.includes(a[2]));
+  rec.ticks=Math.max(0,Math.min(REPLAY_MAX_TICKS,rec.ticks|0));
+  rec.seed=rec.seed|0;
+  rec.playable=rec.playable!==false&&!rec.incomplete;
+  rec.title=logTitleBoth(rec.stage);
+  if(!rec.id||replayRecords.some(r=>r.id===rec.id))
+    rec.id=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  replayUpsert(rec);
+  return rec;
+}
+function replayResultLabel(result){
+  const map={clear:'replayResultClear','clear-final':'replayResultClear',
+    fail:'replayResultFail',retry:'replayResultRetry',
+    move:'replayResultMove',leave:'replayResultLeave',
+    playing:'replayResultPlaying'};
+  return T(map[result]||'replayResultPlaying');
+}
+function renderReplayList(){
+  const list=document.getElementById('replayList');
+  if(!list) return;
+  list.innerHTML='';
+  if(!replayRecords.length){
+    const div=document.createElement('div');
+    div.style.fontSize='13px'; div.style.color='#6b5138';
+    div.textContent=T('replayNone');
+    list.appendChild(div); return;
+  }
+  replayRecords.slice().reverse().forEach(rec=>{
+    const row=document.createElement('div'); row.className='replayRow';
+    const info=document.createElement('span'); info.className='rinfo';
+    info.textContent=rec.date+' / '+logStageLabel(rec.stage)+'「'+
+      rec.title+'」/ '+rec.cats+T('cats')+' / '+
+      replayResultLabel(rec.result)+' / '+(rec.sec||0)+'s'+
+      (rec.fails?' / FAIL '+rec.fails:'')+
+      (rec.playable?'':' / '+T('replayGuestNote'));
+    row.appendChild(info);
+    const playBtn=document.createElement('button');
+    playBtn.textContent=T('replayPlay');
+    playBtn.disabled=!rec.playable;
+    playBtn.addEventListener('click',()=>startReplay(rec));
+    row.appendChild(playBtn);
+    const copyBtn=document.createElement('button');
+    copyBtn.textContent=T('replayCopy');
+    copyBtn.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(replayExportText(rec));
+        document.getElementById('logSummary').textContent=T('logCopied');
+      }catch(e){
+        document.getElementById('logSummary').textContent=T('logCopyFail');
+      }
+    });
+    row.appendChild(copyBtn);
+    const saveBtn=document.createElement('button');
+    saveBtn.textContent=T('replaySave');
+    saveBtn.addEventListener('click',()=>{
+      const blob=new Blob([replayExportText(rec)],
+        {type:'text/plain;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;
+      a.download='nyancologic-replay-stage'+logStageLabel(rec.stage)+'.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    });
+    row.appendChild(saveBtn);
+    list.appendChild(row);
+  });
+}
+function startReplay(rec){
+  if(!rec.playable) return false;
+  if(mode==='online'&&online.room){
+    document.getElementById('logSummary').textContent=T('replayOnlineBlock');
+    return false;
+  }
+  closeLog();
+  replayPlay={rec:rec, tick:0, idx:0, stampIdx:0, speed:1,
+    bits:Array.from({length:rec.cats},()=>0), done:false,
+    prevStage:sim.stageIndex, prevCount:sim.playerCount,
+    prevScreen:screen, accumulator:0};
+  logSess=null; replayRec=null;
+  showScreen('game');
+  nextSimSeed=rec.seed;
+  loadStage(rec.stage,rec.cats);
+  document.getElementById('replayBar').classList.add('show');
+  document.getElementById('replaySpeedBtn').textContent='1x';
+  updateReplayBar();
+  return true;
+}
+function updateReplayBar(){
+  if(!replayPlay) return;
+  const rec=replayPlay.rec;
+  document.getElementById('replayBarText').textContent=
+    (replayPlay.done?T('replayDone'):T('replayPlaying'))+' '+
+    logStageLabel(rec.stage)+'「'+rec.title+'」 '+
+    Math.floor(replayPlay.tick/120)+' / '+Math.ceil(rec.ticks/120)+'s';
+}
+function stopReplay(){
+  if(!replayPlay) return;
+  const prev=replayPlay; replayPlay=null;
+  document.getElementById('replayBar').classList.remove('show');
+  if(prev.prevScreen==='opening'){
+    showScreen('opening');
+  } else {
+    loadStage(prev.prevStage,prev.prevCount);
+  }
+  openLog();
+}
+function replayStepFrame(dt){
+  if(!replayPlay||replayPlay.done) return;
+  const rec=replayPlay.rec;
+  replayPlay.accumulator+=dt*replayPlay.speed;
+  let guard=0;
+  while(replayPlay.accumulator>=STEP&&guard<48){
+    if(replayPlay.tick>=rec.ticks){
+      replayPlay.done=true; updateReplayBar(); break;
+    }
+    while(replayPlay.idx<rec.inputs.length&&
+          rec.inputs[replayPlay.idx][0]<=replayPlay.tick){
+      const ev=rec.inputs[replayPlay.idx++];
+      replayPlay.bits[ev[1]]=ev[2];
+    }
+    while(replayPlay.stampIdx<rec.stamps.length&&
+          rec.stamps[replayPlay.stampIdx][0]<=replayPlay.tick){
+      const st=rec.stamps[replayPlay.stampIdx++];
+      showStamp(sim,st[1],st[2]);
+    }
+    const inputs=replayPlay.bits.map(b=>({
+      left:!!(b&1),right:!!(b&2),jump:!!(b&4),down:!!(b&8),drop:!!(b&16)}));
+    stepSim(sim,inputs,STEP);
+    clampSeparation(sim,view);
+    replayPlay.tick++;
+    replayPlay.accumulator-=STEP; guard++;
+    if(sim.phase==='clear'||sim.phase==='done'){
+      // クリアした時点で残りは再生しない
+      if(replayPlay.tick>=rec.ticks-2){ replayPlay.done=true; }
+    }
+  }
+  if(guard>=48) replayPlay.accumulator=0;
+  updateReplayBar();
+}
+document.getElementById('replayStopBtn').addEventListener('click',stopReplay);
+document.getElementById('replaySpeedBtn').addEventListener('click',e=>{
+  if(!replayPlay) return;
+  replayPlay.speed=replayPlay.speed===1?2:1;
+  e.target.textContent=replayPlay.speed+'x';
+});
+document.getElementById('replayImportBtn').addEventListener('click',()=>{
+  const ta=document.getElementById('replayImportText');
+  const rec=replayImportText(ta.value);
+  document.getElementById('logSummary').textContent=
+    rec?T('replayImported'):T('replayImportFail');
+  if(rec){ ta.value=''; renderReplayList(); }
+});
+document.getElementById('replayFileBtn').addEventListener('click',()=>{
+  document.getElementById('replayFileInput').click();
+});
+document.getElementById('replayFileInput').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file) return;
+  file.text().then(text=>{
+    const rec=replayImportText(text);
+    document.getElementById('logSummary').textContent=
+      rec?T('replayImported'):T('replayImportFail');
+    if(rec) renderReplayList();
+  }).catch(()=>{
+    document.getElementById('logSummary').textContent=T('replayImportFail');
+  });
+  e.target.value='';
+});
+/* ログ画面 */
+let logWasPaused=false;
+function renderLog(){
+  const pre=document.getElementById('logText');
+  document.getElementById('logSummary').textContent=
+    T('logSummary',{n:playLog.length,a:logAnomalyCount(),max:LOG_MAX});
+  pre.innerHTML='';
+  if(!playLog.length){ pre.textContent=T('logEmpty'); renderReplayList(); return; }
+  playLog.forEach(line=>{
+    const span=document.createElement('span');
+    if(line.indexOf(' ANOMALY ')>=0) span.className='anom';
+    span.textContent=line+'\n';
+    pre.appendChild(span);
+  });
+  pre.scrollTop=pre.scrollHeight;
+  renderReplayList();
+}
+function openLog(){
+  renderLog();
+  document.getElementById('logPanel').classList.add('show');
+  logWasPaused=paused;
+  if(mode!=='online') paused=true;   // オンラインでは止めない
+}
+function closeLog(){
+  document.getElementById('logPanel').classList.remove('show');
+  if(mode!=='online') paused=logWasPaused;
+}
+document.getElementById('openingLogBtn').addEventListener('click',openLog);
+document.getElementById('logBtn').addEventListener('click',openLog);
+document.getElementById('logCloseBtn').addEventListener('click',closeLog);
+document.getElementById('logPanel').addEventListener('click',e=>{
+  if(e.target.id==='logPanel') closeLog();
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&
+     document.getElementById('logPanel').classList.contains('show'))
+    closeLog();
+});
+document.getElementById('logCopyBtn').addEventListener('click',async()=>{
+  const text=logText();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand('copy');
+      ta.remove();
+      if(!ok) throw new Error('copy failed');
+    }
+    setStatus(T('logCopied'));
+    document.getElementById('logSummary').textContent=T('logCopied');
+  }catch(e){
+    document.getElementById('logSummary').textContent=T('logCopyFail');
+  }
+});
+document.getElementById('logDownloadBtn').addEventListener('click',()=>{
+  const d=new Date(), z=n=>String(n).padStart(2,'0');
+  const name='nyancologic-log-'+d.getFullYear()+z(d.getMonth()+1)+
+    z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+'.txt';
+  const blob=new Blob([logText()],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
+document.getElementById('logClearBtn').addEventListener('click',()=>{
+  if(!confirm(T('logClearConfirm'))) return;
+  playLog=[]; logSave(); renderLog();
+  document.getElementById('logSummary').textContent=T('logCleared');
+  setStatus(T('logCleared'));
+});
+
 function resize(){
   const wrap=document.getElementById('canvasWrap');
   const r=wrap.getBoundingClientRect();
@@ -3362,6 +4064,7 @@ function refreshProgressRow(){
   }
 }
 function refreshOverlay(){
+  logObserve(0);
   const ov=document.getElementById('overlay');
   const title=document.getElementById('overlayTitle');
   const text=document.getElementById('overlayText');
@@ -3404,12 +4107,30 @@ function refreshOverlay(){
   }
 }
 function requestRestart(){
-  if(mode==='online'&&online.role==='guest'){ online.sendReq('restart'); setStatus(T('askRestart')); return; }
+  if(replayPlay) return;
+  if(mode==='online'&&online.role==='guest'){
+    online.sendReq('restart'); setStatus(T('askRestart'));
+    const f=logContext(displaySim()); logAdd('RETRY-REQUEST',f);
+    return;
+  }
+  logRetryAt=Date.now();
+  if(logSess&&logSess.stageIndex===sim.stageIndex){
+    logSess.retries++; logSess.attempt++;
+    logSess.attemptStartAt=logRetryAt;
+    logSess.fallDur=sim.cats.map(()=>0);
+    logSess.fallFlagged=sim.cats.map(()=>false);
+    const f=logContext(sim); f.attempt=logSess.attempt;
+    f.fails=logSess.fails; f.retries=logSess.retries;
+    logAdd('RETRY',f);
+    replayFinish('retry');
+  }
   loadStage(sim.stageIndex);
+  if(logSess) replayBegin(sim,'retry');
   if(mode==='online'&&online.role==='host') sendSnapshot(true);
   setStatus(T('restarted'));
 }
 function requestNext(){
+  if(replayPlay) return;
   if(isGuest()){
     online.sendReq('next');
     setStatus(T('askedNext'));
@@ -3422,6 +4143,7 @@ function requestNext(){
 /* ステージ移動は部屋（オンライン接続）を維持したまま行う。
    ホストが選ぶとスナップショットで全員が同じステージへ移る。 */
 function chooseStage(idx,keepPanel){
+  if(replayPlay) return false;
   if(isGuest()){
     setStatus(T('hostChooses'));
     return false;
@@ -3518,6 +4240,14 @@ document.querySelectorAll('.panelDarkBtn').forEach(btn=>{
   });
 });
 function goOpening(){
+  if(logSess){
+    const f=logContext(displaySim());
+    f.sec=Math.round((Date.now()-logSess.stageStartAt)/100)/10;
+    f.fails=logSess.fails; f.retries=logSess.retries;
+    logAdd('LEAVE',f);
+    replayFinish('leave');
+    logSess=null;
+  }
   if(maximized){ maximizedWantsFullscreen=false; setMaximized(false);
     if(document.fullscreenElement&&document.exitFullscreen){
       try{ document.exitFullscreen(); }catch(e){} } }
@@ -3584,6 +4314,7 @@ function localInputs(){
 window.addEventListener('keydown',e=>{
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab','Space'].includes(e.code)) e.preventDefault();
   if(e.repeat) return;
+  if(replayPlay){ if(e.code==='Escape') stopReplay(); return; }
   keys[e.code]=true;
   if(screen!=='game') return;
   if(e.code==='Tab'&&mode==='practice') cycleCat();
@@ -3713,6 +4444,7 @@ function sendStamp(text){
     online.sendStamp(text);
   } else {
     showStamp(sim,idx,text);
+    replayRecordStamp(idx,text);
   }
 }
 
@@ -3848,7 +4580,7 @@ async function startOnline(role,code){
     online.actStamp.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
       const cat=online.assignments[uid];
-      if(cat!==undefined&&data&&STAMPS.includes(data.text)) showStamp(sim,cat,data.text);
+      if(cat!==undefined&&data&&STAMPS.includes(data.text)){ showStamp(sim,cat,data.text); replayRecordStamp(cat,data.text); }
     });
     online.actName.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
@@ -4154,8 +4886,12 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt=Math.min(0.1,(now-lastT)/1000); lastT=now;
   if(screen==='opening'){ drawOpening(now/1000); return; }
+  logObserve(dt);
   const isGuest=(mode==='online'&&online.role==='guest');
-  if(!paused){
+  if(replayPlay){
+    replayStepFrame(dt);
+    refreshOverlay();
+  } else if(!paused){
     if(isGuest){
       applyGuestSnapshot(now);
       sendGuestInput();
@@ -4232,6 +4968,8 @@ function applyLang(){
     refreshStagePanel();
   refreshStageInfo();
   refreshOverlay();
+  if(document.getElementById('logPanel').classList.contains('show'))
+    renderLog();
   const titleEl=document.getElementById('stageTitleBig');
   if(titleEl&&titleEl.classList.contains('show')){
     titleEl.querySelector('.word').textContent=
@@ -4327,6 +5065,20 @@ window.__nyan={
   get titlePending(){ return titlePending; },
   get maximized(){ return maximized; },
   applyMyOnlineName:applyMyOnlineName,
+  log:{entries:function(){ return playLog.slice(); }, text:logText,
+    add:logAdd, observe:function(){ logObserve(0); },
+    clear:function(){ playLog=[]; logSave(); },
+    open:openLog, close:closeLog,
+    session:function(){ return logSess?Object.assign({},logSess):null; },
+    max:LOG_MAX, observeDt:function(dt){ logObserve(dt); }},
+  replay:{records:function(){ return JSON.parse(JSON.stringify(replayRecords)); },
+    current:function(){ return replayRec?JSON.parse(JSON.stringify(replayRec)):null; },
+    start:startReplay, stop:stopReplay,
+    playing:function(){ return replayPlay?{tick:replayPlay.tick,
+      done:replayPlay.done,speed:replayPlay.speed}:null; },
+    stepFrame:replayStepFrame,
+    exportText:replayExportText, importText:replayImportText,
+    clearAll:function(){ replayRecords=[]; replaySaveAll(); renderReplayList(); }},
   chooseStage:chooseStage,
   toggleStagePanel:toggleStagePanel,
   requestNext:requestNext,
