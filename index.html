@@ -327,8 +327,7 @@
 const CAT_W = 46, CAT_H = 42;
 const GRAVITY = 1800, JUMP_VEL = 700, MOVE_SPEED = 230; // 第5版(800/270)から初速-12.5%・歩行-15%。ジャンプ到達約136px
 const STACK_STEP = 30; // 猫の背中に乗るときの段差（積み重ねの高さ）
-const STACK_JUMP_VEL = JUMP_VEL*0.58; // 空中の猫の背中から跳び重ねる初速（到達約46px）
-const STACK_SHELF_TOP = [0,0,446,415,380,343,307]; // 人数別: 跳び重ね込みで(n-1)匹では届かずn匹で届く棚の高さ
+const STACK_SHELF_TOP = [0,0,414,308,222,150,86]; // 人数別: フルパワー跳び重ね込みで(n-1)匹では届かずn匹で届く棚の高さ
 const NORMAL_COUNT = 60;
 const DARK_COUNT = 16;
 const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT;
@@ -1805,9 +1804,9 @@ function stepSim(sim, inputs, dt){
     const heavy=sim.keys.some(k=>k.carrier===ci&&k.heavy);
     if(jumpPressed&&c.coyote>0){
       // 乗っている猫も跳べる。下の猫が空中にいる場合は、その高さから
-      // 跳び重ねる（初速は抑え、段数ぶんの到達差が残るようにする）。
-      const baseCat=c.standingOn>=0?sim.cats[c.standingOn]:null;
-      const stackJump=baseCat&&!baseCat.ground;
+      // 跳び重ねる。ジャンプ力が下がるのは上に猫が乗っている下側の
+      // 猫だけであり、上に猫がいない猫は地面からでも背中からでも
+      // フルパワーで跳ぶ。
       // 重さの代償: 上に乗っている猫が多いほどジャンプは弱くなる。
       // 1匹乗るごとに初速が 1/(1+0.22) 倍ずつ下がり、5匹乗った
       // 最下段の到達は約31pxまで下がる。
@@ -1817,7 +1816,7 @@ function stepSim(sim, inputs, dt){
           if(cur.standingOn===ci){ ridersAbove++; break; }
           cur=sim.cats[cur.standingOn]; } });
       const weightFactor=1/(1+0.22*ridersAbove);
-      const jv=(stackJump?STACK_JUMP_VEL:JUMP_VEL)*weightFactor*(heavy?0.55:1);
+      const jv=JUMP_VEL*weightFactor*(heavy?0.55:1);
       c.vy=-jv;
       c.ground=false; c.coyote=0; c.standingOn=-1; c.standingPlatform=null;
       c.squash=-0.22;
