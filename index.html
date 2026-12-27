@@ -86,6 +86,38 @@
     text-shadow:0 3px 0 #fffaf1,0 6px 22px rgba(255,250,241,.95);}
   #stageTitleBig .genre{font-size:clamp(13px,2.6vw,18px); font-weight:700;
     color:#7a5c3e; text-shadow:0 2px 8px rgba(255,250,241,.95);}
+  /* 進行ボタン（コントローラのすぐ下） */
+  #progressRow{display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    margin-top:10px; overflow-x:auto; padding-bottom:2px;}
+  #progressRow button{flex:none; white-space:nowrap;}
+  #startNextBtn{min-width:11em;}
+  /* ゲーム画面内のステージ選択（部屋を出ずに選ぶ） */
+  #stageSelectPanel{display:none; margin-top:10px; background:var(--panel);
+    border:2px solid var(--border); border-radius:12px; padding:10px 12px;}
+  #stageSelectPanel.show{display:block;}
+  #stageSelectPanel .panelHead{display:flex; flex-wrap:wrap; gap:8px;
+    align-items:center; justify-content:space-between;}
+  #stageSelectPanel .panelTitle{font-weight:700; color:#7a5c3e; font-size:14px;}
+  #stageSelectNote{font-size:13px; color:#6b5138; margin-top:6px;}
+  /* スマホ: ゲーム画面 → コントローラ → スタート／つぎへ の順で、
+     スクロールしなくても同時に見える配置にする */
+  @media (max-width:640px){
+    header{padding:4px 8px 0;}
+    header h1{font-size:20px;}
+    header .logo-en, header .subtitle{display:none;}
+    main{padding:2px 8px 18px;}
+    #stageInfo{padding:3px 2px; gap:2px 10px;}
+    #stageName{font-size:15px;}
+    #stageObjective{font-size:12px;}
+    #stageHint{font-size:12px;}
+    #canvasWrap{border-width:2px; border-radius:10px;}
+    #touchRow{margin-top:8px;}
+    .touchBtn{width:60px; height:60px;}
+    .touchBtn.wide{height:60px;}
+    #progressRow{margin-top:8px;}
+    #progressRow button{min-height:44px;}
+    #statusBar{margin-top:6px;}
+  }
 </style>
 </head>
 <body>
@@ -148,8 +180,6 @@
 <main>
   <div id="stageInfo">
     <span id="stageName"></span>
-    <span id="stageObjective"></span>
-    <span id="stageHint"></span>
   </div>
   <div id="canvasWrap">
     <canvas id="game"></canvas>
@@ -159,10 +189,46 @@
       <div id="overlayText"></div>
       <div id="overlayBtns">
         <button id="overlayBtn" class="big"></button>
-        <button id="overlayBtn2">ステージ選択へ戻る</button>
+        <button id="overlayBtn2">もういちど</button>
+        <button id="overlayBtn3">ステージをえらぶ</button>
       </div>
     </div>
   </div>
+
+  <!-- コントローラ（ゲーム画面のすぐ下） -->
+  <div class="row" id="touchRow">
+    <div class="touchGroup">
+      <button class="touchBtn" id="touchLeft" aria-label="左">◀</button>
+      <button class="touchBtn" id="touchRight" aria-label="右">▶</button>
+    </div>
+    <div class="touchGroup">
+      <button class="touchBtn wide" id="touchSwitch" style="display:none;">猫を切替</button>
+      <button class="touchBtn" id="touchDown" aria-label="しゃがむ">▼</button>
+      <button class="touchBtn" id="touchJump" aria-label="ジャンプ">▲</button>
+    </div>
+  </div>
+
+  <!-- スタート／つぎへ等の進行ボタン（コントローラのすぐ下） -->
+  <div id="progressRow">
+    <button id="startNextBtn" class="big" disabled>スタート</button>
+    <button id="againBtn">もういちど</button>
+    <button id="chooseStageBtn">ステージをえらぶ</button>
+  </div>
+
+  <!-- ステージ選択（オンラインでも部屋を出ずに選べる） -->
+  <div id="stageSelectPanel">
+    <div class="panelHead">
+      <span class="panelTitle">ステージをえらぶ</span>
+      <span class="btnRow" style="overflow-x:auto;">
+        <button data-dark="0" class="panelDarkBtn active">通常（60面）</button>
+        <button data-dark="1" class="panelDarkBtn">DARK（16面）</button>
+        <button id="closeStagePanelBtn">とじる</button>
+      </span>
+    </div>
+    <div id="stageSelectNote"></div>
+    <div id="panelStageRow"></div>
+  </div>
+
   <div id="statusBar"></div>
 
   <div class="row" id="modeRow">
@@ -192,30 +258,11 @@
     <button class="stampBtn" data-stamp="ナイス">ナイス</button>
   </div>
 
-  <div class="row" id="touchRow">
-    <div class="touchGroup">
-      <button class="touchBtn" id="touchLeft" aria-label="左">◀</button>
-      <button class="touchBtn" id="touchRight" aria-label="右">▶</button>
-    </div>
-    <div class="touchGroup">
-      <button class="touchBtn wide" id="touchSwitch" style="display:none;">猫を切替</button>
-      <button class="touchBtn" id="touchDown" aria-label="しゃがむ">▼</button>
-      <button class="touchBtn" id="touchJump" aria-label="ジャンプ">▲</button>
-    </div>
-  </div>
-
   <div id="help">
     <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。
     2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。
-    スマホでは画面のボタンで操作します（▼がしゃがむボタン）。<br>
-    <b>ルール</b>：どの面も<b>人数分の同時協力</b>が必要です。肉球ボタンや肉球マークは、
-    全員が同時に乗ってしゃがみ（↓長押し）続けないと開きません。カギは1個だけです。
-    運ぶ役と、合図を決める役に分かれて協力しましょう。扉が開いたら、扉の前で<b>全員同時にしゃがむ</b>と入室してクリアです。
-    ディスタンスの面では全員が弾性のある紐でつながれ、引っ張り合い・振り回し・引っ張り上げができます。
-    どうぐの面では吸い込み掃除機とパンチグローブで仲間を運びます。
-    猫の上には乗れますが、乗られている猫はジャンプできません。横から押すこともできます。
-    離れるほど画面が引いて全体が見え、近づくと寄ります。失敗すると少し自由に動ける時間のあと、ステージの最初（最終面はチェックポイント）に戻ります。
-    人数（2〜6匹）でステージの形と攻略の仕方が変わります。
+    スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br>
+    <b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。
   </div>
   <div class="credit" style="text-align:center;">Studio Hot Buns @ YNGMT</div>
 </main>
@@ -1194,7 +1241,7 @@ function stepTools(sim, inputs, dt){
         c.vx=dx/d*420; c.vy=dy/d*420; c.ground=false;
         if(d<64){
           c.sucked=ti; t.captured=target;
-          setSimNotice(sim,(target+1)+'番の猫を吸い込んだ！ジャンプで吐き出そう');
+          setSimNotice(sim,(target+1)+'番の猫を吸い込んだ！');
         }
       }
     } else if(t.kind==='punch'){
@@ -1358,7 +1405,7 @@ function stepSim(sim, inputs, dt){
       if(d<t.r+8){
         const alreadyBy=sim.targets.some(o=>o.hit&&o.hitBy===sh.owner);
         if(alreadyBy){
-          setSimNotice(sim,'的は1匹1個まで担当。別の猫に任せよう');
+          setSimNotice(sim,'その的は担当済み');
         } else {
           t.hit=true; t.hitBy=sh.owner;
           if(sim.targetTimer<0) sim.targetTimer=3.2;
@@ -1379,7 +1426,7 @@ function stepSim(sim, inputs, dt){
     sim.targetTimer-=dt;
     if(sim.targetTimer<0&&!sim.targets.every(t=>t.hit)){
       sim.targets.forEach(t=>{ t.hit=false; t.hitBy=-1; });
-      setSimNotice(sim,'的が戻ってしまった。制限時間内に全員で当てよう');
+      setSimNotice(sim,'的が戻ってしまった');
     }
   }
   stepLifts(sim,inputs,dt);
@@ -1642,7 +1689,7 @@ function stepSim(sim, inputs, dt){
       sim.seq.timer-=dt;
       if(sim.seq.timer<0){
         sim.seq.next=0; sim.seq.lastCat=-1;
-        setSimNotice(sim,'順番肉球が時間切れ。最初から踏み直そう');
+        setSimNotice(sim,'時間切れ');
       }
     }
     const pad=sim.stage.seqPads[sim.seq.next];
@@ -2625,9 +2672,6 @@ function setStatus(msg){ document.getElementById('statusBar').textContent=msg; }
 function refreshStageInfo(){
   const ds=displaySim();
   document.getElementById('stageName').textContent=ds.stage.name;
-  document.getElementById('stageObjective').textContent=ds.stage.objective;
-  document.getElementById('stageHint').textContent=
-    ds.playerCount+'匹：'+(ds.stage.hint||'');
 }
 let stageTitleTimer=null;
 function showStageTitle(st){
@@ -2635,9 +2679,7 @@ function showStageTitle(st){
   if(!el) return;
   const dark=st.dark;
   const li=dark?sim.stageIndex-NORMAL_COUNT:sim.stageIndex;
-  el.querySelector('.genre').textContent=
-    (dark?'DARK ':'')+'ジャンル'+(st.genre+1)+'「'+
-    (dark?DARK_GENRES[Math.floor(li/4)]:GENRES[st.genre]).name+'」 '+(li+1)+'面';
+  el.querySelector('.genre').textContent='';
   el.querySelector('.word').textContent=
     dark?DARK_TITLES[li]:STAGE_TITLES[li];
   el.classList.add('show');
@@ -2653,34 +2695,68 @@ function loadStage(idx,count){
   updateCamera(view,sim.cats,0,true,sim.stage);
   refreshOverlay();
 }
+function isGuest(){ return mode==='online'&&online.role==='guest'; }
+function nextStageIndex(idx,phase){
+  if(phase==='done') return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
+  return idx+1;
+}
+function refreshProgressRow(){
+  const btn=document.getElementById('startNextBtn');
+  const ds=displaySim();
+  const waiting=(mode==='online'&&!onlineStarted());
+  if(waiting){
+    btn.textContent='スタート待ち（'+onlinePresent()+' / '+ds.playerCount+'人）';
+    btn.disabled=true;
+  } else if(ds.phase==='clear'){
+    btn.textContent=isGuest()?'ホストに「つぎへ」をお願いする':'つぎのステージへ';
+    btn.disabled=false;
+  } else if(ds.phase==='done'){
+    btn.textContent=isGuest()?'ホストに「最初へ」をお願いする':'最初へ戻る';
+    btn.disabled=false;
+  } else {
+    btn.textContent='スタート（プレイ中）';
+    btn.disabled=true;
+  }
+}
 function refreshOverlay(){
   const ov=document.getElementById('overlay');
   const title=document.getElementById('overlayTitle');
   const text=document.getElementById('overlayText');
   const btn=document.getElementById('overlayBtn');
   const btn2=document.getElementById('overlayBtn2');
+  const btn3=document.getElementById('overlayBtn3');
   const ds=displaySim();
   const waiting=(mode==='online'&&!onlineStarted());
+  refreshProgressRow();
   if(waiting){
     title.textContent='プレイヤー待ち';
     text.textContent='人数分のプレイヤーが揃うまで開始しません。いま '+
       onlinePresent()+' / '+ds.playerCount+' 人です。招待リンクか部屋コードを送ってください。';
-    btn.textContent='オープニングへ戻る';
+    btn.textContent='オープニングへ戻る（部屋を出る）';
     btn2.style.display='none';
+    btn3.style.display='none';
     ov.classList.add('show');
   } else if(ds.phase==='clear'){
     recordClear(ds.stageIndex);
     title.textContent='クリア！';
-    text.textContent='みんなで扉に入れたね。感想を語り合ったら次へどうぞ。';
-    btn.textContent='次のステージへ';
+    text.textContent=isGuest()?
+      'みんなで扉に入れたね。ホストが「つぎへ」を押すと、全員で次のステージへ進みます。部屋に入り直す必要はありません。':
+      'みんなで扉に入れたね。感想を語り合ったら「つぎへ」でそのまま次のステージへどうぞ。部屋に入り直す必要はありません。';
+    btn.textContent=isGuest()?'ホストに「つぎへ」をお願いする':'つぎへ';
+    btn2.textContent='もういちど';
     btn2.style.display='';
+    btn3.style.display='';
     ov.classList.add('show');
   } else if(ds.phase==='done'){
     recordClear(ds.stageIndex);
     title.textContent=(ds.stageIndex>=NORMAL_COUNT?'DARK全16面':'全60面')+'クリア！';
-    text.textContent='ニャンコロジック、遊んでくれてありがとう。';
-    btn.textContent='最初から遊ぶ';
+    text.textContent=isGuest()?
+      '最終面クリアです。ホストが「最初へ」を押すと最初の面に戻ります。「ステージをえらぶ」から好きな面も選べます（ホストの選択が全員に反映されます）。部屋に入り直す必要はありません。':
+      '最終面クリアです。「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。部屋に入り直す必要はありません。';
+    btn.textContent=isGuest()?'ホストに「最初へ」をお願いする':'最初へ';
+    btn2.textContent='もういちど';
     btn2.style.display='';
+    btn3.style.display='';
     ov.classList.add('show');
   } else {
     ov.classList.remove('show');
@@ -2689,12 +2765,90 @@ function refreshOverlay(){
 function requestRestart(){
   if(mode==='online'&&online.role==='guest'){ online.sendReq('restart'); setStatus('ホストにリスタートをお願いしました'); return; }
   loadStage(sim.stageIndex);
+  if(mode==='online'&&online.role==='host') sendSnapshot(true);
   setStatus('ステージの最初に戻りました');
 }
 function requestNext(){
-  if(mode==='online'&&online.role==='guest'){ online.sendReq('next'); return; }
-  if(sim.phase==='clear') loadStage(sim.stageIndex+1);
-  else if(sim.phase==='done') loadStage(sim.stageIndex>=NORMAL_COUNT?NORMAL_COUNT:0);
+  if(isGuest()){
+    online.sendReq('next');
+    setStatus('ホストに「つぎへ」をお願いしました。ホストが押すと全員で進みます');
+    return;
+  }
+  if(sim.phase==='clear'||sim.phase==='done'){
+    chooseStage(nextStageIndex(sim.stageIndex,sim.phase),false);
+  }
+}
+/* ステージ移動は部屋（オンライン接続）を維持したまま行う。
+   ホストが選ぶとスナップショットで全員が同じステージへ移る。 */
+function chooseStage(idx,keepPanel){
+  if(isGuest()){
+    setStatus('ステージを選べるのはホストです。ホストが選ぶと全員に反映されます');
+    return false;
+  }
+  selectedStage=idx;
+  selectedDark=idx>=NORMAL_COUNT;
+  document.querySelectorAll('.darkBtn').forEach(b=>
+    b.classList.toggle('active',(b.dataset.dark==='1')===selectedDark));
+  loadStage(idx,sim.playerCount);
+  refreshStageButtons();
+  refreshStagePanel();
+  if(!keepPanel) toggleStagePanel(false);
+  if(mode==='online'&&online.role==='host'){
+    sendSnapshot(true);
+    setStatus('部屋はそのままで、ステージ '+(idx>=NORMAL_COUNT?
+      'DARK '+(idx-NORMAL_COUNT+1):(idx+1))+' へ移りました。全員に反映されます');
+  }
+  return true;
+}
+let panelDark=false;
+function refreshStagePanel(){
+  const row=document.getElementById('panelStageRow');
+  if(!row) return;
+  document.querySelectorAll('.panelDarkBtn').forEach(b=>
+    b.classList.toggle('active',(b.dataset.dark==='1')===panelDark));
+  document.getElementById('stageSelectNote').textContent=isGuest()?
+    'ステージを選べるのはホストです。ホストが選ぶと、部屋を出ることなく全員がそのステージへ移ります。':
+    (mode==='online'?
+      '選ぶと、部屋を出ることなく全員がそのステージへ移ります。':
+      '選ぶとそのステージへ移ります。');
+  const genres=panelDark?DARK_GENRES:GENRES;
+  const titles=panelDark?DARK_TITLES:STAGE_TITLES;
+  const cleared=panelDark?clearedDark:clearedStages;
+  const offset=panelDark?NORMAL_COUNT:0;
+  const current=displaySim().stageIndex;
+  row.innerHTML='';
+  genres.forEach((genre,gi)=>{
+    const block=document.createElement('div');
+    block.className='genreBlock';
+    const label=document.createElement('span');
+    label.className='glabel';
+    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」';
+    block.appendChild(label);
+    const btnRow=document.createElement('div');
+    btnRow.className='btnRow';
+    for(let v=0;v<4;v++){
+      const li=gi*4+v, i=offset+li;
+      const b=document.createElement('button');
+      b.className='stageBtn panelStageBtn'+(i===current?' active':'')+
+        (cleared.has(li)?' cleared':'');
+      b.dataset.stage=i;
+      b.textContent=(li+1)+' '+titles[li]+(cleared.has(li)?' ✓':'');
+      b.disabled=isGuest();
+      b.addEventListener('click',()=>chooseStage(i,false));
+      btnRow.appendChild(b);
+    }
+    block.appendChild(btnRow);
+    row.appendChild(block);
+  });
+}
+function toggleStagePanel(show){
+  const panel=document.getElementById('stageSelectPanel');
+  const willShow=(show===undefined)?!panel.classList.contains('show'):show;
+  if(willShow){
+    panelDark=displaySim().stageIndex>=NORMAL_COUNT;
+    refreshStagePanel();
+  }
+  panel.classList.toggle('show',willShow);
 }
 function requestDropKey(){
   if(mode==='online'&&online.role==='guest'){ online.sendReq('drop'); return; }
@@ -2707,7 +2861,24 @@ document.getElementById('overlayBtn').addEventListener('click',()=>{
   if(mode==='online'&&!onlineStarted()){ goOpening(); return; }
   requestNext();
 });
-document.getElementById('overlayBtn2').addEventListener('click',()=>goOpening());
+document.getElementById('overlayBtn2').addEventListener('click',()=>{
+  toggleStagePanel(false);
+  requestRestart();
+});
+document.getElementById('overlayBtn3').addEventListener('click',()=>toggleStagePanel(true));
+document.getElementById('startNextBtn').addEventListener('click',requestNext);
+document.getElementById('againBtn').addEventListener('click',()=>{
+  toggleStagePanel(false);
+  requestRestart();
+});
+document.getElementById('chooseStageBtn').addEventListener('click',()=>toggleStagePanel());
+document.getElementById('closeStagePanelBtn').addEventListener('click',()=>toggleStagePanel(false));
+document.querySelectorAll('.panelDarkBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    panelDark=btn.dataset.dark==='1';
+    refreshStagePanel();
+  });
+});
 function goOpening(){
   if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
   online.role=null; online.connected=false; online.started=false;
@@ -2805,7 +2976,7 @@ function setMode(m){
   });
   if(m==='local2'&&playerCount!==2){ playerCount=2; refreshCountButtons(); }
   if(m==='practice') setStatus('練習モード: Tabキーか「猫を切替」で操作する猫を替えます');
-  if(m==='local2') setStatus('1P: A/D/W/S、2P: 矢印キー。しゃがみ（S／↓）長押しが同時協力の合図です');
+  if(m==='local2') setStatus('1P: A/D/W/S、2P: 矢印キー。');
   if(m==='online') setStatus('部屋を作るか、部屋コードを入れて入ってください。人数が揃うまで開始しません');
 }
 document.querySelectorAll('.modeBtn').forEach(btn=>{
@@ -2843,7 +3014,7 @@ function refreshStageButtons(){
     block.className='genreBlock';
     const label=document.createElement('span');
     label.className='glabel';
-    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」― '+genre.desc;
+    label.textContent='ジャンル'+(gi+1)+'「'+genre.name+'」';
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
@@ -3048,8 +3219,8 @@ async function startOnline(role,code){
     online.actReq.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
       if(!data||online.assignments[uid]===undefined) return;
-      if(data.type==='restart'){ loadStage(sim.stageIndex); setStatus('相手のリクエストでリスタートしました'); }
-      if(data.type==='next') requestNext();
+      if(data.type==='restart'){ loadStage(sim.stageIndex); sendSnapshot(true); setStatus('相手のリクエストでリスタートしました'); }
+      if(data.type==='next') setStatus('相手が「つぎへ」をお願いしています。ホストの「つぎへ」で全員が進みます');
       if(data.type==='drop') pendingDrop[online.assignments[uid]]=true;
     });
   } else {
@@ -3139,7 +3310,10 @@ function applyGuestSnapshot(now){
   if(!curr) return;
   if(curr.stage!==guestSim.stageIndex||curr.count!==guestSim.playerCount){
     guestSim=newSim(curr.stage,curr.count);
+    selectedStage=curr.stage;
+    selectedDark=curr.stage>=NORMAL_COUNT;
     refreshStageInfo();
+    refreshStagePanel();
     const keepSim=sim; sim=guestSim; showStageTitle(guestSim.stage); sim=keepSim;
   }
   guestSim.phase=curr.phase; guestSim.failReason=curr.failReason||'';
@@ -3375,6 +3549,9 @@ window.__nyan={
   watcherPhase:function(){ return watcherPhase(sim); },
   dogPhase:function(){ return dogPhase(sim); },
   startOnline:startOnline,
+  chooseStage:chooseStage,
+  toggleStagePanel:toggleStagePanel,
+  requestNext:requestNext,
   layoutSignature:function(idx,count){
     const st=buildStage(idx,count);
     return JSON.stringify({
