@@ -328,6 +328,8 @@
 const CAT_W = 46, CAT_H = 42;
 const GRAVITY = 1800, JUMP_VEL = 700, MOVE_SPEED = 230; // 第5版(800/270)から初速-12.5%・歩行-15%。ジャンプ到達約136px
 const STACK_STEP = 30; // 猫の背中に乗るときの段差（積み重ねの高さ）
+const STACK_JUMP_VEL = JUMP_VEL*0.58; // 空中の猫の背中から跳び重ねる初速（到達約46px）
+const STACK_SHELF_TOP = [0,0,446,415,380,343,307]; // 人数別: 跳び重ね込みで(n-1)匹では届かずn匹で届く棚の高さ
 const NORMAL_COUNT = 60;
 const DARK_COUNT = 16;
 const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT;
@@ -782,9 +784,9 @@ function buildTemplateStage(index, playerCount){
   /* ---------- ジャンル1: 積む ---------- */
   if(g===0){
     const st=skeleton(n,v,{});
-    // 棚の高さ: (n-1)段積みの頂点ジャンプではカギに届かず、n段積みで初めて届く。
+    // 棚の高さ: 下から順に跳び重ねても(n-1)匹ではカギに届かず、n匹で初めて届く。
     // 代用できる段・棚は置かない。積むこと自体が解法。
-    const shelfTop=447-(n-2)*STACK_STEP;
+    const shelfTop=STACK_SHELF_TOP[n]; // 跳び重ね＋重さの代償込みで、(n-1)匹では届かずn匹で届く
     const shelfX=430+(n-2)*40+v*30;
     st.platforms.push(P(shelfX,shelfTop,240,24,'shelf'));
     st.keys.push(keyAt(shelfX-24,shelfTop-46));
@@ -964,8 +966,8 @@ function buildTemplateStage(index, playerCount){
   if(g===8){
     const st=skeleton(n,v,{leftW:1020+v*60+n*30});
     st.checkpoints=[st.rightX];
-    // 重いカギは人数分積んで初めて届く棚の上（階段状の足場は置かない）
-    const shelfTop=447-(n-2)*STACK_STEP;
+    // 重いカギは人数分積んで跳び重ねて初めて届く棚の上（階段状の足場は置かない）
+    const shelfTop=STACK_SHELF_TOP[n]; // 跳び重ね＋重さの代償込みで、(n-1)匹では届かずn匹で届く
     const shelfX=430+(n-2)*40+v*30;
     st.platforms.push(P(shelfX,shelfTop,240,24,'shelf'));
     st.keys=[keyAt(shelfX-24,shelfTop-46,true)];
@@ -1802,8 +1804,22 @@ function stepSim(sim, inputs, dt){
     c.prevJump=!!inp.jump;
     const carrying=sim.keys.some(k=>k.carrier===ci);
     const heavy=sim.keys.some(k=>k.carrier===ci&&k.heavy);
-    if(jumpPressed&&c.coyote>0&&c.riderCount===0){
-      c.vy=-(heavy?JUMP_VEL*0.55:JUMP_VEL);
+    if(jumpPressed&&c.coyote>0){
+      // 乗っている猫も跳べる。下の猫が空中にいる場合は、その高さから
+      // 跳び重ねる（初速は抑え、段数ぶんの到達差が残るようにする）。
+      const baseCat=c.standingOn>=0?sim.cats[c.standingOn]:null;
+      const stackJump=baseCat&&!baseCat.ground;
+      // 重さの代償: 上に乗っている猫が多いほどジャンプは弱くなる。
+      // 1匹乗るごとに初速が 1/(1+0.22) 倍ずつ下がり、5匹乗った
+      // 最下段の到達は約31pxまで下がる。
+      let ridersAbove=0;
+      sim.cats.forEach(o=>{ let cur=o; const seen=new Set();
+        while(cur&&cur.standingOn>=0&&!seen.has(cur.i)){ seen.add(cur.i);
+          if(cur.standingOn===ci){ ridersAbove++; break; }
+          cur=sim.cats[cur.standingOn]; } });
+      const weightFactor=1/(1+0.22*ridersAbove);
+      const jv=(stackJump?STACK_JUMP_VEL:JUMP_VEL)*weightFactor*(heavy?0.55:1);
+      c.vy=-jv;
       c.ground=false; c.coyote=0; c.standingOn=-1; c.standingPlatform=null;
       c.squash=-0.22;
     }
@@ -1841,6 +1857,7 @@ function stepSim(sim, inputs, dt){
     c.dx=c.x-startX;
 
     const wasGround=c.ground;
+    const wasStandingOn=c.standingOn;
     const prevFeet=c.y+CAT_H, prevHead=c.y;
     c.y+=c.vy*dt;
     c.ground=false; c.standingOn=-1; c.standingPlatform=null;
@@ -1852,9 +1869,18 @@ function stepSim(sim, inputs, dt){
     }
     sim.cats.forEach((o,oi)=>{
       if(oi===ci||o.entered||o.inBox>=0||o.sucked>=0) return;
+      if(o.standingOn===ci) return; // 自分の背中の猫に頭をぶつけない
+      if(oi===wasStandingOn){ // 背中に乗り続けている: 下の猫の高さに追随
+        const cx=c.x+CAT_W/2;
+        if(cx>=o.x-14&&cx<=o.x+CAT_W+14){
+          c.y=o.y-STACK_STEP; c.vy=o.vy; c.ground=true; c.standingOn=oi;
+        }
+        return;
+      }
       if(!overlap(catBox(c),catBox(o))) return;
       if(c.vy>=0&&prevFeet<=o.y+12){
-        c.y=o.y-STACK_STEP; land(c,wasGround); c.standingOn=oi;
+        c.y=o.y-STACK_STEP; c.vy=o.vy; c.ground=true; c.standingOn=oi;
+        if(!wasGround&&c.vy>260) c.squash=0.26;
       } else if(c.vy<0&&prevHead>=o.y+CAT_H-10){
         c.y=o.y+CAT_H; c.vy=0;
       }
@@ -1866,11 +1892,26 @@ function stepSim(sim, inputs, dt){
       const s=sim.stage.spawns[ci]; c.x=s.x; c.y=s.y; c.vy=0;
     }
   });
-  // 乗っている猫を下の猫の横移動に追随させる
-  sim.cats.forEach(c=>{
+  // 乗っている猫を下の猫に追随させる（横移動も、ジャンプの上昇・落下も）。
+  // 下の段から順に処理し、3段以上の積みでも全段が一緒に動く。
+  // これにより、上の猫は下の猫が跳んだ高さのまま背中に立ち続け、
+  // 頂点付近から自分のジャンプを重ねられる。
+  sim.cats.slice().sort((a,b)=>b.y-a.y).forEach(c=>{
     if(c.entered||c.standingOn<0) return;
     const base=sim.cats[c.standingOn];
-    if(base&&base.dx) c.x+=base.dx;
+    if(!base||base.entered){ c.standingOn=-1; return; }
+    if(base.dx) c.x+=base.dx;
+    const cx=c.x+CAT_W/2;
+    if(cx<base.x-14||cx>base.x+CAT_W+14){ // 背中から外れたら離れる
+      c.standingOn=-1; c.ground=false; return;
+    }
+    const snapY=base.y-STACK_STEP;
+    const prevY=c.y;
+    c.y=snapY;
+    let blocked=false;
+    for(const p of sol){ if(overlap(catBox(c),p)&&c.y+CAT_H>p.y+12){ blocked=true; break; } }
+    if(blocked){ c.y=prevY; c.standingOn=-1; c.ground=false; return; }
+    c.vy=base.vy; c.ground=true; c.coyote=Math.max(c.coyote,0.09);
   });
   // 紐連結（ディスタンス）: 弾性のある拘束。張力で引っ張り合い、
   // ぶら下がり・振り回し・引っ張り上げが起きる。しゃがんで踏ん張る猫は
