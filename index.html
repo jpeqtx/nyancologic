@@ -2348,7 +2348,8 @@ function drawCat(ctx,c,time,selected){
   ctx.restore();
 }
 /* 座布団: 同時ボタン／全員マーク／順番パッドの場所。
-   猫が上でしゃがむと沈んで色が変わる。色と模様は人数分で区別する。 */
+   座っていないときは厚みがあってふっくら膨らみ、猫が上でしゃがむと
+   沈んで薄く広がり、色が変わる。色と模様は人数分で区別する。 */
 const ZABUTON_STYLES=[
   {base:'#3f5f8a',dark:'#2e4566',light:'#8fb0d8',pattern:'stripes'},
   {base:'#b84a3a',dark:'#8c3527',light:'#eda08c',pattern:'dots'},
@@ -2359,21 +2360,35 @@ const ZABUTON_STYLES=[
 ];
 function drawZabuton(ctx,pt,state,time,label){
   const st=ZABUTON_STYLES[(pt.idx||0)%ZABUTON_STYLES.length];
-  const cx=pt.x+pt.w/2, w=84, x=cx-w/2;
   const sunk=(state==='active'||state==='done');
-  const h=sunk?15:25, bottom=pt.y+2, top=bottom-h;
+  const cx=pt.x+pt.w/2;
+  // 空きは厚く膨らみ、座ると薄く横へ広がる。その対比で沈みが分かる
+  const w=sunk?94:88, x=cx-w/2;
+  const h=sunk?14:36, bottom=pt.y+2, top=bottom-h;
+  // 空きのときの上面の膨らみ: 両端は低く、中央が一番高い
+  const shoulder=sunk?top+2:bottom-26;
   ctx.save();
   // 影
   ctx.fillStyle='rgba(90,55,25,.25)';
-  ctx.beginPath(); ctx.ellipse(cx,bottom+2,w/2,6,0,0,Math.PI*2); ctx.fill();
-  // 本体（台形）: 座ると沈んで薄くなり、色が明るく変わる
+  ctx.beginPath(); ctx.ellipse(cx,bottom+2,w/2,sunk?6:7,0,0,Math.PI*2); ctx.fill();
+  // 本体: 空きは側面が張り出して上面が膨らみ、座ると沈んで薄くなる
   const body=()=>{
     ctx.beginPath();
-    ctx.moveTo(x+7,top);
-    ctx.lineTo(x+w-7,top);
-    ctx.quadraticCurveTo(x+w,top+h*0.55,x+w-3,bottom-3);
-    ctx.quadraticCurveTo(cx,bottom+3,x+3,bottom-3);
-    ctx.quadraticCurveTo(x,top+h*0.55,x+7,top);
+    if(sunk){
+      ctx.moveTo(x+8,top);
+      ctx.quadraticCurveTo(cx,top+5,x+w-8,top);
+      ctx.quadraticCurveTo(x+w+2,top+h*0.6,x+w-3,bottom-2);
+      ctx.quadraticCurveTo(cx,bottom+3,x+3,bottom-2);
+      ctx.quadraticCurveTo(x-2,top+h*0.6,x+8,top);
+    } else {
+      ctx.moveTo(x+5,shoulder);
+      ctx.quadraticCurveTo(x+9,top+3,cx-24,top+1);
+      ctx.quadraticCurveTo(cx,top-2,cx+24,top+1);
+      ctx.quadraticCurveTo(x+w-9,top+3,x+w-5,shoulder);
+      ctx.quadraticCurveTo(x+w+3,bottom-12,x+w-4,bottom-3);
+      ctx.quadraticCurveTo(cx,bottom+3,x+4,bottom-3);
+      ctx.quadraticCurveTo(x-3,bottom-12,x+5,shoulder);
+    }
     ctx.closePath();
   };
   body();
@@ -2419,16 +2434,47 @@ function drawZabuton(ctx,pt,state,time,label){
     });
   }
   ctx.restore();
+  if(!sunk){
+    // 側面の厚み: 下側を暗くして、膨らんだ上面との境に縫い目の曲線を入れる
+    ctx.save(); body(); ctx.clip();
+    ctx.fillStyle=st.dark; ctx.globalAlpha=0.38;
+    ctx.beginPath();
+    ctx.moveTo(x-4,bottom-13);
+    ctx.quadraticCurveTo(cx,bottom-19,x+w+4,bottom-13);
+    ctx.lineTo(x+w+4,bottom+4); ctx.lineTo(x-4,bottom+4);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=1;
+    // 上面の膨らみの明るい部分
+    ctx.fillStyle='rgba(255,250,241,.30)';
+    ctx.beginPath(); ctx.ellipse(cx-6,top+9,w/2-18,8,-0.06,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,250,241,.65)'; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(x+5,bottom-13);
+    ctx.quadraticCurveTo(cx,bottom-19,x+w-5,bottom-13);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
   // 縁取りと縫い目
   body(); ctx.strokeStyle=st.dark; ctx.lineWidth=3; ctx.stroke();
   ctx.strokeStyle='rgba(255,250,241,.8)'; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
-  roundRect(ctx,x+9,top+4,w-18,Math.max(6,h-8),6); ctx.stroke();
+  if(sunk){
+    roundRect(ctx,x+9,top+3,w-18,Math.max(6,h-6),6); ctx.stroke();
+  } else {
+    // 膨らんだ上面に沿う縫い目
+    ctx.beginPath();
+    ctx.moveTo(x+13,shoulder+1);
+    ctx.quadraticCurveTo(x+20,top+8,cx,top+7);
+    ctx.quadraticCurveTo(x+w-20,top+8,x+w-13,shoulder+1);
+    ctx.stroke();
+  }
   ctx.setLineDash([]);
-  // 上面と、座ったときのへこみ
-  ctx.fillStyle=sunk?'rgba(61,44,30,.28)':'rgba(255,250,241,.35)';
-  ctx.beginPath(); ctx.ellipse(cx,top+4,w/2-12,sunk?5:7,0,0,Math.PI*2); ctx.fill();
+  // 座ったときのへこみ
+  if(sunk){
+    ctx.fillStyle='rgba(61,44,30,.28)';
+    ctx.beginPath(); ctx.ellipse(cx,top+4,w/2-12,5,0,0,Math.PI*2); ctx.fill();
+  }
   // 中央の肉球の足跡: 座る前は薄く、座ると濃く沈む。次に座る場所は足跡が金色に濃くなる
-  const pawY=top+h/2+(sunk?2.5:0);
+  const pawY=sunk?bottom-8:bottom-18;
   if(sunk){
     ctx.fillStyle='rgba(61,44,30,.30)';
     ctx.beginPath(); ctx.ellipse(cx,pawY+2,24,7.5,0,0,Math.PI*2); ctx.fill();
@@ -2453,11 +2499,12 @@ function drawZabuton(ctx,pt,state,time,label){
   });
   if(label){
     // 順番の数字は肉球を隠さないよう右上の小バッジに
+    const badgeY=sunk?top+1:shoulder-3;
     ctx.fillStyle=st.dark;
-    ctx.beginPath(); ctx.arc(x+w-9,top+1,9,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x+w-9,badgeY,9,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='rgba(255,250,241,.9)'; ctx.lineWidth=1.8; ctx.stroke();
     ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillStyle='#fff'; ctx.fillText(label,x+w-9,top+1.5);
+    ctx.fillStyle='#fff'; ctx.fillText(label,x+w-9,badgeY+0.5);
   }
   ctx.restore();
 }
