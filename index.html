@@ -687,7 +687,7 @@ function baseStage(o){
     watcher:null, rope:null, balls:[], nests:[], lifts:[], sun:null,
     boxes:[], dog:null, spikes:[], checkpoints:[], hint:'', genre:0, variant:0,
     targets:[], topdown:false, timeLimit:0, falling:null, autoscroll:null,
-    moving:[], mines:[], decoys:[], dark:false
+    moving:[], mines:[], decoys:[], dark:false, flipped:false
   }, o);
 }
 /* 同時協力ゲートの配置: points は {x,y} の配列（y は足場の上面） */
@@ -710,6 +710,7 @@ function keyCand(x,y,heavy){ return {x:x,y:y,heavy:!!heavy}; }
 function keyAt(x,y,heavy){ return {x:x,y:y,heavy:!!heavy}; }
 /* 左右反転（扉が左側の面用） */
 function flipStage(st){
+  st.flipped=true; // 進行方向が右→左になる（チェックポイント判定・再開位置で使う）
   const W=st.width;
   const fx=(x,w)=>W-x-(w||0);
   st.platforms.forEach(p=>{ p.x=fx(p.x,p.w); });
@@ -752,7 +753,9 @@ function skeleton(n,v,opt){
     plats.push(P(A-30,800,pit+60,80,'pitfloor'));
   }
   const st=baseStage({
-    width:W, killY:826, platforms:plats, // 谷に落ちたら失敗（橋なしでは渡れない）
+    // 谷に落ちたら失敗（橋なしでは渡れない）。判定は画面下端（720）付近で、
+    // 見えなくなってから長く落ち続けない。谷底のある引き上げ面だけ谷底（800）の下まで許す。
+    width:W, killY:opt.pitfloor?826:742, platforms:plats,
     spawns:spawnRow(n,110,560,72),
     door:{x:W-150,y:522,w:78,h:118},
     bridge:{x:A,y:640,w:pit,h:22,on:false,anim:0},
@@ -891,7 +894,7 @@ function buildTemplateStage(index, playerCount){
     const cols=6+(n-2)+v;
     const rightX=620+cols*185+60;
     const st=baseStage({
-      width:rightX+820, killY:826, flip:false,
+      width:rightX+820, killY:742, flip:false,
       platforms:[P(-40,640,560,120,'floor'),P(rightX,640,860,120,'floor')],
       spawns:spawnRow(n,110,560,72),
       door:{x:36,y:522,w:78,h:118},
@@ -1384,8 +1387,44 @@ function respawnAfterFail(sim){
     // チェックポイントから再開（区間の物体は初期化、カギは手前に置き直す）
     const fresh=newSim(idx,n);
     const cpX=sim.stage.checkpoints[cp];
-    fresh.cats.forEach((c,i)=>{ c.x=cpX+30+i*72; c.y=520; });
-    fresh.keys.forEach((k,i)=>{ k.x=cpX+30+i*90; k.y=594; k.ox=k.x; k.oy=k.y; });
+    // 左右反転した面では進行方向が右→左なので、再開位置はチェックポイントの
+    // 左側（扉側の床の上）に置く。右側に置くと谷の上になり失敗ループになる。
+    const dir=sim.stage.flipped?-1:1;
+    // 再開位置は画鋲・地雷の上を避ける（踏んで即失敗する再開はループになる）。
+    // チェックポイントから進行方向へずらしながら、全員が足場の上で
+    // 危険物に重ならない位置を探す。
+    const hazards=fresh.stage.spikes.concat(fresh.stage.mines);
+    const safeX=x=>{
+      if(x<0||x>fresh.stage.width-CAT_W) return false;
+      const supported=fresh.stage.platforms.some(p=>
+        x+CAT_W>p.x&&x<p.x+p.w&&p.y>=562&&p.y<=762);
+      const onHazard=hazards.some(h=>x+CAT_W>h.x-6&&x<h.x+h.w+6);
+      return supported&&!onHazard;
+    };
+    // 猫ごとに、チェックポイントから進行方向へ探して安全な位置へ置く
+    // （一列に並ぶと地雷・画鋲を避けきれない面があるため）
+    const placed=[];
+    fresh.cats.forEach((c,i)=>{
+      let x=cpX+dir*(30+i*72)-(dir<0?CAT_W:0);
+      for(let d=0;d<=1080;d+=24){
+        const cand=cpX+dir*(30+d)-(dir<0?CAT_W:0);
+        if(safeX(cand)&&placed.every(px=>Math.abs(px-cand)>=54)){ x=cand; break; }
+      }
+      placed.push(x);
+      c.x=x; c.y=520;
+    });
+    fresh.keys.forEach((k,i)=>{
+      k.x=(placed[0]!==undefined?placed[0]:cpX)+i*90; k.y=594; k.ox=k.x; k.oy=k.y;
+    });
+    // 安全策: 再開位置の下に足場がない猫がいたら、開始位置から再開する
+    // （足場のない場所への再開は失敗ループになるため）
+    const supported=fresh.cats.every(c=>fresh.stage.platforms.some(p=>
+      c.x+CAT_W>p.x&&c.x<p.x+p.w&&p.y>=c.y+CAT_H-2&&p.y<=c.y+CAT_H+200));
+    if(!supported){
+      Object.assign(sim,newSim(idx,n));
+      sim.stamps=stamps;
+      return;
+    }
     if(cp>=1){ fresh.bridgeOn=true; fresh.bridgeTimer=Infinity; }
     fresh.checkpoint=cp; fresh.stamps=stamps;
     Object.assign(sim,fresh);
@@ -2155,9 +2194,13 @@ function stepSim(sim, inputs, dt){
       });
     });
   }
-  // チェックポイント
+  // チェックポイント（左右反転した面では右→左へ進むので判定も逆向き。
+  // 向きを間違えると開始直後に成立し、再開位置が谷の上になって失敗ループになる）
   sim.stage.checkpoints.forEach((cpX,i)=>{
-    if(i>sim.checkpoint&&sim.cats.every(c=>c.entered||c.x>cpX)){
+    const crossed=sim.stage.flipped
+      ? sim.cats.every(c=>c.entered||c.x+CAT_W<cpX)
+      : sim.cats.every(c=>c.entered||c.x>cpX);
+    if(i>sim.checkpoint&&crossed){
       sim.checkpoint=i;
     }
   });
