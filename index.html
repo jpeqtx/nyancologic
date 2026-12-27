@@ -62,6 +62,36 @@
   .nameInput{font:inherit; font-size:15px; width:10em; padding:8px 12px;
     border:2px solid var(--border); border-radius:999px; background:#fff; color:var(--ink);}
   #onlineStatus{font-size:13px; color:#6b5138; flex-basis:100%;}
+  #onlineNameRow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-basis:100%;}
+  #onlineNameRow .label{font-size:13px; font-weight:700; color:#7a5c3e; white-space:nowrap; flex:none;}
+  #onlineNameInput{font-size:16px; min-height:44px;}
+  #applyOnlineNameBtn{min-height:44px;}
+  /* 最大化: ゲーム画面をいっぱいに広げ、コントローラと進行ボタンを下に残す */
+  body.maximized{overflow:hidden;}
+  body.maximized #gameMain{position:fixed; inset:0; z-index:50; background:var(--bg);}
+  body.maximized header{display:none;}
+  body.maximized main{max-width:none; height:100dvh; display:flex; flex-direction:column;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+  body.maximized #stageInfo{flex:none; padding:2px;}
+  body.maximized #canvasWrap{flex:1 1 auto; min-height:0; max-height:none;
+    aspect-ratio:auto; width:100%;}
+  body.maximized #touchRow, body.maximized #progressRow{flex:none;}
+  body.maximized #modeRow, body.maximized #stampRow, body.maximized #help,
+  body.maximized main>.credit{display:none;}
+  body.maximized #statusBar{flex:none; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis;}
+  body.maximized #stageSelectPanel.show{
+    position:fixed; left:8px; right:8px; bottom:8px; z-index:60;
+    max-height:72dvh; overflow:auto; margin-top:0;}
+  /* 最大化中はオンライン欄を畳み、画面とコントローラを優先する
+     （部屋作り・名前変更は最大化を解除して行う） */
+  body.maximized #onlinePanel{display:none;}
+  @media (max-height:500px){
+    body.maximized .touchBtn{width:52px; height:52px;}
+    body.maximized .touchBtn.wide{height:52px;}
+    body.maximized #progressRow button{min-height:40px;}
+    body.maximized #statusBar{display:none;}
+  }
   #statusBar{font-size:13px; color:#6b5138; margin-top:8px; min-height:1.2em;}
   #touchRow{justify-content:space-between;}
   .touchGroup{display:flex; gap:8px; flex:none;}
@@ -138,7 +168,7 @@
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label">猫のなまえ（8文字まで・空欄なら番号表示。オンラインでは1P欄が自分の名前）</span>
+    <span class="label">猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）</span>
     <div class="btnRow">
       <input id="name1Input" class="nameInput" maxlength="8" placeholder="1Pのなまえ" autocomplete="off">
       <input id="name2Input" class="nameInput" maxlength="8" placeholder="2Pのなまえ" autocomplete="off">
@@ -213,6 +243,7 @@
     <button id="startNextBtn" class="big" disabled>スタート</button>
     <button id="againBtn">もういちど</button>
     <button id="chooseStageBtn">ステージをえらぶ</button>
+    <button id="maximizeBtn">最大化</button>
   </div>
 
   <!-- ステージ選択（オンラインでも部屋を出ずに選べる） -->
@@ -242,11 +273,16 @@
   </div>
 
   <div id="onlinePanel">
+    <div id="onlineNameRow">
+      <span class="label">自分のなまえ（8文字まで・空欄なら番号表示）</span>
+      <input id="onlineNameInput" class="nameInput" maxlength="8" placeholder="自分のなまえ" autocomplete="off">
+      <button id="applyOnlineNameBtn">なまえを決める</button>
+    </div>
     <button id="createRoomBtn">部屋を作る（ホスト）</button>
     <input id="roomCodeInput" maxlength="6" placeholder="部屋コード" autocomplete="off">
     <button id="joinRoomBtn">部屋に入る</button>
     <button id="copyInviteBtn" disabled>招待リンクをコピー</button>
-    <div id="onlineStatus">オンラインでは、部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。</div>
+    <div id="onlineStatus">部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。</div>
   </div>
 
   <div class="row" id="stampRow">
@@ -262,6 +298,8 @@
     <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。
     2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。
     スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br>
+    <b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br>
+    <b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br>
     <b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。
   </div>
   <div class="credit" style="text-align:center;">Studio Hot Buns @ YNGMT</div>
@@ -291,9 +329,9 @@ const CAT_STYLES=[
    違うよう、足場・ボタン・物体・カギ・扉の配置を人数で組み替える。 */
 /* ================= ステージ定義（全60面・15ジャンル×4面＋DARK16面） =================
    設計原則: どの面も「猫の数だけの同時行動」なしにはクリアできない。
-   - 肉球ボタン／肉球マーク: 全員が同時に乗ってしゃがみ（↓長押し）続ける
+   - 座布団: 全員が同時に座ってしゃがみ（↓長押し）続ける
    - カギは1個だけ。運ぶ役と同時協力ゲートを決める役に分かれる
-   - 順番肉球: 制限時間内に別々の猫が順番に踏む（同じ猫の連続は無効）
+   - 順番座布団: 制限時間内に別々の猫が順番に座る（同じ猫の連続は無効）
    - リフト定員ちょうど（全員乗車）＋全員一致の操縦、同時押し運搬（人数分）
    - 扉の入室も全員同時にしゃがむ必要がある（stepSim 側）
    人数（2〜6匹）ごとに、ボタンの数と位置、カギの置き場所、足場、棚の高さ
@@ -306,7 +344,7 @@ const GENRES=[
   {name:'タイムリミット',desc:'制限時間内に全員で'},
   {name:'シューティング',desc:'水鉄砲で的を全員同時に'},
   {name:'ストップ＆ゴー',desc:'見られている間は止まる'},
-  {name:'ミニゲーム',    desc:'順番肉球と毛玉入れ'},
+  {name:'ミニゲーム',    desc:'順番座布団と毛玉入れ'},
   {name:'トップダウン',  desc:'見下ろし視点で上下左右'},
   {name:'スキル＆デバイス',desc:'リフトと動く足場の装置'},
   {name:'よけまくり',    desc:'落下物をよけながら合図'},
@@ -358,9 +396,9 @@ function baseStage(o){
   }, o);
 }
 /* 同時協力ゲートの配置: points は {x,y} の配列（y は足場の上面） */
-function gateButtons(points){ return points.map(p=>({x:p.x,y:p.y,w:64,pressed:false})); }
-function gateMarks(points){ return points.map(p=>({x:p.x,y:p.y,w:64,lit:false})); }
-function gatePads(points){ return points.map((p,i)=>({x:p.x,y:p.y,w:64,order:i,lit:false})); }
+function gateButtons(points){ return points.map((p,i)=>({x:p.x,y:p.y,w:64,idx:i,pressed:false})); }
+function gateMarks(points){ return points.map((p,i)=>({x:p.x,y:p.y,w:64,idx:i,lit:false})); }
+function gatePads(points){ return points.map((p,i)=>({x:p.x,y:p.y,w:64,idx:i,order:i,lit:false})); }
 /* 横一列に n 個のゲート点を置く。elevated=true なら高さを交互に変え足場も足す */
 function gateRow(st,n,x0,x1,y,elevated){
   const pts=[];
@@ -455,7 +493,7 @@ function buildTemplateStage(index, playerCount){
     const shelfX=430+(n-2)*40+v*30;
     st.platforms.push(P(shelfX,shelfTop,240,24,'shelf'));
     st.keys.push(keyAt(shelfX-24,shelfTop-46));
-    // 全員マークで橋を架ける（v=1 はボタン、v=2 は順番肉球）。ゲート点は床のみ
+    // 全員マークで橋を架ける（v=1 はボタン、v=2 は順番座布団）。ゲート点は床のみ
     // （高いゲート足場が積みの代用にならないように）
     const pts=gateRow(st,n,150,st.leftW-190,640,false);
     if(v===1) st.buttons=gateButtons(pts);
@@ -478,7 +516,7 @@ function buildTemplateStage(index, playerCount){
     if(v>=2) st.platforms.push(P(st.rightX+60,520,140,20,'step'));
     if(v>=3) st.spikes.push({x:st.rightX+120,y:616,w:150,h:24});
     return finish(st,g,v,n,
-      '肉球ボタン'+n+'個を全員同時に踏んでしゃがみ続けると橋が充電される。橋が消える前に全員で渡ろう。',
+      '座布団'+n+'個を全員同時に踏んでしゃがみ続けると橋が充電される。橋が消える前に全員で渡ろう。',
       'ボタンの上で全員同時に↓長押し。1匹でも離すと充電が減るよ');
   }
   /* ---------- ジャンル3: ロープ ---------- */
@@ -571,7 +609,7 @@ function buildTemplateStage(index, playerCount){
       if(rows===2) st.platforms.push(P(705+i*185,380-(i%2)*50,140,20,'sun'));
     }
     st.platforms.push(P(rightX+280,450-(n-2)*10,340,24,'shelf'));
-    // カギを右側に。帰りは順番肉球で橋を架ける
+    // カギを右側に。帰りは順番座布団で橋を架ける
     st.keys=[];
     for(let i=0;i<n;i++)
       st.keys.push(keyCand(rightX+320+i*(280/Math.max(1,n-1)),450-(n-2)*10-46));
@@ -579,8 +617,8 @@ function buildTemplateStage(index, playerCount){
     st.seqPads=gatePads(gateRow(st,n,rightX+90,rightX+640,640,false));
     st.seqWindow=3.6-v*0.3;
     return finish(st,g,v,n,
-      '日向の中の足場だけが現れる。カギを取って、帰りは順番肉球を別々の猫で踏んで橋を架けよう。',
-      '順番肉球は同じ猫の連続は無効。声をかけて交代しよう');
+      '日向の中の足場だけが現れる。カギを取って、帰りは順番座布団を別々の猫で踏んで橋を架けよう。',
+      '順番座布団は同じ猫の連続は無効。声をかけて交代しよう');
   }
   /* ---------- ジャンル7: 段ボール ---------- */
   if(g===6){
@@ -614,7 +652,7 @@ function buildTemplateStage(index, playerCount){
                 closed:3.0-v*0.2,warn:0.7,open:2.0};
     if(v>=2) st.dog={zoneX:420,zoneW:zoneW,x:420+zoneW-220,y:640,
                      closed:3.6,warn:0.7,open:1.8,second:false};
-    // 絨毯の上に順番肉球（別々の猫・制限時間）で橋
+    // 絨毯の上に順番座布団（別々の猫・制限時間）で橋
     st.seqPads=gatePads(gateRow(st,n,470,420+zoneW-90,640,v>=1));
     st.seqWindow=4.2-v*0.4;
     if(v>=1) st.platforms.push(P(420+zoneW/2-75,470,150,20,'step')); // 避難足場
@@ -624,8 +662,8 @@ function buildTemplateStage(index, playerCount){
     for(let i=0;i<n;i++)
       st.keys.push(keyCand(st.rightX+230+i*(300/Math.max(1,n-1)),shelfTop-46));
     return finish(st,g,v,n,
-      '見張りの目が開いている間、絨毯の上で動くと見つかる。閉じている間に順番肉球を別々の猫で踏もう。',
-      '順番肉球は制限時間つき。目が閉じたら声を合わせて交代しよう');
+      '見張りの目が開いている間、絨毯の上で動くと見つかる。閉じている間に順番座布団を別々の猫で踏もう。',
+      '順番座布団は制限時間つき。目が閉じたら声を合わせて交代しよう');
   }
   /* ---------- ジャンル9: 重いカギ ---------- */
   if(g===8){
@@ -679,7 +717,7 @@ function buildTemplateStage(index, playerCount){
       st.keys=[keyAt(st.leftW+st.pitW/2-17,754,true)]; // 重いカギ: 持つと跳び出せず引っ張り上げが必須
       st.marks=gateMarks(gateRow(st,n,150,st.leftW-220,640,false));
     } else {
-      // みんなで引っ張る: 重い毛玉（人数分の同時押し）＋紐＋順番肉球
+      // みんなで引っ張る: 重い毛玉（人数分の同時押し）＋紐＋順番座布団
       st.balls.push({x:430,y:548,r:38,maxR:60,need:n});
       st.nests.push({x:st.leftW-270,y:596,w:120,h:44,filled:false});
       st.spikes.push({x:700,y:616,w:170+(n-2)*46,h:24});
@@ -690,7 +728,7 @@ function buildTemplateStage(index, playerCount){
       '全員が弾性のある紐でつながっている。谷の上のマークを全員同時に決めよう。落ちても命綱でぶら下がれるよ。',
       '紐でぶら下がって振り回し、勢いで対岸へ渡ろう。アンカー役はしゃがんで踏ん張ると固定が強くなる。対岸のボタンは全員同時。',
       'カギは谷底。1匹が降りて取り、上の全員がしゃがんで踏ん張りながら引っ張り上げよう。橋は全員マークで架かる。',
-      '紐でつながれたまま重い毛玉を全員で引っ張って巣へ。対岸では順番肉球を別々の猫で踏もう。'];
+      '紐でつながれたまま重い毛玉を全員で引っ張って巣へ。対岸では順番座布団を別々の猫で踏もう。'];
     const hints=[
       '張りすぎると引っ張られるよ。しゃがむと踏ん張れる',
       'ぶら下がった猫は左右入力で振れる。アンカーは↓長押し',
@@ -723,7 +761,7 @@ function buildTemplateStage(index, playerCount){
       st.tools.push(punch(st.rightX+40,-1));
       st.marks=gateMarks(gateRow(st,n,st.rightX+190,st.rightX+600,640,false));
     } else {
-      // 卒業式: 掃除機とパンチの両方＋順番肉球＋重いカギ
+      // 卒業式: 掃除機とパンチの両方＋順番座布団＋重いカギ
       st.tools.push(vac(st.leftW-120,1));
       st.tools.push(punch(st.leftW-340,1));
       st.tools.push(vac(st.rightX+30,-1));
@@ -735,7 +773,7 @@ function buildTemplateStage(index, playerCount){
       '吸い込み掃除機の後ろでしゃがむと仲間を吸い込み、ジャンプで吐き出して飛ばせる。全員が道具で渡ろう。最後の1匹は対岸から吸い上げてもらおう。',
       'パンチグローブの台に乗った猫は、残り全員が同時にしゃがむと飛ばされる。全員が飛んで渡ろう。',
       '掃除機で吸って飛ばし、対岸では全員マーク。戻るときはパンチグローブで。',
-      '掃除機、パンチ、順番肉球、重いカギ。道具の卒業式だよ。全員が道具で渡ること。'];
+      '掃除機、パンチ、順番座布団、重いカギ。道具の卒業式だよ。全員が道具で渡ること。'];
     const hints=[
       '吸う役は掃除機の後ろで↓長押し、吐き出しはジャンプ',
       '台の上の猫以外、全員同時に↓長押しで発射',
@@ -765,7 +803,7 @@ function buildTemplateStage(index, playerCount){
                 closed:2.9,warn:0.7,open:2.0};
     st.seqPads=gatePads(gateRow(st,n,860,820+st.watcher.zoneW-90,640,false));
     st.seqWindow=4.0;
-  } else { // 全部入り: 順番肉球＋全員マーク＋重いカギ
+  } else { // 全部入り: 順番座布団＋全員マーク＋重いカギ
     st.seqPads=gatePads(gateRow(st,n,170,760,640,true));
     st.seqWindow=3.8;
     st.marks=gateMarks(gateRow(st,n,st.rightX+90,st.rightX+560,640,false));
@@ -779,8 +817,8 @@ function buildTemplateStage(index, playerCount){
   const objs=[
     'リボンでつながったまま、大きな毛玉を全員で押して巣へ。カギも忘れずに。',
     '日向の足場と段ボールと犬。合図は全員同時、カギは1個。',
-    '定員ちょうどのリフトで上がり、見張りの下で順番肉球を決めよう。',
-    '順番肉球、全員マーク、重いカギ。今までの協力の総仕上げだよ。'];
+    '定員ちょうどのリフトで上がり、見張りの下で順番座布団を決めよう。',
+    '順番座布団、全員マーク、重いカギ。今までの協力の総仕上げだよ。'];
   return finish(st,g,v,n,objs[v],
     n+'匹全員の同時行動が何度も必要だよ。声を合わせよう');
 }
@@ -861,7 +899,7 @@ function buildTopdownStage(v,n){
   st.genre=8; st.variant=v;
   st.name='';
   st.objective='見下ろし視点。上下左右に動いてカギを取り、'+
-    (v===2?'順番肉球を別々の猫で踏んで':'円の隊形マークを全員同時に決めて')+
+    (v===2?'順番座布団を別々の猫で踏んで':'円の隊形マークを全員同時に決めて')+
     '扉を開けよう。';
   st.hint='移動は矢印／A・D・W・S。マークの上では↓（S）長押し';
   return st;
@@ -1654,7 +1692,7 @@ function stepSim(sim, inputs, dt){
       sim.doorHold=Math.max(0,sim.doorHold-dt*2);
     }
   }
-  // 肉球ボタン: 全員が同時に乗ってしゃがみ続けると橋が充電され、一定時間架かる
+  // 座布団: 全員が同時に乗ってしゃがみ続けると橋が充電され、一定時間架かる
   const standingDown=(pt)=>{
     // その点に乗ってしゃがんでいる猫の番号（いなければ -1）
     for(let ci=0;ci<sim.cats.length;ci++){
@@ -1702,7 +1740,7 @@ function stepSim(sim, inputs, dt){
       sim.markHold=Math.max(0,sim.markHold-dt*2);
     }
   }
-  // 順番肉球: 制限時間内に別々の猫が順番に踏む（同じ猫の連続は無効）
+  // 順番座布団: 制限時間内に別々の猫が順番に座る（同じ猫の連続は無効）
   if(sim.stage.seqPads.length&&!sim.seq.done&&sim.phase==='playing'){
     if(sim.seq.next>0){
       sim.seq.timer-=dt;
@@ -1731,7 +1769,7 @@ function stepSim(sim, inputs, dt){
           sim.gateParts.seq=true;
           sim.bridgeOn=true; sim.bridgeTimer=Infinity;
           checkDoor(sim);
-          setSimNotice(sim,'順番肉球成功！橋が架かった');
+          setSimNotice(sim,'座布団成功！橋が架かった');
         }
       }
     }
@@ -1964,32 +2002,123 @@ function drawCat(ctx,c,time,selected){
   }
   ctx.restore();
 }
-function drawMark(ctx,m){
+/* 座布団: 同時ボタン／全員マーク／順番パッドの場所。
+   猫が上でしゃがむと沈んで色が変わる。色と模様は人数分で区別する。 */
+const ZABUTON_STYLES=[
+  {base:'#3f5f8a',dark:'#2e4566',light:'#8fb0d8',pattern:'stripes'},
+  {base:'#b84a3a',dark:'#8c3527',light:'#eda08c',pattern:'dots'},
+  {base:'#4d7c59',dark:'#375c41',light:'#9cc7a8',pattern:'check'},
+  {base:'#7a4d8a',dark:'#5b3868',light:'#c09ccf',pattern:'sakura'},
+  {base:'#c08a2d',dark:'#96691d',light:'#ecc276',pattern:'waves'},
+  {base:'#2a7d8a',dark:'#1e5d66',light:'#74bcc7',pattern:'diamond'}
+];
+function drawZabuton(ctx,pt,state,time,label){
+  const st=ZABUTON_STYLES[(pt.idx||0)%ZABUTON_STYLES.length];
+  const cx=pt.x+pt.w/2, w=84, x=cx-w/2;
+  const sunk=(state==='active'||state==='done');
+  const h=sunk?15:25, bottom=pt.y+2, top=bottom-h;
   ctx.save();
-  const cx=m.x+m.w/2, cy=m.y-8;
-  ctx.fillStyle=m.lit?'rgba(42,157,143,.9)':'rgba(255,250,241,.92)';
-  ctx.strokeStyle=m.lit?'#2a9d8f':'#c9553e'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.ellipse(cx,cy,30,13,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=m.lit?'#fff':'#c9553e';
-  ctx.beginPath(); ctx.ellipse(cx,cy+2,10,6,0,0,Math.PI*2); ctx.fill();
-  [-17,-6,6,17].forEach(dx=>{
-    ctx.beginPath(); ctx.ellipse(cx+dx,cy-6,4,5,0,0,Math.PI*2); ctx.fill();
+  // 影
+  ctx.fillStyle='rgba(90,55,25,.25)';
+  ctx.beginPath(); ctx.ellipse(cx,bottom+2,w/2,6,0,0,Math.PI*2); ctx.fill();
+  // 次に座る座布団は光って知らせる
+  if(state==='next'){
+    const pulse=0.55+0.35*Math.sin(time*6);
+    ctx.strokeStyle='rgba(246,196,69,'+pulse+')'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.ellipse(cx,bottom-4,w/2+7,15,0,0,Math.PI*2); ctx.stroke();
+  }
+  if(sunk){
+    ctx.strokeStyle=state==='done'?'rgba(42,157,143,.85)':'rgba(246,196,69,.9)';
+    ctx.lineWidth=4;
+    ctx.beginPath(); ctx.ellipse(cx,bottom-3,w/2+5,13,0,0,Math.PI*2); ctx.stroke();
+  }
+  // 本体（台形）: 座ると沈んで薄くなり、色が明るく変わる
+  const body=()=>{
+    ctx.beginPath();
+    ctx.moveTo(x+7,top);
+    ctx.lineTo(x+w-7,top);
+    ctx.quadraticCurveTo(x+w,top+h*0.55,x+w-3,bottom-3);
+    ctx.quadraticCurveTo(cx,bottom+3,x+3,bottom-3);
+    ctx.quadraticCurveTo(x,top+h*0.55,x+7,top);
+    ctx.closePath();
+  };
+  body();
+  ctx.fillStyle=state==='done'?'#2a9d8f':(sunk?st.light:st.base);
+  ctx.fill();
+  // 模様
+  ctx.save(); body(); ctx.clip();
+  ctx.strokeStyle='rgba(255,250,241,.55)'; ctx.fillStyle='rgba(255,250,241,.55)';
+  ctx.lineWidth=3;
+  if(st.pattern==='stripes'){
+    for(let dx=-30;dx<=30;dx+=15){
+      ctx.beginPath(); ctx.moveTo(cx+dx,top); ctx.lineTo(cx+dx-4,bottom); ctx.stroke();
+    }
+  } else if(st.pattern==='dots'){
+    for(let dx=-28;dx<=28;dx+=18) for(let dy=7;dy<h;dy+=11){
+      ctx.beginPath(); ctx.arc(cx+dx+(dy>12?8:0),top+dy,3,0,Math.PI*2); ctx.fill();
+    }
+  } else if(st.pattern==='check'){
+    for(let dx=-36;dx<=36;dx+=16){
+      ctx.beginPath(); ctx.moveTo(cx+dx,top); ctx.lineTo(cx+dx,bottom); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(x,top+h/2); ctx.lineTo(x+w,top+h/2); ctx.stroke();
+  } else if(st.pattern==='sakura'){
+    [-24,0,24].forEach(dx=>{
+      for(let k=0;k<5;k++){
+        const a=k/5*Math.PI*2-Math.PI/2;
+        ctx.beginPath();
+        ctx.ellipse(cx+dx+Math.cos(a)*4.4,top+h/2+Math.sin(a)*4.4,3.4,2.4,a,0,Math.PI*2);
+        ctx.fill();
+      }
+    });
+  } else if(st.pattern==='waves'){
+    for(let dx=-36;dx<36;dx+=18){
+      ctx.beginPath(); ctx.arc(cx+dx+9,top+h-3,9,Math.PI,0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx+dx+9,top+h-11,9,Math.PI,0); ctx.stroke();
+    }
+  } else { // diamond
+    [-24,0,24].forEach(dx=>{
+      ctx.beginPath();
+      ctx.moveTo(cx+dx,top+4); ctx.lineTo(cx+dx+8,top+h/2);
+      ctx.lineTo(cx+dx,bottom-4); ctx.lineTo(cx+dx-8,top+h/2);
+      ctx.closePath(); ctx.stroke();
+    });
+  }
+  ctx.restore();
+  // 縁取りと縫い目
+  body(); ctx.strokeStyle=st.dark; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(255,250,241,.8)'; ctx.lineWidth=1.8; ctx.setLineDash([5,4]);
+  roundRect(ctx,x+9,top+4,w-18,Math.max(6,h-8),6); ctx.stroke();
+  ctx.setLineDash([]);
+  // 上面と、座ったときのへこみ
+  ctx.fillStyle=sunk?'rgba(61,44,30,.28)':'rgba(255,250,241,.35)';
+  ctx.beginPath(); ctx.ellipse(cx,top+4,w/2-12,sunk?5:7,0,0,Math.PI*2); ctx.fill();
+  // 中央の留めボタン
+  ctx.fillStyle=st.dark;
+  ctx.beginPath(); ctx.arc(cx,top+h/2,3.4,0,Math.PI*2); ctx.fill();
+  // 房
+  ctx.strokeStyle=st.dark; ctx.lineWidth=2.4; ctx.lineCap='round';
+  [[x+3,bottom-3,-5],[x+w-3,bottom-3,5]].forEach(t=>{
+    ctx.beginPath(); ctx.moveTo(t[0],t[1]); ctx.lineTo(t[0]+t[2],t[1]+6); ctx.stroke();
   });
-  ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('↓',cx,cy-22);
+  if(label){
+    ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.lineWidth=4; ctx.strokeStyle=st.dark;
+    ctx.strokeText(label,cx,top+h/2+1);
+    ctx.fillStyle='#fff'; ctx.fillText(label,cx,top+h/2+1);
+  }
+  if(state==='next'){
+    const bounce=Math.sin(time*6)*3;
+    ctx.fillStyle='#d99a16'; ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('↓',cx,top-14+bounce);
+  }
   ctx.restore();
 }
-function drawSeqPad(ctx,pd,isNext){
-  ctx.save();
-  const cx=pd.x+pd.w/2, cy=pd.y-8;
-  ctx.fillStyle=pd.lit?'rgba(42,157,143,.92)':(isNext?'rgba(246,196,69,.95)':'rgba(255,250,241,.92)');
-  ctx.strokeStyle=pd.lit?'#2a9d8f':'#d99a16'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.ellipse(cx,cy,30,13,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=pd.lit?'#fff':'#8a6d1f';
-  ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(String(pd.order+1),cx,cy+1);
-  if(isNext){ ctx.font='bold 15px sans-serif'; ctx.fillText('↓',cx,cy-24); }
-  ctx.restore();
+function drawMark(ctx,m,sim,time){
+  drawZabuton(ctx,m,(sim&&sim.gateParts.marks)?'done':(m.lit?'active':'idle'),time||0);
+}
+function drawSeqPad(ctx,pd,isNext,time){
+  drawZabuton(ctx,pd,pd.lit?'done':(isNext?'next':'idle'),time||0,String(pd.order+1));
 }
 function drawKey(ctx,x,y,time,heavy){
   const bob=heavy?0:Math.sin(time*3)*3;
@@ -2029,20 +2158,9 @@ function drawDoor(ctx,door,open){
   }
   ctx.restore();
 }
-function drawPawButton(ctx,b){
-  const press=b.pressed?5:0;
-  ctx.save();
-  ctx.fillStyle='#c9553e'; roundRect(ctx,b.x,b.y-12+press,b.w,14,7); ctx.fill();
-  ctx.fillStyle='#e8836a'; roundRect(ctx,b.x+3,b.y-16+press,b.w-6,12,6); ctx.fill();
-  ctx.fillStyle='#c9553e'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('↓',b.x+b.w/2,b.y-26+press);
-  ctx.fillStyle='#fff0e6';
-  ctx.beginPath(); ctx.ellipse(b.x+b.w/2,b.y-8+press,9,6,0,0,Math.PI*2); ctx.fill();
-  [-16,-6,6,16].forEach((dx,i)=>{
-    ctx.beginPath();
-    ctx.ellipse(b.x+b.w/2+dx,b.y-15+press+(i===0||i===3?3:0),4,5,0,0,Math.PI*2); ctx.fill();
-  });
-  ctx.restore();
+function drawPawButton(ctx,b,sim,time){
+  drawZabuton(ctx,b,(sim&&sim.gateParts.buttons&&b.pressed)?'done':
+    (b.pressed?'active':'idle'),time||0);
 }
 function drawWatcher(ctx,sim,wp){
   const w=sim.stage.watcher;
@@ -2320,7 +2438,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
       ctx.globalAlpha=active?1:0.28;
       ctx.fillStyle='#f2b84b'; roundRect(ctx,p.x,p.y,p.w,p.h,9); ctx.fill();
       ctx.fillStyle='#ffd98a'; roundRect(ctx,p.x,p.y,p.w,8,4); ctx.fill();
-      // 肉球マーク
+      // 肉球の絵
       ctx.fillStyle='rgba(160,100,30,.75)';
       ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+13,11,6,0,0,Math.PI*2); ctx.fill();
       [-20,-7,7,20].forEach(dx=>{
@@ -2397,9 +2515,9 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.closePath(); ctx.fill();
     ctx.restore();
   });
-  st.buttons.forEach(b=>drawPawButton(ctx,b));
-  st.marks.forEach(m=>drawMark(ctx,m));
-  st.seqPads.forEach((pd,i)=>drawSeqPad(ctx,pd,!sim.seq.done&&i===sim.seq.next));
+  st.buttons.forEach(b=>drawPawButton(ctx,b,sim,time));
+  st.marks.forEach(m=>drawMark(ctx,m,sim,time));
+  st.seqPads.forEach((pd,i)=>drawSeqPad(ctx,pd,!sim.seq.done&&i===sim.seq.next,time));
   // 橋の充電・残り時間バー
   if(st.bridge&&(sim.charge>0.02||(sim.bridgeOn&&sim.bridgeTimer!==Infinity))){
     const b=st.bridge, frac=sim.bridgeOn?
@@ -2581,7 +2699,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
            dp.name==='closed'?'rgba(42,157,143,.92)':
            dp.name==='warn'?'rgba(232,131,58,.95)':'rgba(201,85,62,.95)');
   }
-  // 通知・順番肉球・道具の状態バナー（見張り／犬バナーの下段）
+  // 通知・順番座布団・道具の状態バナー（見張り／犬バナーの下段）
   (function(){
     const msgs=[];
     if(sim.notice&&sim.time<sim.noticeUntil) msgs.push([sim.notice,'rgba(201,85,62,.95)']);
@@ -2601,7 +2719,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
         '%'+(sim.ropeTension>0.3?'　張りすぎ！':''),
         sim.ropeTension>0.3?'rgba(201,85,62,.95)':'rgba(232,131,58,.95)']);
     if(st.seqPads.length&&!sim.seq.done&&sim.seq.next>0)
-      msgs.push(['順番肉球 '+(sim.seq.next+1)+' 番目を別の猫で！残り '+
+      msgs.push(['座布団 '+(sim.seq.next+1)+' 番目を別の猫で！残り '+
         Math.max(0,sim.seq.timer).toFixed(1)+' 秒','rgba(217,154,22,.95)']);
     msgs.slice(0,2).forEach((mm,i)=>{
       ctx.save();
@@ -2667,9 +2785,26 @@ function readNameInputs(){
 function applyLocalNames(){
   const pair=readNameInputs();
   if(mode==='local2'){ catNames=[pair[0],pair[1],'','','','']; }
-  else if(mode==='online'&&online.role==='host'){
-    catNames[0]=pair[0];
+}
+/* オンライン入室時の自分の名前（空欄なら番号表示） */
+function readOnlineName(){
+  const el=document.getElementById('onlineNameInput');
+  const v=sanitizeName(el?el.value:'');
+  if(el) el.value=v;
+  try{ localStorage.setItem('nyancologic-online-name',v); }catch(e){}
+  return v;
+}
+function applyMyOnlineName(){
+  const name=readOnlineName();
+  if(mode!=='online') return name;
+  if(online.role==='host'){
+    catNames[0]=name;
+    sendSnapshot(true);
+  } else if(online.role==='guest'){
+    if(online.connected) catNames[online.myCat]=name;
+    if(online.actName){ try{ online.actName.send({name:name}); }catch(e){} }
   }
+  return name;
 }
 let sim=newSim(0,2);
 const PRACTICE=new URLSearchParams(location.search).get('practice')==='1';
@@ -2934,6 +3069,9 @@ document.querySelectorAll('.panelDarkBtn').forEach(btn=>{
   });
 });
 function goOpening(){
+  if(maximized){ maximizedWantsFullscreen=false; setMaximized(false);
+    if(document.fullscreenElement&&document.exitFullscreen){
+      try{ document.exitFullscreen(); }catch(e){} } }
   if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
   online.role=null; online.connected=false; online.started=false;
   online.assignments={}; online.guestInputs={};
@@ -3222,7 +3360,7 @@ async function startOnline(role,code){
   if(role==='host'){
     online.myCat=0; selectedCat=0;
     catNames=['','','','','',''];
-    catNames[0]=readNameInputs()[0];
+    catNames[0]=readOnlineName();
     loadStage(selectedStage,playerCount);
     refreshWaiting();
     onRoomEvent(room,'onUserJoin',arg=>{
@@ -3296,7 +3434,7 @@ async function startOnline(role,code){
       if(!data) return;
       online.myCat=data.cat;
       online.connected=true;
-      try{ online.actName.send({name:readNameInputs()[0]}); }catch(e){}
+      try{ online.actName.send({name:readOnlineName()}); }catch(e){}
       setOnlineStatus('ホストと接続しました。あなたは'+(data.cat+1)+'番の猫（'+
         CAT_STYLES[data.cat].name+'）です。人数が揃うまで待機します。');
     });
@@ -3450,6 +3588,65 @@ function sendGuestInput(){
     try{ online.actInput.send(mine); }catch(e){}
   }
 }
+/* ================= 最大化 ================= */
+let maximized=false, maximizedWantsFullscreen=false;
+function setMaximized(on){
+  maximized=!!on;
+  document.body.classList.toggle('maximized',maximized);
+  document.getElementById('maximizeBtn').textContent=
+    maximized?'最大化を解除':'最大化';
+  requestAnimationFrame(resize);
+  setTimeout(resize,60);
+  setTimeout(resize,320);
+}
+async function toggleMaximize(){
+  if(!maximized){
+    maximizedWantsFullscreen=false;
+    setMaximized(true);
+    const el=document.documentElement;
+    if(el.requestFullscreen&&!document.fullscreenElement){
+      try{
+        await el.requestFullscreen();
+        maximizedWantsFullscreen=true;
+      }catch(e){ /* 全画面が使えない環境では疑似最大化のまま */ }
+    }
+    resize();
+  } else {
+    maximizedWantsFullscreen=false;
+    setMaximized(false);
+    if(document.fullscreenElement&&document.exitFullscreen){
+      try{ await document.exitFullscreen(); }catch(e){}
+    }
+    resize();
+  }
+}
+document.getElementById('maximizeBtn').addEventListener('click',toggleMaximize);
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&maximized&&maximizedWantsFullscreen){
+    maximizedWantsFullscreen=false;
+    setMaximized(false);
+  }
+  resize();
+});
+/* オンライン入室時の名前: 入力・変更を全員へ同期 */
+let onlineNameTimer=null;
+document.getElementById('onlineNameInput').addEventListener('input',()=>{
+  if(onlineNameTimer) clearTimeout(onlineNameTimer);
+  onlineNameTimer=setTimeout(()=>{ if(online.role) applyMyOnlineName(); },400);
+});
+document.getElementById('onlineNameInput').addEventListener('keydown',e=>{
+  if(e.code==='Enter'){ e.preventDefault(); applyMyOnlineName();
+    e.target.blur(); }
+  e.stopPropagation();
+});
+document.getElementById('applyOnlineNameBtn').addEventListener('click',()=>{
+  const name=applyMyOnlineName();
+  setOnlineStatus(name?('なまえを「'+name+'」にしました。'):
+    'なまえは空欄です。番号で表示されます。');
+});
+document.getElementById('roomCodeInput').addEventListener('keydown',e=>{
+  e.stopPropagation();
+});
 document.getElementById('createRoomBtn').addEventListener('click',()=>{
   startOnline('host',makeRoomCode());
 });
@@ -3543,6 +3740,9 @@ try{
   const savedNames=JSON.parse(localStorage.getItem('nyancologic-names')||'[]');
   if(savedNames[0]) document.getElementById('name1Input').value=savedNames[0];
   if(savedNames[1]) document.getElementById('name2Input').value=savedNames[1];
+  const savedOnlineName=localStorage.getItem('nyancologic-online-name');
+  document.getElementById('onlineNameInput').value=
+    savedOnlineName!==null?savedOnlineName:(savedNames[0]||'');
 }catch(e){}
 showScreen('opening');
 loadStage(0,2);
@@ -3561,7 +3761,8 @@ requestAnimationFrame(frame);
     showScreen('game');
     setMode('online');
     document.getElementById('roomCodeInput').value=code;
-    startOnline('guest',code);
+    setOnlineStatus('招待リンクの部屋コード「'+code+'」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。');
+    setStatus('なまえを入れて「部屋に入る」を押してください');
   }
 })();
 
@@ -3605,6 +3806,9 @@ window.__nyan={
   watcherPhase:function(){ return watcherPhase(sim); },
   dogPhase:function(){ return dogPhase(sim); },
   startOnline:startOnline,
+  toggleMaximize:toggleMaximize,
+  get maximized(){ return maximized; },
+  applyMyOnlineName:applyMyOnlineName,
   chooseStage:chooseStage,
   toggleStagePanel:toggleStagePanel,
   requestNext:requestNext,
