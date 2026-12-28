@@ -124,6 +124,8 @@
   .genreBlock{margin-top:12px; text-align:left;}
   .genreBlock .glabel{display:block; font-size:13px; font-weight:700; color:#7a5c3e; margin-bottom:5px;}
   .stageBtn.cleared{border-color:var(--accent2); background:#e6f4f1;}
+  .partyReason{font-size:13px; font-weight:700; color:#b3261e; margin-top:8px;
+    min-height:1.2em; text-align:left;}
   #progressLabel{font-size:14px; font-weight:700; color:var(--accent2); margin-top:8px;}
   #overlayBtns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
   #stageTitleBig{position:absolute; inset:0; display:flex; flex-direction:column;
@@ -246,14 +248,16 @@
   <div class="selectBlock">
     <span class="label" data-i18n="modeLabel">モード</span>
     <div class="btnRow" id="darkRow">
-      <button data-dark="0" class="darkBtn active" data-i18n="normal60">通常（60面）</button>
-      <button data-dark="1" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
+      <button data-cat="normal" class="darkBtn active" data-i18n="normal60">通常（60面）</button>
+      <button data-cat="dark" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
+      <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（10面）</button>
     </div>
   </div>
   <div class="selectBlock">
     <span class="label" id="stageSelectLabel">ステージ（全60面・15ジャンル×4面）</span>
     <div id="progressLabel"></div>
     <div id="openingStageRow"></div>
+    <div id="partyReason" class="partyReason" role="status"></div>
   </div>
   <button id="startBtn" class="big" data-i18n="start">スタート</button>
   <div class="btnRow" id="openingLogRow" style="justify-content:center;">
@@ -324,12 +328,14 @@
     <div class="panelHead">
       <span class="panelTitle" data-i18n="chooseStage">ステージをえらぶ</span>
       <span class="btnRow" style="overflow-x:auto;">
-        <button data-dark="0" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
-        <button data-dark="1" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
+        <button data-cat="normal" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
+        <button data-cat="dark" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
+        <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（10面）</button>
         <button id="closeStagePanelBtn" data-i18n="close">とじる</button>
       </span>
     </div>
     <div id="stageSelectNote"></div>
+    <div id="partyPanelReason" class="partyReason" role="status"></div>
     <div id="panelStageRow"></div>
   </div>
 
@@ -422,7 +428,9 @@ const STACK_STEP = 30; // 猫の背中に乗るときの段差（積み重ねの
 const STACK_SHELF_TOP = [0,0,414,308,222,150,86]; // 人数別: フルパワー跳び重ね込みで(n-1)匹では届かずn匹で届く棚の高さ
 const NORMAL_COUNT = 60;
 const DARK_COUNT = 16;
-const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT;
+const PARTY_COUNT = 10;                       // 人数専用（2〜6匹・各2面）
+const PARTY_OFFSET = NORMAL_COUNT + DARK_COUNT; // 76
+const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT + PARTY_COUNT; // 86
 const STAMPS = ['待って','いくよ','3・2・1・GO','ごめん','ナイス'];
 const CAT_STYLES=[
   {body:'#e8a05c', belly:'#fbe3c2', stripe:'#c47b3a', ear:'#f4b183', name:'茶トラ'},
@@ -450,7 +458,8 @@ const I18N={
   name1Ph:'1Pのなまえ', name2Ph:'2Pのなまえ',
   catCountLabel:'猫の数（人数でステージの形が変わります）',
   modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
-  dark16short:'DARK（16面）', start:'スタート', again:'もういちど',
+  dark16short:'DARK（16面）', party10:'人数専用（10面）',
+  party10short:'人数専用（10面）', start:'スタート', again:'もういちど',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
@@ -484,8 +493,15 @@ const I18N={
   cats:'匹', genre:'ジャンル',
   stageSelectDark:'ステージ（DARK 全16面・4ジャンル×4面）',
   stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
+  stageSelectParty:'ステージ（人数専用 全10面・2〜6匹 各2面）',
   progressDark:'DARK クリア済み {n} / {total} 面',
   progressNormal:'クリア済み {n} / {total} 面',
+  progressParty:'人数専用 クリア済み {n} / {total} 面',
+  partyOnly:'{n}匹専用',
+  partyNote:'いまは{count}匹です。{count}匹専用の面だけ開始できます。',
+  partyMismatch:'この面は{n}匹専用です。いまは{count}匹なので開始できません。猫の数を{n}匹に合わせてください。',
+  partyMismatchLocal:'この面は{n}匹専用です。同じ画面は2匹固定なので開始できません。オンラインで{n}匹にしてください。',
+  partyPanelReason:'いまは{count}匹です。人数が合わない専用面は選べません。',
   waitingBtn:'スタート待ち（{present} / {count}人）',
   askNext:'ホストに「つぎへ」をお願いする', nextStage:'つぎのステージへ',
   askFirst:'ホストに「最初へ」をお願いする', backFirst:'最初へ戻る',
@@ -498,6 +514,8 @@ const I18N={
   clearHost:'みんなで扉に入れたね。感想を語り合ったら「つぎへ」でそのまま次のステージへどうぞ。部屋に入り直す必要はありません。',
   next:'つぎへ', first:'最初へ',
   allClearDark:'DARK全16面クリア！', allClearNormal:'全60面クリア！',
+  allClearParty:'{n}匹専用クリア！',
+  allClearPartyText:'{n}匹専用の2面クリアです。「最初へ」で{n}匹専用の最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。',
   doneGuest:'最終面クリアです。ホストが「最初へ」を押すと最初の面に戻ります。「ステージをえらぶ」から好きな面も選べます（ホストの選択が全員に反映されます）。部屋に入り直す必要はありません。',
   doneHost:'最終面クリアです。「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。部屋に入り直す必要はありません。',
   askRestart:'ホストにリスタートをお願いしました',
@@ -571,7 +589,8 @@ const I18N={
   name1Ph:'1P name', name2Ph:'2P name',
   catCountLabel:'Number of cats (the stage shape changes with player count)',
   modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
-  dark16short:'DARK (16 stages)', start:'Start', again:'Again',
+  dark16short:'DARK (16 stages)', party10:'Party size only (10 stages)',
+  party10short:'Party only (10)', start:'Start', again:'Again',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
@@ -605,8 +624,15 @@ const I18N={
   cats:' cats', genre:'Genre ',
   stageSelectDark:'Stages (DARK: 16 stages, 4 genres × 4)',
   stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
+  stageSelectParty:'Stages (party-size only: 10 stages, 2 per size 2–6)',
   progressDark:'DARK cleared {n} / {total}',
   progressNormal:'Cleared {n} / {total}',
+  progressParty:'Party-size only cleared {n} / {total}',
+  partyOnly:'{n}P ONLY',
+  partyNote:'You have {count} cats. Only the {count}-cat stages can start.',
+  partyMismatch:'This stage is for {n} cats only. You have {count}, so it cannot start. Set the cat count to {n}.',
+  partyMismatchLocal:'This stage is for {n} cats only. Same-screen play is fixed at 2 cats, so it cannot start. Play online with {n} cats.',
+  partyPanelReason:'You have {count} cats. Party-size stages for a different count cannot be chosen.',
   waitingBtn:'Waiting to start ({present} / {count} players)',
   askNext:'Ask the host for “Next”', nextStage:'Next stage',
   askFirst:'Ask the host for “First”', backFirst:'Back to first',
@@ -619,6 +645,8 @@ const I18N={
   clearHost:'Everyone made it through the door. Chat about it, then press “Next” to go straight to the next stage. No need to rejoin the room.',
   next:'Next', first:'First',
   allClearDark:'All 16 DARK stages clear!', allClearNormal:'All 60 stages clear!',
+  allClearParty:'{n}-cat stages clear!',
+  allClearPartyText:'Both {n}-cat stages are clear. Press “First” to return to the first {n}-cat stage, or “Choose stage” to pick one.',
   doneGuest:'Final stage clear. When the host presses “First”, you return to the first stage. You can also pick a stage with “Choose stage” (the host’s choice applies to everyone). No need to rejoin the room.',
   doneHost:'Final stage clear. Press “First” to return to the first stage, or “Choose stage” to pick one. No need to rejoin the room.',
   askRestart:'Asked the host to restart',
@@ -814,20 +842,55 @@ const DARK_TITLES_EN=[
   'WATCH','VANISH','ORDER','CARRY',
   'SUCK','LAUNCH','PASS','GRADUATE'
 ];
-function stageTitleWord(index){
-  const dark=index>=NORMAL_COUNT;
-  const li=dark?index-NORMAL_COUNT:index;
-  if(lang==='en') return dark?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li];
-  return dark?DARK_TITLES[li]:STAGE_TITLES[li];
+/* 人数専用（PARTY）: 2〜6匹の各人数に2面ずつ。その人数でしか
+   成立しない仕組み（人数分の座布団・順番・定員・段積み）で組む。 */
+const PARTY_TITLES=['せなか','こうたい','さんかく','れんさ','よつかど',
+  'のりあい','しき','ながれ','ぴらみっど','ごうれい'];
+const PARTY_TITLES_EN=['BACKS','SWAP','TRIANGLE','CHAIN','CORNERS',
+  'BOARD','CONDUCTOR','FLOW','PYRAMID','SIGNAL'];
+const PARTY_REQUIRED=[2,2,3,3,4,4,5,5,6,6];
+function stageCategory(index){
+  return index>=PARTY_OFFSET?'party':(index>=NORMAL_COUNT?'dark':'normal');
 }
-function genreName(dark,gi){
+function stageLocalIndex(index){
+  const cat=stageCategory(index);
+  return cat==='party'?index-PARTY_OFFSET:
+    (cat==='dark'?index-NORMAL_COUNT:index);
+}
+function partyRequired(index){
+  return stageCategory(index)==='party'?
+    PARTY_REQUIRED[index-PARTY_OFFSET]:0;
+}
+function partyMismatch(index,count){
+  const req=partyRequired(index);
+  return req>0&&req!==count;
+}
+function stageTitleWord(index){
+  const cat=stageCategory(index), li=stageLocalIndex(index);
+  if(lang==='en') return cat==='party'?PARTY_TITLES_EN[li]:
+    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li]);
+  return cat==='party'?PARTY_TITLES[li]:
+    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li]);
+}
+function genreName(cat,gi){
+  if(cat==='party') return T('partyOnly',{n:gi+2});
+  const dark=(cat==='dark'||cat===true);
   if(lang==='en') return dark?DARK_GENRES_EN[gi]:GENRES_EN[gi];
   return dark?DARK_GENRES[gi].name:GENRES[gi].name;
 }
 function stageDisplayName(index){
-  const dark=index>=NORMAL_COUNT;
-  const li=dark?index-NORMAL_COUNT:index;
-  return (dark?'DARK ':'')+(li+1)+'「'+stageTitleWord(index)+'」';
+  const cat=stageCategory(index), li=stageLocalIndex(index);
+  const head=cat==='party'?(lang==='en'?'PARTY ':'人数専用 '):
+    (cat==='dark'?'DARK ':'');
+  const tail=cat==='party'?
+    (lang==='en'?' ('+partyRequired(index)+'P ONLY)':
+      '（'+partyRequired(index)+'匹専用）'):'';
+  return head+(li+1)+'「'+stageTitleWord(index)+'」'+tail;
+}
+function stageShortLabel(index){
+  const cat=stageCategory(index), li=stageLocalIndex(index);
+  return cat==='party'?'PARTY'+(li+1):
+    (cat==='dark'?'DARK'+(li+1):String(li+1));
 }
 function P(x,y,w,h,kind){ return {x:x,y:y,w:w,h:h,kind:kind||'shelf'}; }
 function spawnRow(n,x,y,gap){ const s=[]; for(let i=0;i<n;i++) s.push({x:x+i*(gap||86),y:y}); return s; }
@@ -839,7 +902,8 @@ function baseStage(o){
     watcher:null, rope:null, balls:[], nests:[], lifts:[], sun:null,
     boxes:[], dog:null, spikes:[], checkpoints:[], hint:'', genre:0, variant:0,
     targets:[], topdown:false, timeLimit:0, falling:null, autoscroll:null,
-    moving:[], mines:[], decoys:[], dark:false, flipped:false
+    moving:[], mines:[], decoys:[], dark:false, flipped:false,
+    party:false, requiredCats:0
   }, o);
 }
 /* 同時協力ゲートの配置: points は {x,y} の配列（y は足場の上面） */
@@ -1475,8 +1539,165 @@ const GENRE_OBJECTIVES=[
   '道具で仲間を運ぶ面。全員が道具で渡ろう。',
   '総集編。今までの協力の組み合わせだよ。'
 ];
+
+/* ================= 人数専用ステージ（76〜85） =================
+   配置は「専用人数」で固定する。開始人数が合わない場合は選択画面と
+   chooseStage で止めるが、buildStage を直接呼んで少ない人数で始めても、
+   座布団・順番座布団の個数、毛玉の必要人数、リフト定員、カギ棚の高さは
+   専用人数のままなので、物理的・仕組み的にクリアできない。
+   - 座布団／マーク／ボタン: 専用人数個を別々の猫が同時に保持する
+   - 順番座布団: 専用人数個を別々の猫が順番に座る（同じ猫の再使用不可）
+   - カギ棚: 床から (640-STACK_SHELF_TOP[専用人数]) px 上。
+     (専用人数-1)匹の跳び重ねでは届かず、専用人数で初めて届く高さ
+   - リフト: 定員ちょうど（専用人数全員）でだけ上昇する
+   縦に高い面は stage.height を大きくし、上下の移動を要する形にする。
+   同時保持の位置の広がりは、スマホ幅のカメラ最小倍率でも全員が
+   画面内に収まる範囲（横900px・縦550px程度）に抑える。 */
+function buildPartyStage(li, playerCount){
+  const req=PARTY_REQUIRED[li];
+  const n=Math.max(2,Math.min(6,playerCount||2));
+  // カギ棚の上面（床基準）。跳び重ね＋重さの代償込みで
+  // (req-1)匹では届かず req 匹で届く。
+  const shelfAbove=640-STACK_SHELF_TOP[req];
+  const pitStage=(o)=>{
+    // 左の床 ― 谷（橋）― 右の床（扉）。floorY が床の上面。
+    const floorY=o.floorY, leftW=o.leftW, pit=o.pitW||260;
+    const rightX=leftW+pit, W=o.width;
+    const st=baseStage({
+      width:W, height:o.height, killY:floorY+102, flip:false,
+      platforms:[P(-40,floorY,leftW+40,140,'floor'),
+                 P(rightX,floorY,W-rightX+40,140,'floor')],
+      spawns:spawnRow(n,o.spawnX||110,floorY-80,72),
+      door:{x:W-170,y:floorY-118,w:78,h:118},
+      bridge:{x:leftW,y:floorY,w:pit,h:22,on:false,anim:0},
+      bridgeTime:o.bridgeTime||12
+    });
+    st.leftW=leftW; st.pitW=pit; st.rightX=rightX; st.floorY=floorY;
+    (o.platforms||[]).forEach(pl=>st.platforms.push(pl));
+    return st;
+  };
+  const keyShelf=(st,x,floorY)=>{
+    const top=floorY-shelfAbove;
+    st.platforms.push(P(x,top,260,24,'shelf'));
+    st.keys=[keyAt(x+40,top-46,!!st.heavyKey)];
+    return top;
+  };
+  let st=null, objective='', hint='';
+  if(li===0){ /* 2匹: 上下分担マーク＋2段積み（縦1080） */
+    st=pitStage({width:1500,height:1080,floorY:980,leftW:980,pitW:240,
+      platforms:[P(760,760,220,24,'shelf'),P(640,870,150,20,'step')]});
+    keyShelf(st,300,980);
+    st.marks=gateMarks([{x:620,y:980},{x:830,y:760}]);
+    objective='2匹専用。下と上のマークを2匹で同時に決め、カギは2段積みで取ろう。';
+    hint='上下に分かれて、せーのでしゃがもう';
+  } else if(li===1){ /* 2匹: 毛玉2匹押し＋順番交代＋2段積み */
+    st=pitStage({width:2150,height:720,floorY:640,leftW:1180,pitW:330,
+      platforms:[]});
+    st.balls.push({x:360,y:548,r:36,maxR:58,need:req});
+    st.nests.push({x:930,y:596,w:120,h:44,filled:false});
+    st.seqPads=gatePads([{x:620,y:640},{x:1140,y:640}]);
+    st.seqWindow=4.0;
+    keyShelf(st,1600,640);
+    objective='2匹専用。毛玉は2匹で押し、順番座布団は交代で座り、カギは2段積みで取ろう。';
+    hint='押す役と座る役を交代しよう';
+  } else if(li===2){ /* 3匹: 三角マーク＋3段積み（縦1140） */
+    st=pitStage({width:1600,height:1140,floorY:1020,leftW:1020,pitW:260,
+      platforms:[P(820,820,220,24,'shelf'),
+                 P(700,920,140,20,'step')]});
+    keyShelf(st,180,1020);
+    // 2+1: 下の2匹が土台の対、余りの1匹が頂点（指揮役）へ
+    st.marks=gateMarks([{x:480,y:1020},{x:760,y:1020},{x:900,y:820}]);
+    objective='3匹専用。下の2匹と頂点の1匹、三角の3点を同時に決め、カギは3段積みで取ろう。';
+    hint='2匹は下、1匹は頂点へ';
+  } else if(li===3){ /* 3匹: 上る順番連鎖＋3段積み（縦900） */
+    st=pitStage({width:2050,height:900,floorY:780,leftW:1050,pitW:300,
+      platforms:[P(560,670,160,20,'step'),P(680,560,200,24,'shelf')]});
+    // 2+1リレー: 下の2匹がつなぎ、最後の1匹が上へ
+    st.seqPads=gatePads([{x:300,y:780},{x:520,y:780},{x:740,y:560}]);
+    st.seqWindow=4.0;
+    keyShelf(st,1500,780);
+    objective='3匹専用。下の2匹のリレーを最後の1匹が上へつなぐ順番座布団。カギは3段積みで取ろう。';
+    hint='下から上へ、順番に座ろう';
+  } else if(li===4){ /* 4匹: 四隅マーク＋4段積み（縦1080） */
+    st=pitStage({width:2300,height:1080,floorY:980,leftW:1600,pitW:260,
+      platforms:[P(860,800,220,24,'shelf'),P(1320,800,220,24,'shelf'),
+                 P(740,890,140,20,'step'),P(1180,890,140,20,'step')]});
+    keyShelf(st,240,980);
+    st.marks=gateMarks([{x:900,y:980},{x:1480,y:980},
+                        {x:920,y:800},{x:1380,y:800}]);
+    objective='4匹専用。四隅のマークを4匹で同時に決め、カギは4段積みで取ろう。';
+    hint='四隅に分かれて、せーので';
+  } else if(li===5){ /* 4匹: 定員4匹リフトで縦1260を上る */
+    const floorY=1100, topY=260, W=1960;
+    st=baseStage({
+      width:W, height:1260, killY:floorY+140, flip:false,
+      platforms:[P(-40,floorY,W+80,140,'floor'),
+                 P(60,topY,360,24,'shelf'),
+                 P(W-460,topY,400,24,'shelf')],
+      spawns:spawnRow(n,140,floorY-80,72),
+      door:{x:170,y:topY-118,w:78,h:118},
+      lifts:[{id:'lift0',x:700,y:floorY-80,w:290,h:26,
+              minY:topY+130,maxY:floorY-80,cap:req,exact:true,kind:'lift'}]
+    });
+    st.floorY=floorY; st.bridgeOpen=true;
+    st.keys=[keyAt(W-320,topY-46,false)];
+    objective='4匹専用。かごは4匹全員が乗ったときだけ浮く。操縦も全員一致で。';
+    hint='全員乗って、全員同じ方向を押そう';
+  } else if(li===6){ /* 5匹: 五角マーク＋5段積み（縦1080） */
+    st=pitStage({width:2500,height:1080,floorY:980,leftW:1800,pitW:260,
+      platforms:[P(900,820,220,24,'shelf'),P(1180,700,220,24,'shelf'),
+                 P(1460,820,220,24,'shelf'),
+                 P(780,900,140,20,'step'),P(1320,900,140,20,'step')]});
+    keyShelf(st,240,980);
+    st.marks=gateMarks([{x:880,y:980},{x:960,y:820},{x:1240,y:700},
+                        {x:1520,y:820},{x:1640,y:980}]);
+    objective='5匹専用。四隅の4匹と、中央高所の指揮役1匹で同時に決め、カギは5段積みで取ろう。';
+    hint='指揮役は中央の高所へ';
+  } else if(li===7){ /* 5匹: 毛玉5匹押し＋座布団5個同時＋5段積み */
+    st=pitStage({width:2150,height:720,floorY:640,leftW:1250,pitW:320});
+    st.balls.push({x:380,y:548,r:38,maxR:60,need:req});
+    st.nests.push({x:1020,y:596,w:120,h:44,filled:false});
+    st.buttons=gateButtons([180,360,540,720,900].map(x=>({x:x,y:640})));
+    keyShelf(st,1680,640);
+    objective='5匹専用。毛玉は5匹で押し、座布団5個を同時に踏み、カギは5段積みで取ろう。';
+    hint='押すのも座るのも全員で';
+  } else if(li===8){ /* 6匹: 三段ピラミッド3+2+1＋6段積み（縦1260） */
+    st=pitStage({width:2400,height:1260,floorY:1100,leftW:1700,pitW:260,
+      platforms:[P(1020,880,220,24,'shelf'),P(1380,880,220,24,'shelf'),
+                 P(1200,640,220,24,'shelf'),
+                 P(900,990,140,20,'step'),P(1260,990,140,20,'step'),
+                 P(1080,760,140,20,'step')]});
+    keyShelf(st,240,1100);
+    // 3+2+1: 下段3匹・中段2匹・頂点1匹のピラミッド型マーク
+    st.marks=gateMarks([{x:940,y:1100},{x:1240,y:1100},{x:1540,y:1100},
+                        {x:1080,y:880},{x:1440,y:880},{x:1260,y:640}]);
+    objective='6匹専用。下3・中2・頂点1のピラミッドを6匹で同時に決め、カギは6段積みで取ろう。';
+    hint='3・2・1の段に分かれよう';
+  } else { /* 6匹: 順番連鎖6＋座布団6個同時＋6段積み（縦1080） */
+    st=pitStage({width:2300,height:1080,floorY:980,leftW:1280,pitW:260,
+      platforms:[P(320,870,200,24,'shelf'),P(500,760,220,24,'shelf'),
+                 P(680,870,200,24,'shelf'),P(1040,870,200,24,'shelf')]});
+    st.seqPads=gatePads([{x:200,y:980},{x:380,y:870},{x:560,y:760},
+                         {x:740,y:870},{x:920,y:980},{x:1100,y:870}]);
+    st.seqWindow=4.5;
+    st.buttons=gateButtons([200,380,560,740,920,1100].map(x=>({x:x,y:980})));
+    keyShelf(st,1700,980);
+    objective='6匹専用。三組の順番座布団の連鎖と座布団6個同時、カギは6段積みで取ろう。';
+    hint='連鎖のあとは全員同時に';
+  }
+  st.party=true; st.requiredCats=req;
+  st.genre=15; st.variant=li%2; st.dark=false;
+  st.objective=objective; st.hint=hint;
+  return st;
+}
 function buildStage(index, playerCount){
   const n=Math.max(2,Math.min(6,playerCount||2));
+  if(index>=PARTY_OFFSET){
+    const pst=buildPartyStage(index-PARTY_OFFSET,n);
+    pst.name='人数専用 '+(index-PARTY_OFFSET+1)+'「'+
+      PARTY_TITLES[index-PARTY_OFFSET]+'」';
+    return pst;
+  }
   const dark=index>=NORMAL_COUNT;
   let genre, v;
   if(dark){
@@ -2311,7 +2532,10 @@ function stepSim(sim, inputs, dt){
       sim.doorHold+=dt;
       if(sim.doorHold>=0.6){
         sim.cats.forEach(c=>{ c.entered=true; c.vx=0; c.vy=0; });
-        sim.phase=(sim.stageIndex===NORMAL_COUNT-1||sim.stageIndex===STAGE_COUNT-1)?'done':'clear';
+        sim.phase=(sim.stageIndex===NORMAL_COUNT-1||
+          sim.stageIndex===PARTY_OFFSET-1||
+          (sim.stageIndex>=PARTY_OFFSET&&(sim.stageIndex-PARTY_OFFSET)%2===1))?
+          'done':'clear';
       }
     } else {
       sim.doorHold=Math.max(0,sim.doorHold-dt*2);
@@ -3153,7 +3377,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     }
   });
   // 水場（落ちると失敗の面）
-  if(st.killY<900){
+  if(st.bridge){
     ctx.fillStyle='rgba(90,160,200,.55)';
     ctx.fillRect(0,st.killY-26,st.width,60);
     ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=3;
@@ -3470,7 +3694,20 @@ const ctx=canvas.getContext('2d');
 const view={w:960,h:540};
 let playerCount=2;          // 選択中の猫の数（2〜6）
 let selectedStage=0;
-let selectedDark=false;
+let selectedCategory='normal'; // normal | dark | party
+let selectedDark=false;        // 互換用（selectedCategory から同期）
+function setSelectedCategory(cat){
+  selectedCategory=cat;
+  selectedDark=(cat==='dark');
+  document.querySelectorAll('.darkBtn').forEach(b=>
+    b.classList.toggle('active',b.dataset.cat===cat));
+}
+/* いま開始できる人数: 同じ画面は2匹固定、オンライン／練習は選択人数 */
+function openingCatCount(){ return mode==='local2'?2:playerCount; }
+function partyReasonText(index,count){
+  if(mode==='local2') return T('partyMismatchLocal',{n:partyRequired(index)});
+  return T('partyMismatch',{n:partyRequired(index),count:count});
+}
 let catNames=['','','','','','']; // 猫ごとの名前（空なら番号表示）
 function sanitizeName(v){ return String(v||'').trim().slice(0,8); }
 function readNameInputs(){
@@ -3515,16 +3752,25 @@ const touch={left:false,right:false,jump:false,down:false};
 /* クリア進捗（localStorage） */
 const PROGRESS_KEY='nyancologic-cleared-v3';
 const DARK_PROGRESS_KEY='nyancologic-cleared-dark-v1';
+const PARTY_PROGRESS_KEY='nyancologic-cleared-party-v1';
 let clearedStages=new Set();
 let clearedDark=new Set();
+let clearedParty=new Set();
 try{
   const raw=localStorage.getItem(PROGRESS_KEY);
   if(raw) clearedStages=new Set(JSON.parse(raw).filter(i=>i>=0&&i<NORMAL_COUNT));
   const rawd=localStorage.getItem(DARK_PROGRESS_KEY);
   if(rawd) clearedDark=new Set(JSON.parse(rawd).filter(i=>i>=0&&i<DARK_COUNT));
+  const rawp=localStorage.getItem(PARTY_PROGRESS_KEY);
+  if(rawp) clearedParty=new Set(JSON.parse(rawp).filter(i=>i>=0&&i<PARTY_COUNT));
 }catch(e){}
 function recordClear(idx){
-  if(idx>=NORMAL_COUNT){
+  if(idx>=PARTY_OFFSET){
+    const pi=idx-PARTY_OFFSET;
+    if(clearedParty.has(pi)) return;
+    clearedParty.add(pi);
+    try{ localStorage.setItem(PARTY_PROGRESS_KEY,JSON.stringify([...clearedParty])); }catch(e){}
+  } else if(idx>=NORMAL_COUNT){
     const di=idx-NORMAL_COUNT;
     if(clearedDark.has(di)) return;
     clearedDark.add(di);
@@ -3556,13 +3802,13 @@ function logStamp(d){
     z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+' '+
     sign+z(Math.floor(Math.abs(off)/60))+':'+z(Math.abs(off)%60);
 }
-function logStageLabel(idx){
-  return idx>=NORMAL_COUNT?'DARK'+(idx-NORMAL_COUNT+1):String(idx+1);
-}
+function logStageLabel(idx){ return stageShortLabel(idx); }
 function logTitleBoth(idx){
-  const dark=idx>=NORMAL_COUNT, li=dark?idx-NORMAL_COUNT:idx;
-  const ja=dark?DARK_TITLES[li]:STAGE_TITLES[li];
-  const en=dark?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li];
+  const cat=stageCategory(idx), li=stageLocalIndex(idx);
+  const ja=cat==='party'?PARTY_TITLES[li]:
+    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li]);
+  const en=cat==='party'?PARTY_TITLES_EN[li]:
+    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li]);
   return ja+'/'+en;
 }
 function logClean(v){
@@ -3876,6 +4122,7 @@ function replayImportText(text){
   if(!rec||rec.v!==1) return null;
   if(!(rec.stage>=0&&rec.stage<STAGE_COUNT)) return null;
   if(!(rec.cats>=2&&rec.cats<=6)) return null;
+  if(partyMismatch(rec.stage,rec.cats)) return null;
   if(!Array.isArray(rec.inputs)||!Array.isArray(rec.stamps)) return null;
   rec.inputs=rec.inputs.filter(a=>Array.isArray(a)&&a.length===3&&
     a[0]>=0&&a[1]>=0&&a[1]<rec.cats&&a[2]>=0&&a[2]<=31)
@@ -4192,9 +4439,17 @@ function isGuest(){ return mode==='online'&&online.role==='guest'; }
 function isSpectator(){
   try{ return mode==='online'&&online.role==='spectator'; }catch(e){ return false; }
 }
-function nextStageIndex(idx,phase){
-  if(phase==='done') return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
-  return idx+1;
+function nextStageIndex(idx,phase,count){
+  const n=count||sim.playerCount||2;
+  if(phase==='done'){
+    if(idx>=PARTY_OFFSET) return PARTY_OFFSET+(Math.max(2,Math.min(6,n))-2)*2;
+    return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
+  }
+  const next=idx+1;
+  // 人数が合わない専用面へは進まない（同じ人数の最初の専用面へ戻る）
+  if(next>=STAGE_COUNT||partyMismatch(next,n))
+    return PARTY_OFFSET+(Math.max(2,Math.min(6,n))-2)*2;
+  return next;
 }
 function refreshProgressRow(){
   const btn=document.getElementById('startNextBtn');
@@ -4252,9 +4507,13 @@ function refreshOverlay(){
     ov.classList.add('show');
   } else if(ds.phase==='done'){
     if(!isSpectator()) recordClear(ds.stageIndex);
-    title.textContent=ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal');
+    title.textContent=ds.stageIndex>=PARTY_OFFSET?
+      T('allClearParty',{n:partyRequired(ds.stageIndex)}):
+      (ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal'));
     text.textContent=isSpectator()?T('spectatorDone'):
-      (isGuest()?T('doneGuest'):T('doneHost'));
+      (ds.stageIndex>=PARTY_OFFSET?
+        T('allClearPartyText',{n:partyRequired(ds.stageIndex)}):
+        (isGuest()?T('doneGuest'):T('doneHost')));
     btn.textContent=isSpectator()?T('leaveSpectate'):
       (isGuest()?T('askFirst'):T('first'));
     btn2.textContent=T('again');
@@ -4297,7 +4556,7 @@ function requestNext(){
     return;
   }
   if(sim.phase==='clear'||sim.phase==='done'){
-    chooseStage(nextStageIndex(sim.stageIndex,sim.phase),false);
+    chooseStage(nextStageIndex(sim.stageIndex,sim.phase,sim.playerCount),false);
   }
 }
 /* ステージ移動は部屋（オンライン接続）を維持したまま行う。
@@ -4308,65 +4567,89 @@ function chooseStage(idx,keepPanel){
     setStatus(T('hostChooses'));
     return false;
   }
+  if(partyMismatch(idx,sim.playerCount)){
+    setStatus(partyReasonText(idx,sim.playerCount));
+    refreshStagePanel();
+    return false;
+  }
   selectedStage=idx;
-  selectedDark=idx>=NORMAL_COUNT;
-  document.querySelectorAll('.darkBtn').forEach(b=>
-    b.classList.toggle('active',(b.dataset.dark==='1')===selectedDark));
+  setSelectedCategory(stageCategory(idx));
   loadStage(idx,sim.playerCount);
   refreshStageButtons();
   refreshStagePanel();
   if(!keepPanel) toggleStagePanel(false);
   if(mode==='online'&&online.role==='host'){
     sendSnapshot(true);
-    setStatus(T('movedStage',{stage:idx>=NORMAL_COUNT?
-      'DARK '+(idx-NORMAL_COUNT+1):(idx+1)}));
+    setStatus(T('movedStage',{stage:stageShortLabel(idx)}));
   }
   return true;
 }
+let panelCategory='normal';
 let panelDark=false;
 function refreshStagePanel(){
   const row=document.getElementById('panelStageRow');
   if(!row) return;
+  panelDark=(panelCategory==='dark');
   document.querySelectorAll('.panelDarkBtn').forEach(b=>
-    b.classList.toggle('active',(b.dataset.dark==='1')===panelDark));
+    b.classList.toggle('active',b.dataset.cat===panelCategory));
   document.getElementById('stageSelectNote').textContent=(isGuest()||isSpectator())?
     T('panelGuest'):(mode==='online'?T('panelOnline'):T('panelLocal'));
-  const genres=panelDark?DARK_GENRES:GENRES;
-  const titles=panelDark?DARK_TITLES:STAGE_TITLES;
-  const cleared=panelDark?clearedDark:clearedStages;
-  const offset=panelDark?NORMAL_COUNT:0;
+  const count=displaySim().playerCount;
+  const reasonEl=document.getElementById('partyPanelReason');
+  if(reasonEl) reasonEl.textContent=panelCategory==='party'?
+    T('partyPanelReason',{count:count}):'';
   const current=displaySim().stageIndex;
   row.innerHTML='';
-  genres.forEach((genre,gi)=>{
+  const addBlock=(labelText,indices,cleared,offset)=>{
     const block=document.createElement('div');
     block.className='genreBlock';
     const label=document.createElement('span');
     label.className='glabel';
-    label.textContent=T('genre')+(gi+1)+'「'+genreName(panelDark,gi)+'」';
+    label.textContent=labelText;
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
-    for(let v=0;v<4;v++){
-      const li=gi*4+v, i=offset+li;
+    indices.forEach(i=>{
+      const li=i-offset;
+      const req=partyRequired(i);
+      const mismatch=req>0&&req!==count;
       const b=document.createElement('button');
       b.className='stageBtn panelStageBtn'+(i===current?' active':'')+
         (cleared.has(li)?' cleared':'');
       b.dataset.stage=i;
-      b.textContent=(li+1)+' '+stageTitleWord(offset+li)+(cleared.has(li)?' ✓':'');
-      b.disabled=isGuest()||isSpectator();
+      b.textContent=(li+1)+' '+stageTitleWord(i)+
+        (req>0?(lang==='en'?' ('+req+'P ONLY)':'（'+req+'匹専用）'):'')+
+        (cleared.has(li)?' ✓':'');
+      b.disabled=isGuest()||isSpectator()||mismatch;
+      if(mismatch) b.title=partyReasonText(i,count);
       b.addEventListener('click',()=>chooseStage(i,false));
       btnRow.appendChild(b);
-    }
+    });
     block.appendChild(btnRow);
     row.appendChild(block);
-  });
+  };
+  if(panelCategory==='party'){
+    for(let req=2;req<=6;req++){
+      const base=PARTY_OFFSET+(req-2)*2;
+      addBlock(T('partyOnly',{n:req}),[base,base+1],clearedParty,PARTY_OFFSET);
+    }
+  } else {
+    const dark=panelCategory==='dark';
+    const genres=dark?DARK_GENRES:GENRES;
+    const cleared=dark?clearedDark:clearedStages;
+    const offset=dark?NORMAL_COUNT:0;
+    genres.forEach((genre,gi)=>{
+      addBlock(T('genre')+(gi+1)+'「'+genreName(panelCategory,gi)+'」',
+        [0,1,2,3].map(v=>offset+gi*4+v),cleared,offset);
+    });
+  }
 }
 function toggleStagePanel(show){
   const panel=document.getElementById('stageSelectPanel');
   const willShow=(show===undefined)?!panel.classList.contains('show'):show;
   if(isSpectator()&&willShow) return;
   if(willShow){
-    panelDark=displaySim().stageIndex>=NORMAL_COUNT;
+    panelCategory=stageCategory(displaySim().stageIndex);
     refreshStagePanel();
   }
   panel.classList.toggle('show',willShow);
@@ -4398,7 +4681,7 @@ document.getElementById('chooseStageBtn').addEventListener('click',()=>toggleSta
 document.getElementById('closeStagePanelBtn').addEventListener('click',()=>toggleStagePanel(false));
 document.querySelectorAll('.panelDarkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    panelDark=btn.dataset.dark==='1';
+    panelCategory=btn.dataset.cat;
     refreshStagePanel();
   });
 });
@@ -4516,6 +4799,7 @@ function setMode(m){
     b.disabled=(m==='local2'&&b.dataset.count!=='2');
   });
   if(m==='local2'&&playerCount!==2){ playerCount=2; refreshCountButtons(); }
+  refreshStageButtons();
   if(m==='practice') setStatus(T('practiceStatus'));
   if(m==='local2') setStatus(T('localStatus'));
   if(m==='online') setStatus(T('onlineStatus'));
@@ -4524,8 +4808,13 @@ document.querySelectorAll('.modeBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     if(isSpectator()) return;
     const m=btn.dataset.mode;
+    const targetCount=m==='local2'?2:playerCount;
+    if(m!=='online'&&partyMismatch(sim.stageIndex,targetCount)){
+      setStatus(partyReasonText(sim.stageIndex,targetCount));
+      return;
+    }
     setMode(m);
-    if(m!=='online') loadStage(sim.stageIndex,m==='local2'?2:playerCount);
+    if(m!=='online') loadStage(sim.stageIndex,targetCount);
   });
 });
 document.querySelectorAll('.openingModeBtn').forEach(btn=>{
@@ -4539,52 +4828,82 @@ document.querySelectorAll('.countBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     playerCount=Number(btn.dataset.count);
     refreshCountButtons();
+    refreshStageButtons();
   });
 });
-/* オープニングのステージ選択（ジャンルごと） */
+/* オープニングのステージ選択（ジャンルごと／人数専用は人数ごと） */
 function refreshStageButtons(){
   const row=document.getElementById('openingStageRow');
+  if(!row) return;
   row.innerHTML='';
-  const genres=selectedDark?DARK_GENRES:GENRES;
-  const titles=selectedDark?DARK_TITLES:STAGE_TITLES;
-  const cleared=selectedDark?clearedDark:clearedStages;
-  const offset=selectedDark?NORMAL_COUNT:0;
-  document.getElementById('stageSelectLabel').textContent=selectedDark?
-    T('stageSelectDark'):T('stageSelectNormal');
-  genres.forEach((genre,gi)=>{
+  const count=openingCatCount();
+  const addBlock=(labelText,indices,cleared,offset)=>{
     const block=document.createElement('div');
     block.className='genreBlock';
     const label=document.createElement('span');
     label.className='glabel';
-    label.textContent=T('genre')+(gi+1)+'「'+genreName(selectedDark,gi)+'」';
+    label.textContent=labelText;
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
-    for(let v=0;v<4;v++){
-      const li=gi*4+v, i=offset+li;
+    indices.forEach(i=>{
+      const li=i-offset;
+      const req=partyRequired(i);
+      const mismatch=req>0&&req!==count;
       const b=document.createElement('button');
       b.className='stageBtn'+(i===selectedStage?' active':'')+
         (cleared.has(li)?' cleared':'');
-      b.textContent=(li+1)+' '+stageTitleWord(offset+li)+(cleared.has(li)?' ✓':'');
+      b.dataset.stage=i;
+      b.textContent=(li+1)+' '+stageTitleWord(i)+
+        (req>0?(lang==='en'?' ('+req+'P ONLY)':'（'+req+'匹専用）'):'')+
+        (cleared.has(li)?' ✓':'');
+      b.disabled=mismatch;
+      if(mismatch) b.title=partyReasonText(i,count);
       b.addEventListener('click',()=>{
         selectedStage=i;
         refreshStageButtons();
       });
       btnRow.appendChild(b);
-    }
+    });
     block.appendChild(btnRow);
     row.appendChild(block);
-  });
-  document.getElementById('progressLabel').textContent=selectedDark?
-    T('progressDark',{n:clearedDark.size,total:DARK_COUNT}):
-    T('progressNormal',{n:clearedStages.size,total:NORMAL_COUNT});
+  };
+  if(selectedCategory==='party'){
+    document.getElementById('stageSelectLabel').textContent=T('stageSelectParty');
+    for(let req=2;req<=6;req++){
+      const base=PARTY_OFFSET+(req-2)*2;
+      addBlock(T('partyOnly',{n:req}),[base,base+1],clearedParty,PARTY_OFFSET);
+    }
+    document.getElementById('progressLabel').textContent=
+      T('progressParty',{n:clearedParty.size,total:PARTY_COUNT});
+  } else {
+    const dark=selectedCategory==='dark';
+    const genres=dark?DARK_GENRES:GENRES;
+    const cleared=dark?clearedDark:clearedStages;
+    const offset=dark?NORMAL_COUNT:0;
+    document.getElementById('stageSelectLabel').textContent=dark?
+      T('stageSelectDark'):T('stageSelectNormal');
+    genres.forEach((genre,gi)=>{
+      addBlock(T('genre')+(gi+1)+'「'+genreName(selectedCategory,gi)+'」',
+        [0,1,2,3].map(v=>offset+gi*4+v),cleared,offset);
+    });
+    document.getElementById('progressLabel').textContent=dark?
+      T('progressDark',{n:clearedDark.size,total:DARK_COUNT}):
+      T('progressNormal',{n:clearedStages.size,total:NORMAL_COUNT});
+  }
+  // 人数が合わない専用面は開始できない（理由を表示し、スタートを止める）
+  const mismatch=partyMismatch(selectedStage,count);
+  const reasonEl=document.getElementById('partyReason');
+  if(reasonEl) reasonEl.textContent=mismatch?partyReasonText(selectedStage,count):
+    (selectedCategory==='party'?T('partyNote',{count:count}):'');
+  const startBtn=document.getElementById('startBtn');
+  if(startBtn) startBtn.disabled=mismatch;
 }
 document.querySelectorAll('.darkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    selectedDark=btn.dataset.dark==='1';
-    document.querySelectorAll('.darkBtn').forEach(b=>
-      b.classList.toggle('active',b===btn));
-    selectedStage=selectedDark?NORMAL_COUNT:0;
+    setSelectedCategory(btn.dataset.cat);
+    selectedStage=selectedCategory==='party'?PARTY_OFFSET:
+      (selectedCategory==='dark'?NORMAL_COUNT:0);
     refreshStageButtons();
   });
 });
@@ -4596,9 +4915,14 @@ function showScreen(name){
   resize();
 }
 document.getElementById('startBtn').addEventListener('click',()=>{
+  const n=mode==='local2'?2:playerCount;
+  if(partyMismatch(selectedStage,n)){
+    refreshStageButtons();
+    setStatus(partyReasonText(selectedStage,n));
+    return;
+  }
   applyLocalNames();
   showScreen('game');
-  const n=mode==='local2'?2:playerCount;
   loadStage(selectedStage,n);
   if(mode==='online') setStatus(T('onlineStart',{n:n}));
 });
@@ -4674,6 +4998,7 @@ function leaveSpectating(){
       try{ document.exitFullscreen(); }catch(e){} } }
   playerCount=count; refreshCountButtons();
   selectedStage=stage;
+  setSelectedCategory(stageCategory(stage));
   loadStage(stage,count);
   refreshSpectatorUI();
   refreshOverlay();
@@ -4724,6 +5049,11 @@ function makeRoomCode(){
   return s;
 }
 async function startOnline(role,code){
+  if(role==='host'&&partyMismatch(selectedStage,playerCount)){
+    setOnlineStatus(partyReasonText(selectedStage,playerCount));
+    setStatus(partyReasonText(selectedStage,playerCount));
+    return false;
+  }
   setOnlineStatus(T('connecting'));
   let joinRoom;
   if(window.__NYAN_FAKE_ROOM__){
@@ -5014,7 +5344,7 @@ function applyGuestSnapshot(now){
     guestSim=newSim(curr.stage,curr.count);
     online.titleShownStage=curr.stage;
     selectedStage=curr.stage;
-    selectedDark=curr.stage>=NORMAL_COUNT;
+    setSelectedCategory(stageCategory(curr.stage));
     refreshStageInfo();
     refreshStagePanel();
     queueStageTitle();
@@ -5361,7 +5691,8 @@ requestAnimationFrame(frame);
 window.__nyan={
   constants:{CAT_W:CAT_W,CAT_H:CAT_H,GRAVITY:GRAVITY,JUMP_VEL:JUMP_VEL,
              jumpHeight:JUMP_VEL*JUMP_VEL/(2*GRAVITY),STAGE_COUNT:STAGE_COUNT,
-             NORMAL_COUNT:NORMAL_COUNT,DARK_COUNT:DARK_COUNT},
+             NORMAL_COUNT:NORMAL_COUNT,DARK_COUNT:DARK_COUNT,
+             PARTY_COUNT:PARTY_COUNT,PARTY_OFFSET:PARTY_OFFSET},
   get sim(){ return sim; },
   get guestSim(){ return guestSim; },
   get camera(){ return camera; },
@@ -5378,6 +5709,10 @@ window.__nyan={
   leaveSpectating:leaveSpectating,
   cleared:function(){ return [...clearedStages]; },
   clearedDark:function(){ return [...clearedDark]; },
+  clearedParty:function(){ return [...clearedParty]; },
+  partyRequired:partyRequired,
+  stageCategory:stageCategory,
+  nextStageIndex:nextStageIndex,
   get catNames(){ return catNames.slice(); },
   setNames:function(a){ catNames=a.map(sanitizeName); },
   get screen(){ return screen; },
@@ -5439,7 +5774,8 @@ window.__nyan={
       autoscroll:st.autoscroll?st.autoscroll.speed:0,
       moving:st.moving.map(m=>[m.axis,m.range]),
       mines:st.mines.map(m=>m.x), decoys:st.decoys.map(m=>m.x),
-      topdown:st.topdown?1:0, dark:st.dark?1:0,
+      topdown:st.topdown?1:0, dark:st.dark?1:0, h:st.height,
+      party:st.party?1:0, requiredCats:st.requiredCats||0,
       lifts:st.lifts.map(l=>[l.x,l.cap]),
       rope:st.rope?st.rope.len:0,
       sun:st.sun?[st.sun.bandW,st.sun.bands]:0,
