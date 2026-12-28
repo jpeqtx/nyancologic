@@ -250,7 +250,7 @@
     <div class="btnRow" id="darkRow">
       <button data-cat="normal" class="darkBtn active" data-i18n="normal60">通常（60面）</button>
       <button data-cat="dark" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
-      <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（10面）</button>
+      <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（30面）</button>
     </div>
   </div>
   <div class="selectBlock">
@@ -330,7 +330,7 @@
       <span class="btnRow" style="overflow-x:auto;">
         <button data-cat="normal" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
         <button data-cat="dark" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
-        <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（10面）</button>
+        <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（30面）</button>
         <button id="closeStagePanelBtn" data-i18n="close">とじる</button>
       </span>
     </div>
@@ -428,9 +428,9 @@ const STACK_STEP = 30; // 猫の背中に乗るときの段差（積み重ねの
 const STACK_SHELF_TOP = [0,0,414,308,222,150,86]; // 人数別: フルパワー跳び重ね込みで(n-1)匹では届かずn匹で届く棚の高さ
 const NORMAL_COUNT = 60;
 const DARK_COUNT = 16;
-const PARTY_COUNT = 10;                       // 人数専用（2〜6匹・各2面）
+const PARTY_COUNT = 30;                       // 人数専用（2〜6匹・各6面）
 const PARTY_OFFSET = NORMAL_COUNT + DARK_COUNT; // 76
-const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT + PARTY_COUNT; // 86
+const STAGE_COUNT = NORMAL_COUNT + DARK_COUNT + PARTY_COUNT; // 106
 const STAMPS = ['待って','いくよ','3・2・1・GO','ごめん','ナイス'];
 const CAT_STYLES=[
   {body:'#e8a05c', belly:'#fbe3c2', stripe:'#c47b3a', ear:'#f4b183', name:'茶トラ'},
@@ -458,8 +458,8 @@ const I18N={
   name1Ph:'1Pのなまえ', name2Ph:'2Pのなまえ',
   catCountLabel:'猫の数（人数でステージの形が変わります）',
   modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
-  dark16short:'DARK（16面）', party10:'人数専用（10面）',
-  party10short:'人数専用（10面）', start:'スタート', again:'もういちど',
+  dark16short:'DARK（16面）', party10:'人数専用（30面）',
+  party10short:'人数専用（30面）', start:'スタート', again:'もういちど',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
@@ -493,7 +493,7 @@ const I18N={
   cats:'匹', genre:'ジャンル',
   stageSelectDark:'ステージ（DARK 全16面・4ジャンル×4面）',
   stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
-  stageSelectParty:'ステージ（人数専用 全10面・2〜6匹 各2面）',
+  stageSelectParty:'ステージ（人数専用 全30面・2〜6匹 各6面）',
   progressDark:'DARK クリア済み {n} / {total} 面',
   progressNormal:'クリア済み {n} / {total} 面',
   progressParty:'人数専用 クリア済み {n} / {total} 面',
@@ -589,8 +589,8 @@ const I18N={
   name1Ph:'1P name', name2Ph:'2P name',
   catCountLabel:'Number of cats (the stage shape changes with player count)',
   modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
-  dark16short:'DARK (16 stages)', party10:'Party size only (10 stages)',
-  party10short:'Party only (10)', start:'Start', again:'Again',
+  dark16short:'DARK (16 stages)', party10:'Party size only (30 stages)',
+  party10short:'Party only (30)', start:'Start', again:'Again',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
@@ -624,7 +624,7 @@ const I18N={
   cats:' cats', genre:'Genre ',
   stageSelectDark:'Stages (DARK: 16 stages, 4 genres × 4)',
   stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
-  stageSelectParty:'Stages (party-size only: 10 stages, 2 per size 2–6)',
+  stageSelectParty:'Stages (party-size only: 30 stages, 6 per size 2–6)',
   progressDark:'DARK cleared {n} / {total}',
   progressNormal:'Cleared {n} / {total}',
   progressParty:'Party-size only cleared {n} / {total}',
@@ -842,13 +842,38 @@ const DARK_TITLES_EN=[
   'WATCH','VANISH','ORDER','CARRY',
   'SUCK','LAUNCH','PASS','GRADUATE'
 ];
-/* 人数専用（PARTY）: 2〜6匹の各人数に2面ずつ。その人数でしか
+/* 人数専用（PARTY）: 2〜6匹の各人数に6面ずつ。その人数でしか
    成立しない仕組み（人数分の座布団・順番・定員・段積み）で組む。 */
 const PARTY_TITLES=['せなか','こうたい','さんかく','れんさ','よつかど',
-  'のりあい','しき','ながれ','ぴらみっど','ごうれい'];
+  'のりあい','しき','ながれ','ぴらみっど','ごうれい',
+  'あわせる','のぼり','まわり','ささえる',
+  'まわる','うけとめる','ならび','さきまわり',
+  'よんほう','にくみ','じゅうじ','かご',
+  'ごかく','てつなぎ','まんなか','のぼりざか',
+  'ろっかく','さんれーん','わ','かいだん'];
 const PARTY_TITLES_EN=['BACKS','SWAP','TRIANGLE','CHAIN','CORNERS',
-  'BOARD','CONDUCTOR','FLOW','PYRAMID','SIGNAL'];
-const PARTY_REQUIRED=[2,2,3,3,4,4,5,5,6,6];
+  'BOARD','CONDUCTOR','FLOW','PYRAMID','SIGNAL',
+  'MATCH','ASCENT','ORBIT','SUPPORT',
+  'ROTATE','CATCH','ROW','AHEAD',
+  'QUAD','PAIRS','CROSS','BASKET',
+  'PENTAGON','HANDS','CENTER','CLIMB',
+  'HEXAGON','LANES','RING','STAIRS'];
+const PARTY_REQUIRED=[2,2,3,3,4,4,5,5,6,6,
+  2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6];
+function partyIndices(req){
+  const out=[];
+  for(let li=0;li<PARTY_COUNT;li++)
+    if(PARTY_REQUIRED[li]===req) out.push(PARTY_OFFSET+li);
+  return out;
+}
+function firstPartyIndex(count){
+  const list=partyIndices(Math.max(2,Math.min(6,count||2)));
+  return list.length?list[0]:PARTY_OFFSET;
+}
+function isLastPartyForCount(index){
+  const req=partyRequired(index);
+  return req>0&&!partyIndices(req).some(i=>i>index);
+}
 function stageCategory(index){
   return index>=PARTY_OFFSET?'party':(index>=NORMAL_COUNT?'dark':'normal');
 }
@@ -1540,7 +1565,7 @@ const GENRE_OBJECTIVES=[
   '総集編。今までの協力の組み合わせだよ。'
 ];
 
-/* ================= 人数専用ステージ（76〜85） =================
+/* ================= 人数専用ステージ（76〜105） =================
    配置は「専用人数」で固定する。開始人数が合わない場合は選択画面と
    chooseStage で止めるが、buildStage を直接呼んで少ない人数で始めても、
    座布団・順番座布団の個数、毛玉の必要人数、リフト定員、カギ棚の高さは
@@ -1673,7 +1698,7 @@ function buildPartyStage(li, playerCount){
                         {x:1080,y:880},{x:1440,y:880},{x:1260,y:640}]);
     objective='6匹専用。下3・中2・頂点1のピラミッドを6匹で同時に決め、カギは6段積みで取ろう。';
     hint='3・2・1の段に分かれよう';
-  } else { /* 6匹: 順番連鎖6＋座布団6個同時＋6段積み（縦1080） */
+  } else if(li===9){ /* 6匹: 順番連鎖6＋座布団6個同時＋6段積み（縦1080） */
     st=pitStage({width:2300,height:1080,floorY:980,leftW:1280,pitW:260,
       platforms:[P(320,870,200,24,'shelf'),P(500,760,220,24,'shelf'),
                  P(680,870,200,24,'shelf'),P(1040,870,200,24,'shelf')]});
@@ -1684,6 +1709,64 @@ function buildPartyStage(li, playerCount){
     keyShelf(st,1700,980);
     objective='6匹専用。三組の順番座布団の連鎖と座布団6個同時、カギは6段積みで取ろう。';
     hint='連鎖のあとは全員同時に';
+  } else {
+    /* 追加20面: 各人数4面。隊形マーク／順番＋座布団／毛玉＋合図／
+       定員ちょうどリフトを、人数の割り算に合わせた配置で組む。
+       ゲート個数・毛玉の必要人数・リフト定員・カギ棚は専用人数で固定。 */
+    const variant=(li-10)%4;
+    if(variant===0){ /* 隊形マーク（上下左右に広がる）＋段積み */
+      const floorY=980+(req%2)*40;
+      const leftW=1450+req*70, W=leftW+260+620;
+      const pts=[], plats=[P(560,floorY-90,req*170+160,24,'shelf')];
+      for(let i=0;i<req;i++) pts.push({x:660+i*170,y:floorY-90});
+      st=pitStage({width:W,height:floorY+160,floorY:floorY,leftW:leftW,
+        pitW:260,platforms:plats});
+      keyShelf(st,leftW+340,floorY);
+      st.marks=gateMarks(pts);
+      objective=req+'匹専用。'+req+'点の隊形を同時に決め、カギは'+req+'段積みで取ろう。';
+      hint='隊形の全ての点を同時に';
+    } else if(variant===1){ /* 上り順番座布団＋床の座布団同時＋段積み */
+      const floorY=860, leftW=1400+req*60, W=leftW+300+760;
+      const seqPts=[], plats=[P(220,floorY-90,180,20,'step'),
+        P(420,floorY-180,req*170+120,24,'shelf')];
+      for(let i=0;i<req;i++) seqPts.push({x:500+i*170,y:floorY-180});
+      st=pitStage({width:W,height:1020,floorY:floorY,leftW:leftW,
+        pitW:300,platforms:plats});
+      st.seqPads=gatePads(seqPts); st.seqWindow=4.5;
+      st.buttons=gateButtons(Array.from({length:req},
+        (_,i)=>({x:340+i*150,y:floorY})));
+      keyShelf(st,leftW+560,floorY);
+      objective=req+'匹専用。順番座布団を'+req+'匹でつなぎ、座布団'+req+'個を同時に踏み、カギは'+req+'段積みで取ろう。';
+      hint='順番のあとは全員同時に';
+    } else if(variant===2){ /* 毛玉（必要人数ちょうど）＋合図＋段積み */
+      const floorY=req%2?780:640, leftW=1350+req*50, W=leftW+320+760;
+      const pts=[], plats=[];
+      for(let i=0;i<req;i++) pts.push({x:240+i*160,y:floorY});
+      st=pitStage({width:W,height:floorY+160,floorY:floorY,leftW:leftW,
+        pitW:320,platforms:plats});
+      st.balls.push({x:420,y:floorY-92,r:38,maxR:60,need:req});
+      st.nests.push({x:leftW-220,y:floorY-44,w:120,h:44,filled:false});
+      st.buttons=gateButtons(pts);
+      keyShelf(st,leftW+580,floorY);
+      objective=req+'匹専用。毛玉は'+req+'匹で押し、'+req+'点の合図を同時に決め、カギは'+req+'段積みで取ろう。';
+      hint='押すのも合図も全員で';
+    } else { /* 定員ちょうどリフトで縦に上る */
+      const floorY=1040+req*20, topY=220+(req%3)*30, W=1960+req*40;
+      st=baseStage({
+        width:W, height:floorY+160, killY:floorY+140, flip:false,
+        platforms:[P(-40,floorY,W+80,140,'floor'),
+                   P(60,topY,360,24,'shelf'),
+                   P(W-460,topY,400,24,'shelf')],
+        spawns:spawnRow(n,140,floorY-80,72),
+        door:{x:170,y:topY-118,w:78,h:118},
+        lifts:[{id:'lift0',x:680+req*10,y:floorY-80,w:290,h:26,
+                minY:topY+130,maxY:floorY-80,cap:req,exact:true,kind:'lift'}]
+      });
+      st.floorY=floorY; st.bridgeOpen=true;
+      st.keys=[keyAt(W-320,topY-46,false)];
+      objective=req+'匹専用。かごは'+req+'匹全員が乗ったときだけ浮く。操縦も全員一致で。';
+      hint='全員乗って、全員同じ方向を押そう';
+    }
   }
   st.party=true; st.requiredCats=req;
   st.genre=15; st.variant=li%2; st.dark=false;
@@ -2534,7 +2617,7 @@ function stepSim(sim, inputs, dt){
         sim.cats.forEach(c=>{ c.entered=true; c.vx=0; c.vy=0; });
         sim.phase=(sim.stageIndex===NORMAL_COUNT-1||
           sim.stageIndex===PARTY_OFFSET-1||
-          (sim.stageIndex>=PARTY_OFFSET&&(sim.stageIndex-PARTY_OFFSET)%2===1))?
+          isLastPartyForCount(sim.stageIndex))?
           'done':'clear';
       }
     } else {
@@ -4442,13 +4525,15 @@ function isSpectator(){
 function nextStageIndex(idx,phase,count){
   const n=count||sim.playerCount||2;
   if(phase==='done'){
-    if(idx>=PARTY_OFFSET) return PARTY_OFFSET+(Math.max(2,Math.min(6,n))-2)*2;
+    if(idx>=PARTY_OFFSET) return firstPartyIndex(n);
     return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
   }
+  if(idx>=PARTY_OFFSET){
+    const later=partyIndices(n).find(i=>i>idx);
+    return later===undefined?firstPartyIndex(n):later;
+  }
   const next=idx+1;
-  // 人数が合わない専用面へは進まない（同じ人数の最初の専用面へ戻る）
-  if(next>=STAGE_COUNT||partyMismatch(next,n))
-    return PARTY_OFFSET+(Math.max(2,Math.min(6,n))-2)*2;
+  if(next>=STAGE_COUNT||partyMismatch(next,n)) return firstPartyIndex(n);
   return next;
 }
 function refreshProgressRow(){
@@ -4629,10 +4714,8 @@ function refreshStagePanel(){
     row.appendChild(block);
   };
   if(panelCategory==='party'){
-    for(let req=2;req<=6;req++){
-      const base=PARTY_OFFSET+(req-2)*2;
-      addBlock(T('partyOnly',{n:req}),[base,base+1],clearedParty,PARTY_OFFSET);
-    }
+    for(let req=2;req<=6;req++)
+      addBlock(T('partyOnly',{n:req}),partyIndices(req),clearedParty,PARTY_OFFSET);
   } else {
     const dark=panelCategory==='dark';
     const genres=dark?DARK_GENRES:GENRES;
@@ -4870,10 +4953,8 @@ function refreshStageButtons(){
   };
   if(selectedCategory==='party'){
     document.getElementById('stageSelectLabel').textContent=T('stageSelectParty');
-    for(let req=2;req<=6;req++){
-      const base=PARTY_OFFSET+(req-2)*2;
-      addBlock(T('partyOnly',{n:req}),[base,base+1],clearedParty,PARTY_OFFSET);
-    }
+    for(let req=2;req<=6;req++)
+      addBlock(T('partyOnly',{n:req}),partyIndices(req),clearedParty,PARTY_OFFSET);
     document.getElementById('progressLabel').textContent=
       T('progressParty',{n:clearedParty.size,total:PARTY_COUNT});
   } else {
