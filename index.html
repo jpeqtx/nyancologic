@@ -70,6 +70,17 @@
   .nameInput{font:inherit; font-size:15px; width:10em; padding:8px 12px;
     border:2px solid var(--border); border-radius:999px; background:#fff; color:var(--ink);}
   #onlineStatus{font-size:13px; color:#6b5138; flex-basis:100%;}
+  /* ライブ鑑賞: バッジと「鑑賞をやめる」を画面のすぐ下に置く。
+     コントローラ・スタンプ・進行操作は出さない（最大化でも同じ）。 */
+  #spectatorBar{display:none; flex-wrap:wrap; gap:8px; align-items:center;
+    margin-top:10px; overflow-x:auto; padding-bottom:2px;}
+  body.spectating #spectatorBar{display:flex;}
+  #spectatorBadge{flex:none; white-space:nowrap; font-size:13px; font-weight:800;
+    color:#fff; background:var(--accent2); border-radius:999px; padding:6px 14px;}
+  #spectatorNote{font-size:13px; color:#6b5138;}
+  body.spectating #touchRow, body.spectating #stampRow,
+  body.spectating #againBtn, body.spectating #chooseStageBtn{display:none;}
+  body.maximized #spectatorBar{flex:none;}
   #onlineNameRow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-basis:100%;}
   #onlineNameRow .label{font-size:13px; font-weight:700; color:#7a5c3e; white-space:nowrap; flex:none;}
   #onlineNameInput{font-size:16px; min-height:44px;}
@@ -280,6 +291,13 @@
     </div>
   </div>
 
+  <!-- ライブ鑑賞中だけ出る帯（バッジ＋鑑賞をやめる） -->
+  <div id="spectatorBar">
+    <span id="spectatorBadge" data-i18n="spectatingBadge">ライブ鑑賞中</span>
+    <span id="spectatorNote" data-i18n="spectatorNote">プレイヤーにはなっていません。猫の操作はできません。</span>
+    <button id="leaveSpectateBtn" data-i18n="leaveSpectate">鑑賞をやめる</button>
+  </div>
+
   <!-- コントローラ（ゲーム画面のすぐ下） -->
   <div class="row" id="touchRow">
     <div class="touchGroup">
@@ -337,8 +355,9 @@
     <button id="createRoomBtn" data-i18n="createRoom">部屋を作る（ホスト）</button>
     <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="部屋コード" autocomplete="off">
     <button id="joinRoomBtn" data-i18n="joinRoom">部屋に入る</button>
+    <button id="spectateBtn" data-i18n="spectate">鑑賞する</button>
     <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピー</button>
-    <div id="onlineStatus">部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。</div>
+    <div id="onlineStatus">部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。部屋コードを入れて「鑑賞する」を押すと、プレイヤーにならずにライブ鑑賞できます（なまえは不要です）。</div>
   </div>
 
   <div class="row" id="stampRow">
@@ -437,7 +456,9 @@ const I18N={
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
   myNameLabel:'自分のなまえ（8文字まで・空欄なら番号表示）', myNamePh:'自分のなまえ',
   setName:'なまえを決める', createRoom:'部屋を作る（ホスト）', roomCodePh:'部屋コード',
-  joinRoom:'部屋に入る', copyInvite:'招待リンクをコピー', stamps:'スタンプ',
+  joinRoom:'部屋に入る', spectate:'鑑賞する', copyInvite:'招待リンクをコピー', stamps:'スタンプ',
+  spectatingBadge:'ライブ鑑賞中', leaveSpectate:'鑑賞をやめる',
+  spectatorNote:'プレイヤーにはなっていません。猫の操作はできません。',
   maximize:'最大化', unmaximize:'最大化を解除',
   log:'ログ', logTitle:'プレイログ', logCopy:'コピー',
   logDownload:'テキストで保存', logClear:'消去',
@@ -512,7 +533,14 @@ const I18N={
   inviteLink:'招待リンク：{url}',
   inviteStatus:'招待リンクの部屋コード「{code}」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。',
   invitePrompt:'なまえを入れて「部屋に入る」を押してください',
-  onlineIntro:'部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。',
+  onlineIntro:'部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。部屋コードを入れて「鑑賞する」を押すと、プレイヤーにならずにライブ鑑賞できます（なまえは不要です）。',
+  spectatorWaiting:'鑑賞の接続を待っています…ホストとつながると、プレイヤーが揃うまでの待機画面が見えます。',
+  spectatorWaitingText:'ライブ鑑賞中です。人数分のプレイヤーが揃うまで開始しません。いま {present} / {count} 人です（鑑賞者は人数に数えません）。',
+  spectatorClear:'みんなで扉に入れたね（ライブ鑑賞中）。ホストが「つぎへ」を押すと、次のステージもそのまま鑑賞できます。',
+  spectatorDone:'最終面クリアです（ライブ鑑賞中）。ホストが「最初へ」やステージ選択を押すと、そのまま鑑賞を続けられます。',
+  spectatorConnected:'ライブ鑑賞で接続しました。プレイヤーにはなっていません。',
+  spectatorLeft:'鑑賞をやめて部屋を離れました。部屋コードを入れて「部屋に入る」か「鑑賞する」を選んでください。',
+  spectatingStatus:'ライブ鑑賞中です。猫の操作・スタンプ・リスタート・ステージ選択はできません。',
   help:'<b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く／水鉄砲（ジャンプを押しながらで上向き）。2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br><b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br><b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br><b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。<br><b>ログ</b>：「ログ」ボタンで、プレイの記録（開始・失敗・クリア・異常）を見たり、コピーや保存ができます。記録はこのブラウザの中だけに残ります。',
   stampWait:'待って', stampGo:'いくよ', stampReady:'3・2・1・GO',
   stampSorry:'ごめん', stampNice:'ナイス',
@@ -549,7 +577,9 @@ const I18N={
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
   myNameLabel:'Your name (up to 8 characters; blank shows the number)', myNamePh:'Your name',
   setName:'Set name', createRoom:'Create room (host)', roomCodePh:'Room code',
-  joinRoom:'Join room', copyInvite:'Copy invite link', stamps:'Stamps',
+  joinRoom:'Join room', spectate:'Watch live', copyInvite:'Copy invite link', stamps:'Stamps',
+  spectatingBadge:'Watching live', leaveSpectate:'Stop watching',
+  spectatorNote:'You are not a player. You cannot control a cat.',
   maximize:'Maximize', unmaximize:'Exit maximize',
   log:'Log', logTitle:'Play log', logCopy:'Copy',
   logDownload:'Save as text', logClear:'Clear',
@@ -624,7 +654,14 @@ const I18N={
   inviteLink:'Invite link: {url}',
   inviteStatus:'Invite room code “{code}”. Enter your name (blank shows the number), then press “Join room”.',
   invitePrompt:'Enter your name and press “Join room”',
-  onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen).',
+  onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen). Enter a room code and press “Watch live” to spectate without becoming a player (no name needed).',
+  spectatorWaiting:'Connecting as a spectator… Once connected to the host, you will see the waiting screen until all players are here.',
+  spectatorWaitingText:'Watching live. The game starts when all players are here. Now {present} / {count} players (spectators are not counted).',
+  spectatorClear:'Everyone made it through the door (watching live). When the host presses “Next”, you keep watching the next stage.',
+  spectatorDone:'Final stage clear (watching live). When the host presses “First” or chooses a stage, you keep watching.',
+  spectatorConnected:'Connected as a spectator. You are not a player.',
+  spectatorLeft:'You stopped watching and left the room. Enter a room code, then choose “Join room” or “Watch live”.',
+  spectatingStatus:'Watching live. You cannot control a cat, send stamps, restart, or choose a stage.',
   help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key / fires the water pistol with F (hold jump to aim up). 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.<br><b>Log</b>: the “Log” button shows the play record (starts, fails, clears, anomalies) and can copy or save it. The record stays in this browser only.',
   stampWait:'Wait', stampGo:'Let’s go', stampReady:'3·2·1·GO',
   stampSorry:'Sorry', stampNice:'Nice',
@@ -1035,11 +1072,12 @@ function buildTemplateStage(index, playerCount){
   }
   /* ---------- ジャンル7: 段ボール ---------- */
   if(g===6){
-    const st=skeleton(n,v,{leftW:1180+v*70+n*30});
+    // v=1(ボタンで橋)は右端から橋まで遠く、6匹では犬の停止を含め約9.5秒かかるため橋を11秒にする
+    const st=skeleton(n,v,{leftW:1180+v*70+n*30,bridgeTime:v===1?11:9});
     const boxCount=v>=2?2:1;
     for(let i=0;i<boxCount;i++){
       const big=(v>=3&&i===0);
-      st.boxes.push({x:430+i*260,y:big?536:552,w:big?124:88,h:big?104:88,
+      st.boxes.push({x:430+i*260,y:552,w:big?124:88,h:88,
                      cap:big?2:1,need:Math.max(1,n-(big?2:1))});
     }
     st.dog={zoneX:700,zoneW:560+(n-2)*80+v*40,x:980,y:640,
@@ -1416,7 +1454,7 @@ function applyOverlay(st,genre,v,n,dark){
     while(busy.some(bx=>Math.abs(bx-dx2)<150)&&dx2<st.width-300) dx2+=70;
     st.decoys.push({x:dx2,y:floorY,w:64});
     if(st.bridgeTime&&st.bridgeTime!==Infinity) st.bridgeTime*=0.7;
-    if(st.rope) st.rope.stiff=0.42;
+    if(st.rope&&!(genre===1&&v===1&&n===6)) st.rope.stiff=0.42;
   }
   return st;
 }
@@ -1700,7 +1738,7 @@ function stepObjects(sim, inputs, dt){
   sim.nests.forEach(nest=>{
     if(nest.filled) return;
     sim.balls.forEach(b=>{
-      if(b.locked) return;
+      if(b.locked||nest.filled) return;
       const cx=b.x+b.r, cy=b.y+b.r;
       if(cx>nest.x&&cx<nest.x+nest.w&&cy>nest.y-30&&cy<nest.y+nest.h&&Math.abs(b.vx)<120){
         nest.filled=true; b.locked=true; b.vx=0;
@@ -3454,6 +3492,7 @@ function readOnlineName(){
   return v;
 }
 function applyMyOnlineName(){
+  if(isSpectator()) return '';
   const name=readOnlineName();
   if(mode!=='online') return name;
   if(online.role==='host'){
@@ -3594,6 +3633,19 @@ function logStartSession(ds,how){
   replayBegin(ds,how);
 }
 function logObserve(dt){
+  if(isSpectator()){
+    if(logSess){
+      const f={stage:logStageLabel(logSess.stageIndex),
+        title:logTitleBoth(logSess.stageIndex), cats:logSess.playerCount,
+        mode:logSess.mode, role:logSess.role,
+        sec:Math.round((Date.now()-logSess.stageStartAt)/100)/10,
+        fails:logSess.fails, retries:logSess.retries};
+      logAdd('LEAVE',f);
+      replayFinish('leave');
+      logSess=null;
+    }
+    return;
+  }
   if(replayPlay) return;
   if(screen!=='game') return;
   let ds;
@@ -3753,7 +3805,7 @@ function replayUpsert(rec){
   replaySaveAll();
 }
 function replayBegin(ds,how){
-  if(replayPlay) return;
+  if(replayPlay||isSpectator()){ replayRec=null; return; }
   const guest=(mode==='online'&&logRole()==='guest');
   replayRec={
     v:1, id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),
@@ -4137,6 +4189,9 @@ function loadStage(idx,count){
   refreshOverlay();
 }
 function isGuest(){ return mode==='online'&&online.role==='guest'; }
+function isSpectator(){
+  try{ return mode==='online'&&online.role==='spectator'; }catch(e){ return false; }
+}
 function nextStageIndex(idx,phase){
   if(phase==='done') return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
   return idx+1;
@@ -4147,6 +4202,9 @@ function refreshProgressRow(){
   const waiting=(mode==='online'&&!onlineStarted());
   if(waiting){
     btn.textContent=T('waitingBtn',{present:onlinePresent(),count:ds.playerCount});
+    btn.disabled=true;
+  } else if(isSpectator()){
+    btn.textContent=T('spectatingBadge');
     btn.disabled=true;
   } else if(ds.phase==='clear'){
     btn.textContent=isGuest()?T('askNext'):T('nextStage');
@@ -4173,37 +4231,43 @@ function refreshOverlay(){
   refreshProgressRow();
   if(waiting){
     title.textContent=T('waitingTitle');
-    text.textContent=T('waitingText',{present:onlinePresent(),count:ds.playerCount});
-    btn.textContent=T('leaveRoom');
+    text.textContent=isSpectator()?
+      T('spectatorWaitingText',{present:onlinePresent(),count:ds.playerCount}):
+      T('waitingText',{present:onlinePresent(),count:ds.playerCount});
+    btn.textContent=isSpectator()?T('leaveSpectate'):T('leaveRoom');
     btn2.style.display='none';
     btn3.style.display='none';
     ov.classList.add('show');
   } else if(ds.phase==='clear'){
-    recordClear(ds.stageIndex);
+    if(!isSpectator()) recordClear(ds.stageIndex);
     title.textContent=T('clearTitle');
-    text.textContent=isGuest()?T('clearGuest'):T('clearHost');
-    btn.textContent=isGuest()?T('askNext'):T('next');
+    text.textContent=isSpectator()?T('spectatorClear'):
+      (isGuest()?T('clearGuest'):T('clearHost'));
+    btn.textContent=isSpectator()?T('leaveSpectate'):
+      (isGuest()?T('askNext'):T('next'));
     btn2.textContent=T('again');
     btn3.textContent=T('chooseStage');
-    btn2.style.display='';
-    btn3.style.display='';
+    btn2.style.display=isSpectator()?'none':'';
+    btn3.style.display=isSpectator()?'none':'';
     ov.classList.add('show');
   } else if(ds.phase==='done'){
-    recordClear(ds.stageIndex);
+    if(!isSpectator()) recordClear(ds.stageIndex);
     title.textContent=ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal');
-    text.textContent=isGuest()?T('doneGuest'):T('doneHost');
-    btn.textContent=isGuest()?T('askFirst'):T('first');
+    text.textContent=isSpectator()?T('spectatorDone'):
+      (isGuest()?T('doneGuest'):T('doneHost'));
+    btn.textContent=isSpectator()?T('leaveSpectate'):
+      (isGuest()?T('askFirst'):T('first'));
     btn2.textContent=T('again');
     btn3.textContent=T('chooseStage');
-    btn2.style.display='';
-    btn3.style.display='';
+    btn2.style.display=isSpectator()?'none':'';
+    btn3.style.display=isSpectator()?'none':'';
     ov.classList.add('show');
   } else {
     ov.classList.remove('show');
   }
 }
 function requestRestart(){
-  if(replayPlay) return;
+  if(replayPlay||isSpectator()) return;
   if(mode==='online'&&online.role==='guest'){
     online.sendReq('restart'); setStatus(T('askRestart'));
     const f=logContext(displaySim()); logAdd('RETRY-REQUEST',f);
@@ -4226,7 +4290,7 @@ function requestRestart(){
   setStatus(T('restarted'));
 }
 function requestNext(){
-  if(replayPlay) return;
+  if(replayPlay||isSpectator()) return;
   if(isGuest()){
     online.sendReq('next');
     setStatus(T('askedNext'));
@@ -4239,7 +4303,7 @@ function requestNext(){
 /* ステージ移動は部屋（オンライン接続）を維持したまま行う。
    ホストが選ぶとスナップショットで全員が同じステージへ移る。 */
 function chooseStage(idx,keepPanel){
-  if(replayPlay) return false;
+  if(replayPlay||isSpectator()) return false;
   if(isGuest()){
     setStatus(T('hostChooses'));
     return false;
@@ -4265,7 +4329,7 @@ function refreshStagePanel(){
   if(!row) return;
   document.querySelectorAll('.panelDarkBtn').forEach(b=>
     b.classList.toggle('active',(b.dataset.dark==='1')===panelDark));
-  document.getElementById('stageSelectNote').textContent=isGuest()?
+  document.getElementById('stageSelectNote').textContent=(isGuest()||isSpectator())?
     T('panelGuest'):(mode==='online'?T('panelOnline'):T('panelLocal'));
   const genres=panelDark?DARK_GENRES:GENRES;
   const titles=panelDark?DARK_TITLES:STAGE_TITLES;
@@ -4289,7 +4353,7 @@ function refreshStagePanel(){
         (cleared.has(li)?' cleared':'');
       b.dataset.stage=i;
       b.textContent=(li+1)+' '+stageTitleWord(offset+li)+(cleared.has(li)?' ✓':'');
-      b.disabled=isGuest();
+      b.disabled=isGuest()||isSpectator();
       b.addEventListener('click',()=>chooseStage(i,false));
       btnRow.appendChild(b);
     }
@@ -4300,6 +4364,7 @@ function refreshStagePanel(){
 function toggleStagePanel(show){
   const panel=document.getElementById('stageSelectPanel');
   const willShow=(show===undefined)?!panel.classList.contains('show'):show;
+  if(isSpectator()&&willShow) return;
   if(willShow){
     panelDark=displaySim().stageIndex>=NORMAL_COUNT;
     refreshStagePanel();
@@ -4307,6 +4372,7 @@ function toggleStagePanel(show){
   panel.classList.toggle('show',willShow);
 }
 function requestDropKey(){
+  if(isSpectator()) return;
   if(mode==='online'&&online.role==='guest'){ online.sendReq('drop'); return; }
   const idx=myCatIndex();
   const inp=pendingDrop; inp[idx]=true;
@@ -4314,6 +4380,7 @@ function requestDropKey(){
 const pendingDrop={};
 document.getElementById('restartBtn').addEventListener('click',requestRestart);
 document.getElementById('overlayBtn').addEventListener('click',()=>{
+  if(isSpectator()){ leaveSpectating(); return; }
   if(mode==='online'&&!onlineStarted()){ goOpening(); return; }
   requestNext();
 });
@@ -4347,9 +4414,12 @@ function goOpening(){
   if(maximized){ maximizedWantsFullscreen=false; setMaximized(false);
     if(document.fullscreenElement&&document.exitFullscreen){
       try{ document.exitFullscreen(); }catch(e){} } }
+  clearOnlineTimers();
   if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
   online.role=null; online.connected=false; online.started=false;
-  online.assignments={}; online.guestInputs={};
+  online.assignments={}; online.guestInputs={}; online.spectators={};
+  online.pending={}; online.helloAcked=false;
+  refreshSpectatorUI();
   refreshStageButtons();
   showScreen('opening');
 }
@@ -4358,16 +4428,19 @@ document.getElementById('dropKeyBtn').addEventListener('click',requestDropKey);
 /* 操作できる猫: 練習モード以外、1人が操作できるのは自分の猫だけ */
 function controllableCats(){
   if(mode==='practice') return sim.cats.map(c=>c.i);
+  if(isSpectator()) return [];
   if(mode==='online') return [online.myCat];
   return [0,1];
 }
 function myCatIndex(){
+  if(isSpectator()) return -1;
   if(mode==='online') return online.myCat;
   if(mode==='practice') return selectedCat;
   return selectedCat; // local2 のタッチ対象（既定は1P）
 }
 function cycleCat(){
   const list=controllableCats();
+  if(!list.length) return;
   const pos=list.indexOf(selectedCat);
   selectedCat=list[(pos+1)%list.length];
   setStatus(T('controlling',{n:selectedCat+1,name:catStyleName(selectedCat)}));
@@ -4449,6 +4522,7 @@ function setMode(m){
 }
 document.querySelectorAll('.modeBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
+    if(isSpectator()) return;
     const m=btn.dataset.mode;
     setMode(m);
     if(m!=='online') loadStage(sim.stageIndex,m==='local2'?2:playerCount);
@@ -4534,6 +4608,7 @@ document.querySelectorAll('.stampBtn').forEach(btn=>{
   btn.addEventListener('click',()=>sendStamp(btn.dataset.stamp));
 });
 function sendStamp(text){
+  if(isSpectator()) return;
   const idx=myCatIndex();
   if(mode==='online'&&online.role==='guest'){
     showStamp(guestSim,idx,text);
@@ -4549,13 +4624,62 @@ let guestSim=newSim(0,2);
 const online={
   role:null, room:null, code:null, connected:false,
   myCat:1, assignments:{}, guestInputs:{}, hostId:null,
+  spectators:{}, pending:{}, helloAcked:false, helloTimer:null,
+  titleShownStage:-999,
   started:false, present:1,
   actInput:null, actState:null, actStamp:null, actReq:null, actAssign:null, actName:null,
+  actHello:null,
   prevSnap:null, currSnap:null, prevAt:0, currAt:0,
   lastInputSent:'', lastInputAt:0, lastSnapAt:0,
   sendReq:function(){}, sendStamp:function(){}
 };
-function displaySim(){ return (mode==='online'&&online.role==='guest')?guestSim:sim; }
+function displaySim(){
+  return (mode==='online'&&(online.role==='guest'||online.role==='spectator'))?
+    guestSim:sim;
+}
+function uidOf(meta){
+  return (typeof meta==='string')?meta:(meta&&(meta.userId||meta.peerId));
+}
+function clearOnlineTimers(){
+  if(online.helloTimer){ clearInterval(online.helloTimer); online.helloTimer=null; }
+  Object.keys(online.pending||{}).forEach(uid=>clearTimeout(online.pending[uid]));
+  online.pending={};
+}
+/* 鑑賞中の画面: バッジ帯を出し、操作系を止める（最大化でも同じ）。
+   ボタン行は既存の折り返し・横スクロールのまま。 */
+function refreshSpectatorUI(){
+  const spec=isSpectator();
+  document.body.classList.toggle('spectating',spec);
+  ['againBtn','chooseStageBtn','restartBtn','dropKeyBtn',
+   'createRoomBtn','joinRoomBtn','spectateBtn','applyOnlineNameBtn',
+   'onlineNameInput','roomCodeInput'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=spec;
+  });
+  document.querySelectorAll('.stampBtn,.touchBtn,.modeBtn').forEach(el=>{
+    el.disabled=spec;
+  });
+  if(spec) toggleStagePanel(false);
+}
+/* 鑑賞をやめて部屋を離れ、オンライン欄へ戻る */
+function leaveSpectating(){
+  if(!isSpectator()) return;
+  const stage=guestSim.stageIndex, count=guestSim.playerCount;
+  clearOnlineTimers();
+  if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
+  online.role=null; online.connected=false; online.started=false;
+  online.assignments={}; online.guestInputs={}; online.spectators={};
+  online.helloAcked=false; online.myCat=1; online.hostId=null;
+  if(maximized){ maximizedWantsFullscreen=false; setMaximized(false);
+    if(document.fullscreenElement&&document.exitFullscreen){
+      try{ document.exitFullscreen(); }catch(e){} } }
+  playerCount=count; refreshCountButtons();
+  selectedStage=stage;
+  loadStage(stage,count);
+  refreshSpectatorUI();
+  refreshOverlay();
+  setOnlineStatus(T('spectatorLeft'));
+  setStatus(T('spectatorLeft'));
+}
 function onlinePresent(){
   if(online.role==='host') return Object.keys(online.assignments).length+1;
   return online.present||1;
@@ -4563,7 +4687,7 @@ function onlinePresent(){
 function onlineStarted(){
   if(mode!=='online') return true;
   if(online.role==='host') return onlinePresent()>=sim.playerCount;
-  if(online.role==='guest') return !!online.started;
+  if(online.role==='guest'||online.role==='spectator') return !!online.started;
   return false;
 }
 function refreshWaiting(){
@@ -4614,10 +4738,15 @@ async function startOnline(role,code){
       return false;
     }
   }
+  clearOnlineTimers();
   if(online.room){ try{ online.room.leave(); }catch(e){} online.room=null; }
   online.role=role; online.code=code; online.connected=false;
   online.assignments={}; online.guestInputs={}; online.hostId=null;
+  online.spectators={}; online.pending={}; online.helloAcked=false;
+  online.started=false; online.present=1; online.titleShownStage=-999;
+  online.myCat=(role==='spectator')?-1:1;
   online.prevSnap=null; online.currSnap=null;
+  refreshSpectatorUI();
   let room;
   try{
     room=joinRoom({appId:'jpeqtx/nyancologic'},code);
@@ -4632,6 +4761,7 @@ async function startOnline(role,code){
   online.actReq=wrapAction(room,'req');
   online.actAssign=wrapAction(room,'assign');
   online.actName=wrapAction(room,'name');
+  online.actHello=wrapAction(room,'hello');
 
   if(role==='host'){
     online.myCat=0; selectedCat=0;
@@ -4639,9 +4769,12 @@ async function startOnline(role,code){
     catNames[0]=readOnlineName();
     loadStage(selectedStage,playerCount);
     refreshWaiting();
-    onRoomEvent(room,'onUserJoin',arg=>{
-      const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
-      if(!userId||online.assignments[userId]!==undefined) return;
+    const clearPending=uid=>{
+      if(online.pending[uid]){ clearTimeout(online.pending[uid]);
+        delete online.pending[uid]; }
+    };
+    const assignPlayer=userId=>{
+      if(online.assignments[userId]!==undefined||online.spectators[userId]) return;
       const used=new Set(Object.values(online.assignments));
       let cat=-1;
       for(let i=1;i<sim.playerCount;i++) if(!used.has(i)){ cat=i; break; }
@@ -4654,9 +4787,48 @@ async function startOnline(role,code){
       online.actAssign.send({cat:cat,count:sim.playerCount},userId);
       refreshWaiting();
       sendSnapshot(true);
+    };
+    onRoomEvent(room,'onUserJoin',arg=>{
+      const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
+      if(!userId||online.assignments[userId]!==undefined||
+         online.spectators[userId]||online.pending[userId]) return;
+      // hello（プレイヤー／鑑賞者の別）を待つ。届かなければ旧バージョン
+      // としてプレイヤー割り当てへ進む。
+      online.pending[userId]=setTimeout(()=>{
+        delete online.pending[userId];
+        assignPlayer(userId);
+      },900);
+    });
+    online.actHello.onMessage((data,meta)=>{
+      const uid=uidOf(meta);
+      if(!uid||!data) return;
+      if(data.kind==='spectator'){
+        if(online.assignments[uid]!==undefined) return;
+        clearPending(uid);
+        online.spectators[uid]=true;
+        delete online.guestInputs[uid];
+        // 鑑賞者は人数に数えない。名前も受け取らない。
+        online.actAssign.send({spectator:true,count:sim.playerCount},uid);
+        sendSnapshot(true);
+      } else if(data.kind==='player'){
+        if(online.spectators[uid]) return;
+        clearPending(uid);
+        if(online.assignments[uid]!==undefined){
+          online.actAssign.send(
+            {cat:online.assignments[uid],count:sim.playerCount},uid);
+          return;
+        }
+        assignPlayer(uid);
+      }
     });
     onRoomEvent(room,'onUserLeave',arg=>{
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
+      clearPending(userId);
+      if(online.spectators[userId]){
+        delete online.spectators[userId];
+        delete online.guestInputs[userId];
+        return;
+      }
       if(online.assignments[userId]!==undefined){
         const cat=online.assignments[userId];
         delete online.assignments[userId];
@@ -4679,10 +4851,12 @@ async function startOnline(role,code){
       if(cat!==undefined&&data&&STAMPS.includes(data.text)){ showStamp(sim,cat,data.text); replayRecordStamp(cat,data.text); }
     });
     online.actName.onMessage((data,meta)=>{
-      const uid=meta&&(meta.userId||meta.peerId);
+      const uid=uidOf(meta);
       const cat=online.assignments[uid];
-      if(cat!==undefined&&data) catNames[cat]=sanitizeName(data.name);
-      sendSnapshot(true);
+      if(cat!==undefined&&data){
+        catNames[cat]=sanitizeName(data.name);
+        sendSnapshot(true);
+      }
     });
     online.actReq.onMessage((data,meta)=>{
       const uid=meta&&(meta.userId||meta.peerId);
@@ -4692,39 +4866,99 @@ async function startOnline(role,code){
       if(data.type==='drop') pendingDrop[online.assignments[uid]]=true;
     });
   } else {
+    // ゲスト／鑑賞者: hello で別を伝え、ホストの割り当て（鑑賞者は
+    // 鑑賞の確認）を待つ。hello は確認が来るまで繰り返し送るので、
+    // ホストより先に入室しても、ホスト入室後に届く。
+    const spec=(role==='spectator');
     guestSim=newSim(selectedStage,2);
     refreshStageInfo(); refreshOverlay();
-    setOnlineStatus(T('joinedWaiting',{code:code}));
+    if(spec){
+      setOnlineStatus(T('spectatorWaiting'));
+      setStatus(T('spectatingStatus'));
+    } else {
+      setOnlineStatus(T('joinedWaiting',{code:code}));
+    }
+    const sendHello=target=>{
+      if(online.helloAcked||!online.actHello) return;
+      try{ online.actHello.send({kind:spec?'spectator':'player'},target); }
+      catch(e){}
+    };
+    const stopHello=()=>{
+      online.helloAcked=true;
+      if(online.helloTimer){ clearInterval(online.helloTimer);
+        online.helloTimer=null; }
+    };
     onRoomEvent(room,'onUserJoin',arg=>{
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
-      if(!online.hostId) online.hostId=userId;
+      sendHello(userId);
     });
     onRoomEvent(room,'onUserLeave',arg=>{
       const userId=(typeof arg==='string')?arg:(arg&&arg.userId);
-      if(userId===online.hostId||online.connected){
+      // ホストは割り当て／状態の送信者で確定する。他の参加者の離脱で
+      // ホスト切断と誤認しない。
+      if(userId&&online.hostId&&userId===online.hostId){
         online.connected=false;
+        online.started=false;
         setOnlineStatus(T('hostLeft'));
+        refreshOverlay();
       }
     });
-    online.actAssign.onMessage((data)=>{
+    online.actAssign.onMessage((data,meta)=>{
       if(!data) return;
+      const uid=uidOf(meta);
+      if(uid) online.hostId=uid;
+      if(spec){
+        // 鑑賞の確認（旧ホストが猫を割り当てた場合も、こちらは
+        // 鑑賞画面のまま操作しない）。
+        stopHello();
+        online.connected=true;
+        setOnlineStatus(T('spectatorConnected'));
+        return;
+      }
+      if(data.spectator||data.cat===undefined) return;
+      stopHello();
       online.myCat=data.cat;
       online.connected=true;
       try{ online.actName.send({name:readOnlineName()}); }catch(e){}
       setOnlineStatus(T('connectedAs',{n:data.cat+1,name:catStyleName(data.cat)}));
     });
-    online.actState.onMessage((data)=>{
+    online.actState.onMessage((data,meta)=>{
       if(!data) return;
+      const uid=uidOf(meta);
+      if(uid) online.hostId=uid;
       online.prevSnap=online.currSnap; online.prevAt=online.currAt;
       online.currSnap=data; online.currAt=performance.now();
+      const wasStarted=online.started;
       online.started=!!data.started; online.present=data.present||1;
+      // 一語タイトルは全員参加して開始できる状態になってから出す
+      if(!wasStarted&&online.started&&online.titleShownStage!==data.stage){
+        online.titleShownStage=data.stage;
+        titlePending=true; titleShownFor=-1; hideStageTitle();
+      }
       if(!online.connected){
         online.connected=true;
-        setOnlineStatus(T('connectedAsShort',{n:online.myCat+1}));
+        setOnlineStatus(spec?T('spectatorConnected'):
+          T('connectedAsShort',{n:online.myCat+1}));
       }
+      if(!online.helloAcked) sendHello();
     });
-    online.sendReq=(type)=>{ try{ online.actReq.send({type:type}); }catch(e){} };
-    online.sendStamp=(text)=>{ try{ online.actStamp.send({text:text}); }catch(e){} };
+    if(spec){
+      online.sendReq=function(){};
+      online.sendStamp=function(){};
+    } else {
+      online.sendReq=(type)=>{ try{ online.actReq.send({type:type}); }catch(e){} };
+      online.sendStamp=(text)=>{ try{ online.actStamp.send({text:text}); }catch(e){} };
+    }
+    sendHello();
+    let helloTries=0;
+    online.helloTimer=setInterval(()=>{
+      if(online.helloAcked||++helloTries>24){
+        if(online.helloTimer){ clearInterval(online.helloTimer);
+          online.helloTimer=null; }
+        return;
+      }
+      sendHello();
+    },450);
   }
   document.getElementById('copyInviteBtn').disabled=false;
   document.getElementById('roomCodeInput').value=code;
@@ -4778,6 +5012,7 @@ function applyGuestSnapshot(now){
   if(!curr) return;
   if(curr.stage!==guestSim.stageIndex||curr.count!==guestSim.playerCount){
     guestSim=newSim(curr.stage,curr.count);
+    online.titleShownStage=curr.stage;
     selectedStage=curr.stage;
     selectedDark=curr.stage>=NORMAL_COUNT;
     refreshStageInfo();
@@ -4915,6 +5150,7 @@ document.getElementById('onlineNameInput').addEventListener('keydown',e=>{
   e.stopPropagation();
 });
 document.getElementById('applyOnlineNameBtn').addEventListener('click',()=>{
+  if(isSpectator()){ setOnlineStatus(T('spectatingStatus')); return; }
   const name=applyMyOnlineName();
   setOnlineStatus(name?T('nameSet',{name:name}):T('nameBlank'));
 });
@@ -4929,6 +5165,12 @@ document.getElementById('joinRoomBtn').addEventListener('click',()=>{
   if(code.length<4){ setOnlineStatus(T('enterRoomCode')); return; }
   startOnline('guest',code);
 });
+document.getElementById('spectateBtn').addEventListener('click',()=>{
+  const code=document.getElementById('roomCodeInput').value.trim().toUpperCase();
+  if(code.length<4){ setOnlineStatus(T('enterRoomCode')); return; }
+  startOnline('spectator',code);
+});
+document.getElementById('leaveSpectateBtn').addEventListener('click',leaveSpectating);
 document.getElementById('copyInviteBtn').addEventListener('click',async()=>{
   if(!online.code) return;
   const url=location.origin+location.pathname+'?room='+online.code;
@@ -4983,12 +5225,13 @@ function frame(now){
   let dt=Math.min(0.1,(now-lastT)/1000); lastT=now;
   if(screen==='opening'){ drawOpening(now/1000); return; }
   logObserve(dt);
-  const isGuest=(mode==='online'&&online.role==='guest');
+  const isViewer=(mode==='online'&&
+    (online.role==='guest'||online.role==='spectator'));
   if(replayPlay){
     replayStepFrame(dt);
     refreshOverlay();
   } else if(!paused){
-    if(isGuest){
+    if(isViewer){
       applyGuestSnapshot(now);
       sendGuestInput();
     } else if(mode==='online'&&online.role==='host'&&!onlineStarted()){
@@ -5060,6 +5303,7 @@ function applyLang(){
      os.textContent===I18N.en.onlineIntro||os.textContent.startsWith('部屋を作る／入るときに')))
     os.textContent=T('onlineIntro');
   refreshStageButtons();
+  refreshSpectatorUI();
   if(document.getElementById('stageSelectPanel').classList.contains('show'))
     refreshStagePanel();
   refreshStageInfo();
@@ -5130,6 +5374,8 @@ window.__nyan={
   },
   onlineStarted:onlineStarted,
   onlinePresent:onlinePresent,
+  isSpectator:isSpectator,
+  leaveSpectating:leaveSpectating,
   cleared:function(){ return [...clearedStages]; },
   clearedDark:function(){ return [...clearedDark]; },
   get catNames(){ return catNames.slice(); },
