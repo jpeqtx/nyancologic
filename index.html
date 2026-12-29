@@ -252,6 +252,7 @@
       <button data-cat="dark" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
       <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（30面）</button>
       <button data-cat="trap" class="darkBtn" data-i18n="trap8">トラップ（8面）</button>
+      <button data-cat="hard" class="darkBtn" data-i18n="hard8">応用（難しい8面）</button>
     </div>
   </div>
   <div class="selectBlock">
@@ -333,6 +334,7 @@
         <button data-cat="dark" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
         <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（30面）</button>
         <button data-cat="trap" class="panelDarkBtn" data-i18n="trap8short">トラップ（8面）</button>
+        <button data-cat="hard" class="panelDarkBtn" data-i18n="hard8short">応用（8面）</button>
         <button id="closeStagePanelBtn" data-i18n="close">とじる</button>
       </span>
     </div>
@@ -434,7 +436,9 @@ const PARTY_COUNT = 30;                       // 人数専用（2〜6匹・各6�
 const PARTY_OFFSET = NORMAL_COUNT + DARK_COUNT; // 76
 const TRAP_COUNT = 8;                         // トラップ（座布団連動シャッター4面＋洞窟4面）
 const TRAP_OFFSET = PARTY_OFFSET + PARTY_COUNT; // 106
-const STAGE_COUNT = TRAP_OFFSET + TRAP_COUNT; // 114
+const HARD_COUNT = 8;                         // 応用（複数トラップ重ね4面＋人数専用の難しい4面）
+const HARD_OFFSET = TRAP_OFFSET + TRAP_COUNT; // 114（既存114面の番号は変えない）
+const STAGE_COUNT = HARD_OFFSET + HARD_COUNT; // 122
 const STAMPS = ['待って','いくよ','3・2・1・GO','ごめん','ナイス'];
 const CAT_STYLES=[
   {body:'#e8a05c', belly:'#fbe3c2', stripe:'#c47b3a', ear:'#f4b183', name:'茶トラ'},
@@ -464,6 +468,7 @@ const I18N={
   modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
   dark16short:'DARK（16面）', party10:'人数専用（30面）',
   party10short:'人数専用（30面）', trap8:'トラップ（8面）', trap8short:'トラップ（8面）',
+  hard8:'応用（難しい8面）', hard8short:'応用（8面）',
   start:'スタート', again:'もういちど',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
@@ -500,12 +505,15 @@ const I18N={
   stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
   stageSelectParty:'ステージ（人数専用 全30面・2〜6匹 各6面）',
   stageSelectTrap:'ステージ（トラップ 全8面・座布団シャッター4面＋洞窟4面）',
+  stageSelectHard:'ステージ（応用 全8面・かさねる4面＋人数専用の難しい4面）',
   progressDark:'DARK クリア済み {n} / {total} 面',
   progressNormal:'クリア済み {n} / {total} 面',
   progressParty:'人数専用 クリア済み {n} / {total} 面',
   progressTrap:'トラップ クリア済み {n} / {total} 面',
+  progressHard:'応用 クリア済み {n} / {total} 面',
   partyOnly:'{n}匹専用',
   partyNote:'いまは{count}匹です。{count}匹専用の面だけ開始できます。',
+  hardNote:'いまは{count}匹です。応用1〜4面と、{count}匹専用の面が開始できます。',
   partyMismatch:'この面は{n}匹専用です。いまは{count}匹なので開始できません。猫の数を{n}匹に合わせてください。',
   partyMismatchLocal:'この面は{n}匹専用です。同じ画面は2匹固定なので開始できません。オンラインで{n}匹にしてください。',
   partyPanelReason:'いまは{count}匹です。人数が合わない専用面は選べません。',
@@ -522,6 +530,7 @@ const I18N={
   next:'つぎへ', first:'最初へ',
   allClearDark:'DARK全16面クリア！', allClearNormal:'全60面クリア！',
   allClearParty:'{n}匹専用クリア！', allClearTrap:'トラップ全8面クリア！',
+  allClearHard:'応用全8面クリア！',
   allClearPartyText:'{n}匹専用の2面クリアです。「最初へ」で{n}匹専用の最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。',
   doneGuest:'最終面クリアです。ホストが「最初へ」を押すと最初の面に戻ります。「ステージをえらぶ」から好きな面も選べます（ホストの選択が全員に反映されます）。部屋に入り直す必要はありません。',
   doneHost:'最終面クリアです。「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選んでください。部屋に入り直す必要はありません。',
@@ -590,7 +599,9 @@ const I18N={
   shutterHold:'座布団を踏んでいる間だけ開く', shutterOpen:'開いている',
   shutterClosed:'閉まっている', caveOpenLeft:'入り口が開く残り {n} 秒',
   caveClosed:'入り口が閉まった。奥の座布団を踏もう', trapGenreHold:'座布団シャッター',
-  trapGenreCave:'洞窟'
+  trapGenreCave:'洞窟', hardGenreStack:'かさねる',
+  hardGenreParty:'人数専用の難しい面',
+  ballHold:'毛玉が座布団を押さえている'
  },
  en:{
   subtitle:'A co-op puzzle — carry the key to the door, and everyone goes in',
@@ -602,6 +613,7 @@ const I18N={
   modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
   dark16short:'DARK (16 stages)', party10:'Party size only (30 stages)',
   party10short:'Party only (30)', trap8:'Traps (8 stages)', trap8short:'Traps (8)',
+  hard8:'Applied (8 hard stages)', hard8short:'Applied (8)',
   start:'Start', again:'Again',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
@@ -638,12 +650,15 @@ const I18N={
   stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
   stageSelectParty:'Stages (party-size only: 30 stages, 6 per size 2–6)',
   stageSelectTrap:'Stages (traps: 8 stages, 4 cushion shutters + 4 caves)',
+  stageSelectHard:'Stages (applied: 8 stages, 4 stacked traps + 4 hard party-size)',
   progressDark:'DARK cleared {n} / {total}',
   progressNormal:'Cleared {n} / {total}',
   progressParty:'Party-size only cleared {n} / {total}',
   progressTrap:'Traps cleared {n} / {total}',
+  progressHard:'Applied cleared {n} / {total}',
   partyOnly:'{n}P ONLY',
   partyNote:'You have {count} cats. Only the {count}-cat stages can start.',
+  hardNote:'You have {count} cats. Applied stages 1-4 and the {count}-cat stages can start.',
   partyMismatch:'This stage is for {n} cats only. You have {count}, so it cannot start. Set the cat count to {n}.',
   partyMismatchLocal:'This stage is for {n} cats only. Same-screen play is fixed at 2 cats, so it cannot start. Play online with {n} cats.',
   partyPanelReason:'You have {count} cats. Party-size stages for a different count cannot be chosen.',
@@ -660,6 +675,7 @@ const I18N={
   next:'Next', first:'First',
   allClearDark:'All 16 DARK stages clear!', allClearNormal:'All 60 stages clear!',
   allClearParty:'{n}-cat stages clear!', allClearTrap:'All 8 trap stages clear!',
+  allClearHard:'All 8 applied stages clear!',
   allClearPartyText:'Both {n}-cat stages are clear. Press “First” to return to the first {n}-cat stage, or “Choose stage” to pick one.',
   doneGuest:'Final stage clear. When the host presses “First”, you return to the first stage. You can also pick a stage with “Choose stage” (the host’s choice applies to everyone). No need to rejoin the room.',
   doneHost:'Final stage clear. Press “First” to return to the first stage, or “Choose stage” to pick one. No need to rejoin the room.',
@@ -728,7 +744,9 @@ const I18N={
   shutterHold:'Open only while a cushion is held', shutterOpen:'Open',
   shutterClosed:'Closed', caveOpenLeft:'Entrance open: {n}s left',
   caveClosed:'The entrance closed. Step on the cushion deep inside',
-  trapGenreHold:'Cushion shutters', trapGenreCave:'Caves'
+  trapGenreHold:'Cushion shutters', trapGenreCave:'Caves',
+  hardGenreStack:'STACKED TRAPS', hardGenreParty:'HARD PARTY SIZE',
+  ballHold:'The yarn ball holds the cushion'
  }
 };
 function T(key,params){
@@ -887,6 +905,13 @@ const TRAP_TITLES_EN=['HOLD','GUARD','TURN','PROP',
   'CAVE','DEEP','OPEN','ESCAPE'];
 const TRAP_GENRES=['座布団シャッター','洞窟'];
 const TRAP_GENRES_EN=['CUSHION SHUTTERS','CAVES'];
+/* 応用（HARD）: 前半4面は複数トラップ重ね（2〜6匹、人数で座布団数が変わる）、
+   後半4面は人数専用の難しい面（6・5・4・3匹）。既存114面の後ろに足す。 */
+const HARD_TITLES=['いれかわり','あいず','むかいあい','もちば',
+  'かぎもち','つみかさね','でんごん','みずあそび'];
+const HARD_TITLES_EN=['HANDOVER','SIGNAL','FACING','POSTS',
+  'KEYBEARER','STACKING','MESSAGE','SPLASH'];
+const HARD_REQUIRED=[0,0,0,0,6,5,4,3]; // 0は2〜6匹対応
 function partyIndices(req){
   const out=[];
   for(let li=0;li<PARTY_COUNT;li++)
@@ -902,18 +927,22 @@ function isLastPartyForCount(index){
   return req>0&&!partyIndices(req).some(i=>i>index);
 }
 function stageCategory(index){
-  return index>=TRAP_OFFSET?'trap':
-    (index>=PARTY_OFFSET?'party':(index>=NORMAL_COUNT?'dark':'normal'));
+  return index>=HARD_OFFSET?'hard':
+    (index>=TRAP_OFFSET?'trap':
+    (index>=PARTY_OFFSET?'party':(index>=NORMAL_COUNT?'dark':'normal')));
 }
 function stageLocalIndex(index){
   const cat=stageCategory(index);
-  return cat==='trap'?index-TRAP_OFFSET:
+  return cat==='hard'?index-HARD_OFFSET:
+    (cat==='trap'?index-TRAP_OFFSET:
     (cat==='party'?index-PARTY_OFFSET:
-    (cat==='dark'?index-NORMAL_COUNT:index));
+    (cat==='dark'?index-NORMAL_COUNT:index)));
 }
 function partyRequired(index){
-  return stageCategory(index)==='party'?
-    PARTY_REQUIRED[index-PARTY_OFFSET]:0;
+  const cat=stageCategory(index);
+  if(cat==='party') return PARTY_REQUIRED[index-PARTY_OFFSET];
+  if(cat==='hard') return HARD_REQUIRED[index-HARD_OFFSET]||0;
+  return 0;
 }
 function partyMismatch(index,count){
   const req=partyRequired(index);
@@ -921,14 +950,17 @@ function partyMismatch(index,count){
 }
 function stageTitleWord(index){
   const cat=stageCategory(index), li=stageLocalIndex(index);
-  if(lang==='en') return cat==='trap'?TRAP_TITLES_EN[li]:
+  if(lang==='en') return cat==='hard'?HARD_TITLES_EN[li]:
+    (cat==='trap'?TRAP_TITLES_EN[li]:
     (cat==='party'?PARTY_TITLES_EN[li]:
-    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li]));
-  return cat==='trap'?TRAP_TITLES[li]:
+    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li])));
+  return cat==='hard'?HARD_TITLES[li]:
+    (cat==='trap'?TRAP_TITLES[li]:
     (cat==='party'?PARTY_TITLES[li]:
-    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li]));
+    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li])));
 }
 function genreName(cat,gi){
+  if(cat==='hard') return gi===0?T('hardGenreStack'):T('hardGenreParty');
   if(cat==='trap') return gi===0?T('trapGenreHold'):T('trapGenreCave');
   if(cat==='party') return T('partyOnly',{n:gi+2});
   const dark=(cat==='dark'||cat===true);
@@ -937,19 +969,21 @@ function genreName(cat,gi){
 }
 function stageDisplayName(index){
   const cat=stageCategory(index), li=stageLocalIndex(index);
-  const head=cat==='trap'?(lang==='en'?'TRAP ':'トラップ '):
+  const head=cat==='hard'?(lang==='en'?'APPLIED ':'応用 '):
+    (cat==='trap'?(lang==='en'?'TRAP ':'トラップ '):
     (cat==='party'?(lang==='en'?'PARTY ':'人数専用 '):
-    (cat==='dark'?'DARK ':''));
-  const tail=cat==='party'?
+    (cat==='dark'?'DARK ':'')));
+  const tail=partyRequired(index)>0?
     (lang==='en'?' ('+partyRequired(index)+'P ONLY)':
       '（'+partyRequired(index)+'匹専用）'):'';
   return head+(li+1)+'「'+stageTitleWord(index)+'」'+tail;
 }
 function stageShortLabel(index){
   const cat=stageCategory(index), li=stageLocalIndex(index);
-  return cat==='trap'?'TRAP'+(li+1):
+  return cat==='hard'?'HARD'+(li+1):
+    (cat==='trap'?'TRAP'+(li+1):
     (cat==='party'?'PARTY'+(li+1):
-    (cat==='dark'?'DARK'+(li+1):String(li+1)));
+    (cat==='dark'?'DARK'+(li+1):String(li+1))));
 }
 function P(x,y,w,h,kind){ return {x:x,y:y,w:w,h:h,kind:kind||'shelf'}; }
 function spawnRow(n,x,y,gap){ const s=[]; for(let i=0;i<n;i++) s.push({x:x+i*(gap||86),y:y}); return s; }
@@ -1945,8 +1979,176 @@ function buildTrapStage(li, playerCount){
   st.objective=objective; st.hint=hint;
   return st;
 }
+
+/* ================= 応用ステージ（114〜121） =================
+   調査の応用案から、複数トラップ重ね4面（2〜6匹）と人数専用の
+   難しい4面（6・5・4・3匹）を追加した。重ねる条件は最大2つを基本とし、
+   最終の「もちば」だけ既知の仕掛け3つを順に置く（同時に重ねない）。
+   - 同時条件は人数−1個の座布団＋通る1匹で作り、窓を狭くしない
+   - 洞窟は奥の座布団を踏み直せば開く。シャッターは挟まれ押し出しのまま
+   - 毛玉は ballOk の座布団だけを押さえられる（stepShutters 側） */
+function buildHardStage(li, playerCount){
+  const req=HARD_REQUIRED[li]||0;
+  const n=req||Math.max(2,Math.min(6,playerCount||2));
+  const floorY=640;
+  const base=(W,doorX,spawnX)=>{
+    const st=baseStage({
+      width:W, height:720, killY:742, flip:false,
+      platforms:[P(-40,floorY,W+80,120,'floor')],
+      spawns:spawnRow(n,spawnX===undefined?110:spawnX,560,72),
+      door:{x:doorX,y:floorY-118,w:78,h:118}
+    });
+    st.floorY=floorY;
+    return st;
+  };
+  const wallAbove=(st,sx)=>{ st.platforms.push(P(sx-12,36,68,486,'wall')); };
+  const pad=(x,group,idx,ballOk)=>{
+    const pd=trapPad(x,floorY,group); pd.idx=idx||0;
+    if(ballOk) pd.ballOk=true;
+    return pd;
+  };
+  /* 人数-1個の座布団を sx の左に並べる（右端は sx-240） */
+  const leftPads=(sx,group,idx)=>{
+    const pads=[];
+    for(let i=0;i<n-1;i++) pads.push(pad(sx-240-(n-2-i)*115,group,idx));
+    return pads;
+  };
+  const hold=(st,sx,pads)=>{ wallAbove(st,sx);
+    st.shutters.push({kind:'hold',x:sx,y:floorY-118,w:44,h:118,pads:pads}); };
+  let st=null, objective='', hint='';
+  if(li===0){ /* いれかわり: シャッター直列2枚、どちらも人数-1個で1匹通す */
+    const W=2750, s1=850, s2=1900;
+    st=base(W,W-170);
+    hold(st,s1,leftPads(s1,0,0).concat([pad(s1+150,1,0)]));
+    hold(st,s2,leftPads(s2,0,1).concat([pad(s2+150,1,1)]));
+    st.keys=[keyAt(1280,floorY-46,false)];
+    objective='シャッターが2枚直列にある。どちらも左の座布団は人数より1つ少なく、全員で座って1匹を通し、通った猫が右の座布団で開け直す。カギは2枚の間。開け役を交代しながら全員で抜けよう。';
+    hint='通る役と開ける役を交代しよう';
+  } else if(li===1){ /* あいず: 座布団シャッター＋洞窟の時限、カギを持って戻る */
+    const W=2250, sx=980, ex=1400, caveW=650;
+    st=base(W,170,430);
+    hold(st,sx,leftPads(sx,0,0).concat([pad(sx+170,1,0)]));
+    st.platforms.push(P(ex-16,410,caveW+90,92,'rock'));
+    st.platforms.push(P(ex+caveW,410,44,230,'rock'));
+    st.caves.push({x:ex,y:410,w:caveW+44,h:230});
+    st.shutters.push({kind:'cave',x:ex,y:floorY-118,w:44,h:118,dir:1,
+      triggerX:ex+caveW-280,openTime:7,
+      pads:[Object.assign(trapPad(ex+caveW-90,floorY,0),{idx:1})]});
+    st.keys=[keyAt(ex+300,floorY-46,false)];
+    objective='座布団シャッターを交代で開けて洞窟へ入り、カギを取って戻る。洞窟の入り口は奥の座布団で7秒だけ開く。外の留守番と中の合図を合わせ、帰りもシャッターを開け合おう。扉は左端。';
+    hint='合図を合わせて、開いたらすぐ出よう';
+  } else if(li===2){ /* むかいあい: 向かい合う洞窟、配線が交差する */
+    const W=2400;
+    st=base(W,1150,880);
+    // 左の洞窟（入り口760、奥は左）／右の洞窟（入り口1640、奥は右）
+    st.platforms.push(P(96,410,680,92,'rock'),P(96,410,44,230,'rock'));
+    st.platforms.push(P(1624,410,680,92,'rock'),P(2260,410,44,230,'rock'));
+    st.caves.push({x:120,y:410,w:640,h:230});
+    st.caves.push({x:1640,y:410,w:640,h:230});
+    wallAbove(st,760); wallAbove(st,1640);
+    const leftCross=pad(210,0,1);   // 左の奥の座布団は右の入り口を開ける
+    const rightCross=pad(2130,0,0); // 右の奥の座布団は左の入り口を開ける
+    const leftRescue=[], rightRescue=[];
+    for(let i=0;i<n-1;i++){
+      leftRescue.push(pad(340+i*90,1,0));
+      rightRescue.push(pad(1700+i*90,1,1));
+    }
+    st.shutters.push({kind:'cave',x:760,y:floorY-118,w:44,h:118,dir:-1,
+      triggerX:560,openTime:8,pads:[rightCross].concat(leftRescue)});
+    st.shutters.push({kind:'cave',x:1640,y:floorY-118,w:44,h:118,dir:1,
+      triggerX:1840,openTime:8,pads:[leftCross].concat(rightRescue)});
+    st.keys=[keyAt(430,floorY-46,false)];
+    objective='洞窟が向かい合い、配線が交差している。左の奥の座布団は右の入り口を、右の奥の座布団は左の入り口を開ける。分かれて入り、合図を合わせて同時に出よう。全員が同じ洞窟に入ってしまったら、中の座布団を人数より1つ少なく踏めば開く。カギは左の洞窟、扉は真ん中。';
+    hint='向かい合って、せーので踏もう';
+  } else if(li===3){ /* もちば: 毛玉の留守番＋洞窟＋全員マークを順に */
+    const ex=1420, caveW=620, sx=1020;
+    const marksX=2180, W=marksX+n*130+260;
+    st=base(W,W-170,60);
+    st.balls.push({x:460,y:548,r:36,maxR:58,need:Math.max(1,n-1)});
+    const rescue=leftPads(760,1,0);
+    hold(st,sx,[pad(800,0,0,true)].concat(rescue,[pad(sx+170,2,0)]));
+    // 毛玉の止め具: 通る猫に押されて座布団からずれないよう、右に小さな壁を置く
+    st.platforms.push(P(880,floorY-60,24,60,'wall'));
+    st.platforms.push(P(ex-16,410,caveW+90,92,'rock'));
+    st.caves.push({x:ex,y:410,w:caveW+44,h:230});
+    const deepPads=[];
+    for(let i=0;i<n-1;i++)
+      deepPads.push(Object.assign(
+        trapPad(ex+caveW-120-(n-2-i)*105,floorY,0),{idx:1}));
+    st.shutters.push({kind:'cave',x:ex,y:floorY-118,w:44,h:118,dir:1,
+      triggerX:ex+caveW-280,openTime:9,pads:deepPads});
+    st.shutters.push({kind:'cave',x:ex+caveW,y:floorY-118,w:44,h:118,dir:1,
+      triggerX:ex+caveW-280,openTime:9,pads:deepPads});
+    st.keys=[keyAt(ex+220,floorY-46,false)];
+    const pts=[];
+    for(let i=0;i<n;i++) pts.push({x:marksX+i*130,y:floorY});
+    st.marks=gateMarks(pts);
+    objective='持ち場が3つある。まず毛玉を人数より1つ少ない猫で押して座布団に乗せ、シャッターを開けたままにしよう。次に洞窟の奥の座布団を全員で踏んで出口を開け、カギを持って出る。最後に人数分のマークを全員同時に決めよう。毛玉がずれたら、左の座布団を交代で踏んでも通れる。';
+    hint='毛玉に留守番を頼もう';
+  } else if(li===4){ /* かぎもち 6匹: 5個同時＋カギ持ちが通る、を2回 */
+    const W=2650, s1=980, s2=2050;
+    st=base(W,W-170);
+    const pads1=[], pads2=[];
+    for(let i=0;i<5;i++){ pads1.push(pad(180+i*115,0,0));
+      pads2.push(pad(1420+i*115,0,1)); }
+    hold(st,s1,pads1.concat([pad(s1+170,1,0)]));
+    hold(st,s2,pads2.concat([pad(s2+170,1,1)]));
+    st.keys=[keyAt(800,floorY-46,false)];
+    objective='6匹専用。座布団5個を5匹が同時に踏み、カギを持った1匹がシャッターを通る。通ったカギ持ちが右の座布団で開け直し、次のシャッターでも同じ役割で進もう。カギ持ちが遅れると全員が座り直しになる。';
+    hint='カギ持ちだけが通れるよ';
+  } else if(li===5){ /* つみかさね 5匹: 上る順番座布団＋5段積み */
+    const floorY2=980, W=2300;
+    st=baseStage({
+      width:W, height:1140, killY:floorY2+102, flip:false,
+      platforms:[P(-40,floorY2,W+80,140,'floor'),
+                 P(240,floorY2-490,260,24,'shelf')],
+      spawns:spawnRow(n,520,floorY2-80,72),
+      door:{x:W-170,y:floorY2-118,w:78,h:118}
+    });
+    st.floorY=floorY2;
+    const seqPts=[];
+    for(let i=0;i<5;i++){
+      const x=900+i*230, y=floorY2-i*90;
+      if(i>0) st.platforms.push(P(x-40,y,180,20,'shelf'));
+      seqPts.push({x:x,y:y});
+    }
+    st.seqPads=gatePads(seqPts); st.seqWindow=4.5;
+    st.keys=[keyAt(280,floorY2-536,false)];
+    objective='5匹専用。順番座布団は下から上へ、別々の猫が順番に座る。順番を間違えると最初から。カギの棚は5段積みでしか届かない。積む順番を決めてから登ろう。';
+    hint='下から上へ、順番に座ろう';
+  } else if(li===6){ /* でんごん 4匹: 紐＋広い隊形マーク＋逆向き順番 */
+    const W=2500;
+    st=base(W,W-170);
+    st.rope={len:250,elastic:true,stiff:0.5};
+    st.marks=gateMarks([420,650,880,1110].map(x=>({x:x,y:floorY})));
+    st.seqPads=gatePads([1980,1750,1520,1290].map(x=>({x:x,y:floorY})));
+    st.seqWindow=4.5;
+    st.keys=[keyAt(2160,floorY-46,false)];
+    objective='4匹専用。全員が紐でつながれている。広く並んだマークを隊形の間隔を保って全員同時に決め、次に順番座布団を右から左へ別々の猫でつなごう。先頭の合図を後ろへ伝える面だよ。';
+    hint='間隔を保って、合図を伝えよう';
+  } else { /* みずあそび 3匹: 的3個を別々の猫で＋座布団シャッター */
+    const W=2100, sx=1320;
+    st=base(W,W-170);
+    st.targets=[700,920,1140].map((x,i)=>({x:x,y:380,r:44,
+      hit:false,hitBy:-1,bob:0,phase:i*1.3}));
+    hold(st,sx,[pad(sx-360,0,0),pad(sx-220,0,0),pad(sx+170,1,0)]);
+    st.keys=[keyAt(sx+420,floorY-46,false)];
+    objective='3匹専用。水鉄砲の的3個を、制限時間内に別々の猫が1個ずつ当てよう。撃つ役を決めてから一斉に。その先のシャッターは座布団2個を同時に踏んで1匹を通し、交代で開け直そう。';
+    hint='的は1匹1個、せーので撃とう';
+  }
+  st.hard=true; st.genre=17; st.variant=li%4; st.dark=false;
+  st.requiredCats=req; st.party=req>0;
+  st.objective=objective; st.hint=hint;
+  return st;
+}
 function buildStage(index, playerCount){
   const n=Math.max(2,Math.min(6,playerCount||2));
+  if(index>=HARD_OFFSET){
+    const hst=buildHardStage(index-HARD_OFFSET,n);
+    hst.name='応用 '+(index-HARD_OFFSET+1)+'「'+
+      HARD_TITLES[index-HARD_OFFSET]+'」';
+    return hst;
+  }
   if(index>=TRAP_OFFSET){
     const tst=buildTrapStage(index-TRAP_OFFSET,n);
     tst.name='トラップ '+(index-TRAP_OFFSET+1)+'「'+
@@ -2426,6 +2628,17 @@ function stepShutters(sim, inputs, dt){
       if(c.ground&&(c.x+CAT_W)>pd.x&&c.x<pd.x+pd.w&&
          Math.abs((c.y+CAT_H)-pd.y)<12) return ci;
     }
+    /* 毛玉の留守番: ballOk の座布団だけ、止まった毛玉が押さえられる。
+       猫とは別の番号（100+毛玉番号）で返し、同時条件の別々判定を保つ。 */
+    if(pd.ballOk&&sim.balls){
+      for(let bi=0;bi<sim.balls.length;bi++){
+        const b=sim.balls[bi];
+        if(b.locked) continue;
+        const cx=b.x+b.r;
+        if(cx>pd.x&&cx<pd.x+pd.w&&Math.abs((b.y+b.h)-pd.y)<16&&
+           Math.abs(b.vx)<90) return 100+bi;
+      }
+    }
     return -1;
   };
   sim.shutters.forEach(sh=>{
@@ -2887,6 +3100,7 @@ function stepSim(sim, inputs, dt){
         sim.cats.forEach(c=>{ c.entered=true; c.vx=0; c.vy=0; });
         sim.phase=(sim.stageIndex===NORMAL_COUNT-1||
           sim.stageIndex===PARTY_OFFSET-1||
+          sim.stageIndex===HARD_OFFSET-1||
           sim.stageIndex===STAGE_COUNT-1||
           isLastPartyForCount(sim.stageIndex))?
           'done':'clear';
@@ -4201,10 +4415,12 @@ const PROGRESS_KEY='nyancologic-cleared-v3';
 const DARK_PROGRESS_KEY='nyancologic-cleared-dark-v1';
 const PARTY_PROGRESS_KEY='nyancologic-cleared-party-v1';
 const TRAP_PROGRESS_KEY='nyancologic-cleared-trap-v1';
+const HARD_PROGRESS_KEY='nyancologic-cleared-hard-v1';
 let clearedStages=new Set();
 let clearedDark=new Set();
 let clearedParty=new Set();
 let clearedTrap=new Set();
+let clearedHard=new Set();
 try{
   const raw=localStorage.getItem(PROGRESS_KEY);
   if(raw) clearedStages=new Set(JSON.parse(raw).filter(i=>i>=0&&i<NORMAL_COUNT));
@@ -4214,9 +4430,16 @@ try{
   if(rawp) clearedParty=new Set(JSON.parse(rawp).filter(i=>i>=0&&i<PARTY_COUNT));
   const rawt=localStorage.getItem(TRAP_PROGRESS_KEY);
   if(rawt) clearedTrap=new Set(JSON.parse(rawt).filter(i=>i>=0&&i<TRAP_COUNT));
+  const rawh=localStorage.getItem(HARD_PROGRESS_KEY);
+  if(rawh) clearedHard=new Set(JSON.parse(rawh).filter(i=>i>=0&&i<HARD_COUNT));
 }catch(e){}
 function recordClear(idx){
-  if(idx>=TRAP_OFFSET){
+  if(idx>=HARD_OFFSET){
+    const hi=idx-HARD_OFFSET;
+    if(clearedHard.has(hi)) return;
+    clearedHard.add(hi);
+    try{ localStorage.setItem(HARD_PROGRESS_KEY,JSON.stringify([...clearedHard])); }catch(e){}
+  } else if(idx>=TRAP_OFFSET){
     const ti=idx-TRAP_OFFSET;
     if(clearedTrap.has(ti)) return;
     clearedTrap.add(ti);
@@ -4261,10 +4484,12 @@ function logStamp(d){
 function logStageLabel(idx){ return stageShortLabel(idx); }
 function logTitleBoth(idx){
   const cat=stageCategory(idx), li=stageLocalIndex(idx);
-  const ja=cat==='trap'?TRAP_TITLES[li]:(cat==='party'?PARTY_TITLES[li]:
-    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li]));
-  const en=cat==='trap'?TRAP_TITLES_EN[li]:(cat==='party'?PARTY_TITLES_EN[li]:
-    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li]));
+  const ja=cat==='hard'?HARD_TITLES[li]:(cat==='trap'?TRAP_TITLES[li]:
+    (cat==='party'?PARTY_TITLES[li]:
+    (cat==='dark'?DARK_TITLES[li]:STAGE_TITLES[li])));
+  const en=cat==='hard'?HARD_TITLES_EN[li]:(cat==='trap'?TRAP_TITLES_EN[li]:
+    (cat==='party'?PARTY_TITLES_EN[li]:
+    (cat==='dark'?DARK_TITLES_EN[li]:STAGE_TITLES_EN[li])));
   return ja+'/'+en;
 }
 function logClean(v){
@@ -4897,12 +5122,19 @@ function isSpectator(){
 }
 function nextStageIndex(idx,phase,count){
   const n=count||sim.playerCount||2;
+  if(idx>=HARD_OFFSET){
+    const hardForCount=Array.from({length:HARD_COUNT},(_,i)=>HARD_OFFSET+i)
+      .filter(i=>!partyMismatch(i,n));
+    if(phase==='done') return hardForCount.length?hardForCount[0]:HARD_OFFSET;
+    const later=hardForCount.find(i=>i>idx);
+    return later===undefined?(hardForCount[0]||HARD_OFFSET):later;
+  }
   if(phase==='done'){
     if(idx>=TRAP_OFFSET) return TRAP_OFFSET;
     if(idx>=PARTY_OFFSET) return firstPartyIndex(n);
     return idx>=NORMAL_COUNT?NORMAL_COUNT:0;
   }
-  if(idx>=TRAP_OFFSET) return idx+1<STAGE_COUNT?idx+1:TRAP_OFFSET;
+  if(idx>=TRAP_OFFSET) return idx+1<HARD_OFFSET?idx+1:TRAP_OFFSET;
   if(idx>=PARTY_OFFSET){
     const later=partyIndices(n).find(i=>i>idx);
     return later===undefined?firstPartyIndex(n):later;
@@ -4967,10 +5199,11 @@ function refreshOverlay(){
     ov.classList.add('show');
   } else if(ds.phase==='done'){
     if(!isSpectator()) recordClear(ds.stageIndex);
-    title.textContent=ds.stageIndex>=TRAP_OFFSET?T('allClearTrap'):
+    title.textContent=ds.stageIndex>=HARD_OFFSET?T('allClearHard'):
+      (ds.stageIndex>=TRAP_OFFSET?T('allClearTrap'):
       (ds.stageIndex>=PARTY_OFFSET?
       T('allClearParty',{n:partyRequired(ds.stageIndex)}):
-      (ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal')));
+      (ds.stageIndex>=NORMAL_COUNT?T('allClearDark'):T('allClearNormal'))));
     text.textContent=isSpectator()?T('spectatorDone'):
       (ds.stageIndex>=PARTY_OFFSET&&ds.stageIndex<TRAP_OFFSET?
         T('allClearPartyText',{n:partyRequired(ds.stageIndex)}):
@@ -5057,7 +5290,7 @@ function refreshStagePanel(){
     T('panelGuest'):(mode==='online'?T('panelOnline'):T('panelLocal'));
   const count=displaySim().playerCount;
   const reasonEl=document.getElementById('partyPanelReason');
-  if(reasonEl) reasonEl.textContent=panelCategory==='party'?
+  if(reasonEl) reasonEl.textContent=(panelCategory==='party'||panelCategory==='hard')?
     T('partyPanelReason',{count:count}):'';
   const current=displaySim().stageIndex;
   row.innerHTML='';
@@ -5089,7 +5322,11 @@ function refreshStagePanel(){
     block.appendChild(btnRow);
     row.appendChild(block);
   };
-  if(panelCategory==='party'){
+  if(panelCategory==='hard'){
+    for(let gi=0;gi<2;gi++)
+      addBlock(T('genre')+(gi+1)+'「'+genreName('hard',gi)+'」',
+        [0,1,2,3].map(v=>HARD_OFFSET+gi*4+v),clearedHard,HARD_OFFSET);
+  } else if(panelCategory==='party'){
     for(let req=2;req<=6;req++)
       addBlock(T('partyOnly',{n:req}),partyIndices(req),clearedParty,PARTY_OFFSET);
   } else if(panelCategory==='trap'){
@@ -5331,7 +5568,14 @@ function refreshStageButtons(){
     block.appendChild(btnRow);
     row.appendChild(block);
   };
-  if(selectedCategory==='trap'){
+  if(selectedCategory==='hard'){
+    document.getElementById('stageSelectLabel').textContent=T('stageSelectHard');
+    for(let gi=0;gi<2;gi++)
+      addBlock(T('genre')+(gi+1)+'「'+genreName('hard',gi)+'」',
+        [0,1,2,3].map(v=>HARD_OFFSET+gi*4+v),clearedHard,HARD_OFFSET);
+    document.getElementById('progressLabel').textContent=
+      T('progressHard',{n:clearedHard.size,total:HARD_COUNT});
+  } else if(selectedCategory==='trap'){
     document.getElementById('stageSelectLabel').textContent=T('stageSelectTrap');
     for(let gi=0;gi<2;gi++)
       addBlock(T('genre')+(gi+1)+'「'+genreName('trap',gi)+'」',
@@ -5363,16 +5607,18 @@ function refreshStageButtons(){
   const mismatch=partyMismatch(selectedStage,count);
   const reasonEl=document.getElementById('partyReason');
   if(reasonEl) reasonEl.textContent=mismatch?partyReasonText(selectedStage,count):
-    (selectedCategory==='party'?T('partyNote',{count:count}):'');
+    (selectedCategory==='hard'?T('hardNote',{count:count}):
+      (selectedCategory==='party'?T('partyNote',{count:count}):''));
   const startBtn=document.getElementById('startBtn');
   if(startBtn) startBtn.disabled=mismatch;
 }
 document.querySelectorAll('.darkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     setSelectedCategory(btn.dataset.cat);
-    selectedStage=selectedCategory==='trap'?TRAP_OFFSET:
+    selectedStage=selectedCategory==='hard'?HARD_OFFSET:
+      (selectedCategory==='trap'?TRAP_OFFSET:
       (selectedCategory==='party'?PARTY_OFFSET:
-      (selectedCategory==='dark'?NORMAL_COUNT:0));
+      (selectedCategory==='dark'?NORMAL_COUNT:0)));
     refreshStageButtons();
   });
 });
@@ -6169,7 +6415,8 @@ window.__nyan={
              jumpHeight:JUMP_VEL*JUMP_VEL/(2*GRAVITY),STAGE_COUNT:STAGE_COUNT,
              NORMAL_COUNT:NORMAL_COUNT,DARK_COUNT:DARK_COUNT,
              PARTY_COUNT:PARTY_COUNT,PARTY_OFFSET:PARTY_OFFSET,
-             TRAP_COUNT:TRAP_COUNT,TRAP_OFFSET:TRAP_OFFSET},
+             TRAP_COUNT:TRAP_COUNT,TRAP_OFFSET:TRAP_OFFSET,
+             HARD_COUNT:HARD_COUNT,HARD_OFFSET:HARD_OFFSET},
   get sim(){ return sim; },
   get guestSim(){ return guestSim; },
   get camera(){ return camera; },
@@ -6188,6 +6435,7 @@ window.__nyan={
   clearedDark:function(){ return [...clearedDark]; },
   clearedParty:function(){ return [...clearedParty]; },
   clearedTrap:function(){ return [...clearedTrap]; },
+  clearedHard:function(){ return [...clearedHard]; },
   partyRequired:partyRequired,
   stageCategory:stageCategory,
   nextStageIndex:nextStageIndex,
@@ -6256,7 +6504,7 @@ window.__nyan={
       mines:st.mines.map(m=>m.x), decoys:st.decoys.map(m=>m.x),
       topdown:st.topdown?1:0, dark:st.dark?1:0, h:st.height,
       party:st.party?1:0, requiredCats:st.requiredCats||0,
-      trap:st.trap?1:0,
+      trap:st.trap?1:0, hard:st.hard?1:0,
       shutters:(st.shutters||[]).map(sh=>[sh.kind,sh.x,sh.pads.length]),
       lifts:st.lifts.map(l=>[l.x,l.cap]),
       rope:st.rope?st.rope.len:0,
