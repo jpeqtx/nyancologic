@@ -37,7 +37,15 @@
   .selectBlock{margin-top:16px; text-align:left;}
   .selectBlock .label{display:block; font-size:13px; font-weight:700; color:#7a5c3e; margin-bottom:6px;}
   .btnRow{display:flex; flex-wrap:wrap; gap:8px; overflow-x:auto; padding-bottom:2px;}
-  #startBtn{margin-top:22px; font-size:20px; padding:14px 44px;}
+  /* スタートはステージ一覧より上に置き、スクロールしても上部に残す */
+  #startBar{position:sticky; top:8px; z-index:20; display:flex; flex-wrap:wrap;
+    gap:8px 14px; align-items:center; justify-content:center;
+    margin-top:16px; padding:10px 12px; background:var(--panel);
+    border:2px solid var(--accent); border-radius:14px;
+    box-shadow:0 4px 14px rgba(61,44,30,.18);}
+  #startBtn{font-size:22px; padding:14px 52px; min-height:56px;}
+  #startSummary{font-size:14px; font-weight:700; color:#6b5138;}
+  #startBtnBottom{margin-top:22px; font-size:20px; padding:14px 44px;}
   #gameMain{display:none;}
   #stageInfo{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; padding:6px 2px;}
   #stageName{font-weight:700; font-size:17px;}
@@ -70,6 +78,15 @@
   .nameInput{font:inherit; font-size:15px; width:10em; padding:8px 12px;
     border:2px solid var(--border); border-radius:999px; background:#fff; color:var(--ink);}
   #onlineStatus{font-size:13px; color:#6b5138; flex-basis:100%;}
+  #onlinePanel{text-align:left; scroll-margin-top:118px;}
+  .onlineStep{flex-basis:100%; margin-top:6px;}
+  .onlineStep:first-child{margin-top:0;}
+  .stepHead{display:block; font-size:14px; font-weight:800; color:var(--ink);
+    margin-bottom:6px;}
+  .onlineHint{font-size:12px; color:#6b5138; margin-top:5px;}
+  #createRoomBtn,#joinRoomBtn{font-size:17px; padding:10px 26px; min-height:50px;}
+  #roomCodeDisplay{font-size:18px; font-weight:800; letter-spacing:.18em;
+    color:var(--accent2);}
   /* ライブ鑑賞: バッジと「鑑賞をやめる」を画面のすぐ下に置く。
      コントローラ・スタンプ・進行操作は出さない（最大化でも同じ）。 */
   #spectatorBar{display:none; flex-wrap:wrap; gap:8px; align-items:center;
@@ -124,8 +141,6 @@
   .genreBlock{margin-top:12px; text-align:left;}
   .genreBlock .glabel{display:block; font-size:13px; font-weight:700; color:#7a5c3e; margin-bottom:5px;}
   .stageBtn.cleared{border-color:var(--accent2); background:#e6f4f1;}
-  .partyReason{font-size:13px; font-weight:700; color:#b3261e; margin-top:8px;
-    min-height:1.2em; text-align:left;}
   #progressLabel{font-size:14px; font-weight:700; color:var(--accent2); margin-top:8px;}
   #overlayBtns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
   #stageTitleBig{position:absolute; inset:0; display:flex; flex-direction:column;
@@ -141,6 +156,11 @@
   #progressRow{display:flex; flex-wrap:wrap; gap:8px; align-items:center;
     margin-top:10px; overflow-x:auto; padding-bottom:2px;}
   #progressRow button{flex:none; white-space:nowrap;}
+  #progressRow #startNextBtn{flex:1 1 150px; font-size:18px; min-height:50px;
+    padding:10px 22px;}
+  @media (max-height:500px){
+    body.maximized #progressRow #startNextBtn{min-height:40px;}
+  }
   #startNextBtn{min-width:11em;}
   /* ゲーム画面内のステージ選択（部屋を出ずに選ぶ） */
   #stageSelectPanel{display:none; margin-top:10px; background:var(--panel);
@@ -236,7 +256,7 @@
     </div>
   </div>
   <div class="selectBlock">
-    <span class="label" data-i18n="catCountLabel">猫の数（人数でステージの形が変わります）</span>
+    <span class="label" data-i18n="catCountLabel">猫の数（設定した人数で遊べるステージだけ表示されます。3匹以上はオンラインです）</span>
     <div class="btnRow" id="openingCountRow">
       <button data-count="2" class="countBtn active">2匹</button>
       <button data-count="3" class="countBtn">3匹</button>
@@ -250,18 +270,22 @@
     <div class="btnRow" id="darkRow">
       <button data-cat="normal" class="darkBtn active" data-i18n="normal60">通常（60面）</button>
       <button data-cat="dark" class="darkBtn" data-i18n="dark16">DARK（高難度16面）</button>
-      <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（30面）</button>
+      <button data-cat="party" class="darkBtn" data-i18n="party10">人数専用（6面）</button>
       <button data-cat="trap" class="darkBtn" data-i18n="trap8">トラップ（8面）</button>
-      <button data-cat="hard" class="darkBtn" data-i18n="hard8">応用（難しい8面）</button>
+      <button data-cat="hard" class="darkBtn" data-i18n="hard8">応用（難しい4面）</button>
     </div>
   </div>
+  <div id="startBar">
+    <button id="startBtn" class="big" data-i18n="start">スタート</button>
+    <span id="startSummary"></span>
+  </div>
+  <div id="onlinePanelOpeningSlot"></div>
   <div class="selectBlock">
     <span class="label" id="stageSelectLabel">ステージ（全60面・15ジャンル×4面）</span>
     <div id="progressLabel"></div>
     <div id="openingStageRow"></div>
-    <div id="partyReason" class="partyReason" role="status"></div>
   </div>
-  <button id="startBtn" class="big" data-i18n="start">スタート</button>
+  <button id="startBtnBottom" class="big" data-i18n="start">スタート</button>
   <div class="btnRow" id="openingLogRow" style="justify-content:center;">
     <button id="openingLogBtn" data-i18n="log">ログ</button>
   </div>
@@ -332,14 +356,13 @@
       <span class="btnRow" style="overflow-x:auto;">
         <button data-cat="normal" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
         <button data-cat="dark" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
-        <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（30面）</button>
+        <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（6面）</button>
         <button data-cat="trap" class="panelDarkBtn" data-i18n="trap8short">トラップ（8面）</button>
-        <button data-cat="hard" class="panelDarkBtn" data-i18n="hard8short">応用（8面）</button>
+        <button data-cat="hard" class="panelDarkBtn" data-i18n="hard8short">応用（4面）</button>
         <button id="closeStagePanelBtn" data-i18n="close">とじる</button>
       </span>
     </div>
     <div id="stageSelectNote"></div>
-    <div id="partyPanelReason" class="partyReason" role="status"></div>
     <div id="panelStageRow"></div>
   </div>
 
@@ -356,18 +379,36 @@
     <button id="logBtn" data-i18n="log">ログ</button>
   </div>
 
+  <div id="onlinePanelGameSlot"></div>
   <div id="onlinePanel">
-    <div id="onlineNameRow">
-      <span class="label" data-i18n="myNameLabel">自分のなまえ（8文字まで・空欄なら番号表示）</span>
-      <input id="onlineNameInput" class="nameInput" maxlength="8" data-i18n-ph="myNamePh" placeholder="自分のなまえ" autocomplete="off">
-      <button id="applyOnlineNameBtn" data-i18n="setName">なまえを決める</button>
+    <div class="onlineStep">
+      <span class="stepHead" data-i18n="onlineStep1">1. なまえ（空欄なら番号表示）</span>
+      <div id="onlineNameRow">
+        <input id="onlineNameInput" class="nameInput" maxlength="8" data-i18n-ph="myNamePh" placeholder="自分のなまえ" autocomplete="off">
+        <button id="applyOnlineNameBtn" data-i18n="setName">なまえを決める</button>
+      </div>
     </div>
-    <button id="createRoomBtn" data-i18n="createRoom">部屋を作る（ホスト）</button>
-    <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="部屋コード" autocomplete="off">
-    <button id="joinRoomBtn" data-i18n="joinRoom">部屋に入る</button>
-    <button id="spectateBtn" data-i18n="spectate">鑑賞する</button>
-    <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピー</button>
-    <div id="onlineStatus">部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。部屋コードを入れて「鑑賞する」を押すと、プレイヤーにならずにライブ鑑賞できます（なまえは不要です）。</div>
+    <div class="onlineStep">
+      <span class="stepHead" data-i18n="onlineStep2">2. 部屋を作る／入る／鑑賞する</span>
+      <div class="btnRow">
+        <button id="createRoomBtn" class="big" data-i18n="createRoom">部屋を作る（ホスト）</button>
+      </div>
+      <div class="btnRow" style="margin-top:8px;">
+        <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="部屋コード" autocomplete="off">
+        <button id="joinRoomBtn" class="big" data-i18n="joinRoom">部屋に入る</button>
+        <button id="spectateBtn" data-i18n="spectate">鑑賞する</button>
+      </div>
+      <div class="onlineHint" data-i18n="onlineStep2Hint">招待リンクを開いた人は部屋コード入力済みです。「部屋に入る」か「鑑賞する」を押してください。</div>
+    </div>
+    <div class="onlineStep">
+      <span class="stepHead" data-i18n="onlineStep3">3. 招待リンクを送る</span>
+      <div class="btnRow">
+        <span id="roomCodeDisplay"></span>
+        <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピー</button>
+      </div>
+      <div class="onlineHint" data-i18n="onlineStep3Hint">部屋を作ると、ここに部屋コードが出て招待リンクをコピーできます。</div>
+    </div>
+    <div id="onlineStatus">1. なまえ（空欄OK）→ 2. 部屋を作る／入る／鑑賞する → 3. 招待リンクを送る。全員揃うと自動で始まります。</div>
   </div>
 
   <div class="row" id="stampRow">
@@ -464,12 +505,20 @@ const I18N={
   online:'オンライン', practice:'練習（切替）',
   catNamesLabel:'猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）',
   name1Ph:'1Pのなまえ', name2Ph:'2Pのなまえ',
-  catCountLabel:'猫の数（人数でステージの形が変わります）',
+  catCountLabel:'猫の数（設定した人数で遊べるステージだけ表示されます。3匹以上はオンラインです）',
   modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
-  dark16short:'DARK（16面）', party10:'人数専用（30面）',
-  party10short:'人数専用（30面）', trap8:'トラップ（8面）', trap8short:'トラップ（8面）',
-  hard8:'応用（難しい8面）', hard8short:'応用（8面）',
+  dark16short:'DARK（16面）', party10:'人数専用（{n}面）',
+  party10short:'人数専用（{n}面）', trap8:'トラップ（8面）', trap8short:'トラップ（8面）',
+  hard8:'応用（難しい{n}面）', hard8short:'応用（{n}面）',
   start:'スタート', again:'もういちど',
+  startSummary:'選択中：{stage}・{count}匹',
+  onlineSetupBtn:'オンラインの設定へ',
+  onlineStep1:'1. なまえ（空欄なら番号表示）',
+  onlineStep2:'2. 部屋を作る／入る／鑑賞する',
+  onlineStep2Hint:'招待リンクを開いた人は部屋コード入力済みです。「部屋に入る」か「鑑賞する」を押してください。',
+  onlineStep3:'3. 招待リンクを送る',
+  onlineStep3Hint:'部屋を作ると、ここに部屋コードが出て招待リンクをコピーできます。',
+  roomCodeShown:'部屋コード {code}',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
@@ -503,20 +552,17 @@ const I18N={
   cats:'匹', genre:'ジャンル',
   stageSelectDark:'ステージ（DARK 全16面・4ジャンル×4面）',
   stageSelectNormal:'ステージ（全60面・15ジャンル×4面）',
-  stageSelectParty:'ステージ（人数専用 全30面・2〜6匹 各6面）',
+  stageSelectParty:'ステージ（人数専用 {count}匹・{n}面）',
   stageSelectTrap:'ステージ（トラップ 全8面・座布団シャッター4面＋洞窟4面）',
-  stageSelectHard:'ステージ（応用 全8面・かさねる4面＋人数専用の難しい4面）',
+  stageSelectHard:'ステージ（応用 {count}匹で遊べる{n}面）',
   progressDark:'DARK クリア済み {n} / {total} 面',
   progressNormal:'クリア済み {n} / {total} 面',
-  progressParty:'人数専用 クリア済み {n} / {total} 面',
+  progressParty:'人数専用 {count}匹 クリア済み {n} / {total} 面',
   progressTrap:'トラップ クリア済み {n} / {total} 面',
   progressHard:'応用 クリア済み {n} / {total} 面',
   partyOnly:'{n}匹専用',
-  partyNote:'いまは{count}匹です。{count}匹専用の面だけ開始できます。',
-  hardNote:'いまは{count}匹です。応用1〜4面と、{count}匹専用の面が開始できます。',
   partyMismatch:'この面は{n}匹専用です。いまは{count}匹なので開始できません。猫の数を{n}匹に合わせてください。',
   partyMismatchLocal:'この面は{n}匹専用です。同じ画面は2匹固定なので開始できません。オンラインで{n}匹にしてください。',
-  partyPanelReason:'いまは{count}匹です。人数が合わない専用面は選べません。',
   waitingBtn:'スタート待ち（{present} / {count}人）',
   askNext:'ホストに「つぎへ」をお願いする', nextStage:'つぎのステージへ',
   askFirst:'ホストに「最初へ」をお願いする', backFirst:'最初へ戻る',
@@ -565,9 +611,9 @@ const I18N={
   enterRoomCode:'部屋コードを入力してください（6文字）。',
   inviteCopied:'招待リンクをコピーしました：{url}',
   inviteLink:'招待リンク：{url}',
-  inviteStatus:'招待リンクの部屋コード「{code}」です。自分のなまえを入れて（空欄なら番号表示）、「部屋に入る」を押してください。',
-  invitePrompt:'なまえを入れて「部屋に入る」を押してください',
-  onlineIntro:'部屋を作る／入るときに、上の欄で自分のなまえを付けられます（空欄なら番号表示）。部屋を作った人がホスト（1番の猫）になり、入った順に猫が割り当てられます。人数分のプレイヤーが揃うまで開始しません（待機表示）。部屋コードを入れて「鑑賞する」を押すと、プレイヤーにならずにライブ鑑賞できます（なまえは不要です）。',
+  inviteStatus:'招待リンクです（部屋コード「{code}」入力済み）。なまえは空欄でも大丈夫です。「部屋に入る」か「鑑賞する」を押してください。',
+  invitePrompt:'「部屋に入る」か「鑑賞する」を押してください',
+  onlineIntro:'1. Name (blank is fine) → 2. Create / join / watch a room → 3. Send the invite link. The game starts automatically when everyone is here.',
   spectatorWaiting:'鑑賞の接続を待っています…ホストとつながると、プレイヤーが揃うまでの待機画面が見えます。',
   spectatorWaitingText:'ライブ鑑賞中です。人数分のプレイヤーが揃うまで開始しません。いま {present} / {count} 人です（鑑賞者は人数に数えません）。',
   spectatorClear:'みんなで扉に入れたね（ライブ鑑賞中）。ホストが「つぎへ」を押すと、次のステージもそのまま鑑賞できます。',
@@ -609,12 +655,20 @@ const I18N={
   online:'Online', practice:'Practice (switch)',
   catNamesLabel:'Cat names (up to 8 characters; blank shows the number. For two players on one screen)',
   name1Ph:'1P name', name2Ph:'2P name',
-  catCountLabel:'Number of cats (the stage shape changes with player count)',
+  catCountLabel:'Number of cats (only stages playable with that many cats are shown; 3 or more play online)',
   modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
-  dark16short:'DARK (16 stages)', party10:'Party size only (30 stages)',
-  party10short:'Party only (30)', trap8:'Traps (8 stages)', trap8short:'Traps (8)',
-  hard8:'Applied (8 hard stages)', hard8short:'Applied (8)',
+  dark16short:'DARK (16 stages)', party10:'Party size only ({n} stages)',
+  party10short:'Party only ({n})', trap8:'Traps (8 stages)', trap8short:'Traps (8)',
+  hard8:'Applied ({n} hard stages)', hard8short:'Applied ({n})',
   start:'Start', again:'Again',
+  startSummary:'Selected: {stage}, {count} cats',
+  onlineSetupBtn:'Online setup',
+  onlineStep1:'1. Name (blank shows your number)',
+  onlineStep2:'2. Create / join / watch a room',
+  onlineStep2Hint:'If you opened an invite link, the room code is already filled in. Press “Join room” or “Watch live”.',
+  onlineStep3:'3. Send the invite link',
+  onlineStep3Hint:'After creating a room, the room code appears here and you can copy the invite link.',
+  roomCodeShown:'Room code {code}',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
@@ -648,20 +702,17 @@ const I18N={
   cats:' cats', genre:'Genre ',
   stageSelectDark:'Stages (DARK: 16 stages, 4 genres × 4)',
   stageSelectNormal:'Stages (60 stages, 15 genres × 4)',
-  stageSelectParty:'Stages (party-size only: 30 stages, 6 per size 2–6)',
+  stageSelectParty:'Stages (party-size only: {count} cats, {n} stages)',
   stageSelectTrap:'Stages (traps: 8 stages, 4 cushion shutters + 4 caves)',
-  stageSelectHard:'Stages (applied: 8 stages, 4 stacked traps + 4 hard party-size)',
+  stageSelectHard:'Stages (applied: {n} stages playable with {count} cats)',
   progressDark:'DARK cleared {n} / {total}',
   progressNormal:'Cleared {n} / {total}',
-  progressParty:'Party-size only cleared {n} / {total}',
+  progressParty:'Party-size only ({count} cats) cleared {n} / {total}',
   progressTrap:'Traps cleared {n} / {total}',
   progressHard:'Applied cleared {n} / {total}',
   partyOnly:'{n}P ONLY',
-  partyNote:'You have {count} cats. Only the {count}-cat stages can start.',
-  hardNote:'You have {count} cats. Applied stages 1-4 and the {count}-cat stages can start.',
   partyMismatch:'This stage is for {n} cats only. You have {count}, so it cannot start. Set the cat count to {n}.',
   partyMismatchLocal:'This stage is for {n} cats only. Same-screen play is fixed at 2 cats, so it cannot start. Play online with {n} cats.',
-  partyPanelReason:'You have {count} cats. Party-size stages for a different count cannot be chosen.',
   waitingBtn:'Waiting to start ({present} / {count} players)',
   askNext:'Ask the host for “Next”', nextStage:'Next stage',
   askFirst:'Ask the host for “First”', backFirst:'Back to first',
@@ -710,8 +761,8 @@ const I18N={
   enterRoomCode:'Enter the room code (6 characters).',
   inviteCopied:'Invite link copied: {url}',
   inviteLink:'Invite link: {url}',
-  inviteStatus:'Invite room code “{code}”. Enter your name (blank shows the number), then press “Join room”.',
-  invitePrompt:'Enter your name and press “Join room”',
+  inviteStatus:'Invite link (room code “{code}” filled in). Your name may stay blank. Press “Join room” or “Watch live”.',
+  invitePrompt:'Press “Join room” or “Watch live”',
   onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen). Enter a room code and press “Watch live” to spectate without becoming a player (no name needed).',
   spectatorWaiting:'Connecting as a spectator… Once connected to the host, you will see the waiting screen until all players are here.',
   spectatorWaitingText:'Watching live. The game starts when all players are here. Now {present} / {count} players (spectators are not counted).',
@@ -947,6 +998,34 @@ function partyRequired(index){
 function partyMismatch(index,count){
   const req=partyRequired(index);
   return req>0&&req!==count;
+}
+/* 設定した人数で遊べる面だけを表示する。合わない専用面は
+   無効化して理由を出すのではなく、最初から表示しない。 */
+function categoryRange(cat){
+  return cat==='hard'?[HARD_OFFSET,HARD_OFFSET+HARD_COUNT]:
+    (cat==='trap'?[TRAP_OFFSET,TRAP_OFFSET+TRAP_COUNT]:
+    (cat==='party'?[PARTY_OFFSET,PARTY_OFFSET+PARTY_COUNT]:
+    (cat==='dark'?[NORMAL_COUNT,NORMAL_COUNT+DARK_COUNT]:[0,NORMAL_COUNT])));
+}
+function visibleStageIndices(cat,count){
+  const r=categoryRange(cat), out=[];
+  for(let i=r[0];i<r[1];i++) if(!partyMismatch(i,count)) out.push(i);
+  return out;
+}
+function firstVisibleStage(cat,count){
+  const list=visibleStageIndices(cat,count);
+  return list.length?list[0]:-1;
+}
+/* カテゴリのボタンは、表示される面数で出し、面が1つも無い
+   カテゴリはボタン自体を表示しない。 */
+function refreshCategoryButtons(selector,count){
+  document.querySelectorAll(selector).forEach(b=>{
+    const cat=b.dataset.cat;
+    const n=visibleStageIndices(cat,count).length;
+    b.style.display=n?'':'none';
+    if(cat==='party') b.textContent=T(selector==='.darkBtn'?'party10':'party10short',{n:n});
+    if(cat==='hard') b.textContent=T(selector==='.darkBtn'?'hard8':'hard8short',{n:n});
+  });
 }
 function stageTitleWord(index){
   const cat=stageCategory(index), li=stageLocalIndex(index);
@@ -5283,18 +5362,21 @@ let panelDark=false;
 function refreshStagePanel(){
   const row=document.getElementById('panelStageRow');
   if(!row) return;
+  const count=displaySim().playerCount;
+  // 表示できる面が1つも無いカテゴリは出さない
+  if(!visibleStageIndices(panelCategory,count).length) panelCategory='normal';
   panelDark=(panelCategory==='dark');
   document.querySelectorAll('.panelDarkBtn').forEach(b=>
     b.classList.toggle('active',b.dataset.cat===panelCategory));
+  refreshCategoryButtons('.panelDarkBtn',count);
   document.getElementById('stageSelectNote').textContent=(isGuest()||isSpectator())?
     T('panelGuest'):(mode==='online'?T('panelOnline'):T('panelLocal'));
-  const count=displaySim().playerCount;
-  const reasonEl=document.getElementById('partyPanelReason');
-  if(reasonEl) reasonEl.textContent=(panelCategory==='party'||panelCategory==='hard')?
-    T('partyPanelReason',{count:count}):'';
   const current=displaySim().stageIndex;
   row.innerHTML='';
   const addBlock=(labelText,indices,cleared,offset)=>{
+    // 設定した人数で遊べない面は表示しない。空のブロックも出さない
+    const shown=indices.filter(i=>!partyMismatch(i,count));
+    if(!shown.length) return;
     const block=document.createElement('div');
     block.className='genreBlock';
     const label=document.createElement('span');
@@ -5303,10 +5385,9 @@ function refreshStagePanel(){
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
-    indices.forEach(i=>{
+    shown.forEach(i=>{
       const li=i-offset;
       const req=partyRequired(i);
-      const mismatch=req>0&&req!==count;
       const b=document.createElement('button');
       b.className='stageBtn panelStageBtn'+(i===current?' active':'')+
         (cleared.has(li)?' cleared':'');
@@ -5314,8 +5395,7 @@ function refreshStagePanel(){
       b.textContent=(li+1)+' '+stageTitleWord(i)+
         (req>0?(lang==='en'?' ('+req+'P ONLY)':'（'+req+'匹専用）'):'')+
         (cleared.has(li)?' ✓':'');
-      b.disabled=isGuest()||isSpectator()||mismatch;
-      if(mismatch) b.title=partyReasonText(i,count);
+      b.disabled=isGuest()||isSpectator();
       b.addEventListener('click',()=>chooseStage(i,false));
       btnRow.appendChild(b);
     });
@@ -5327,8 +5407,7 @@ function refreshStagePanel(){
       addBlock(T('genre')+(gi+1)+'「'+genreName('hard',gi)+'」',
         [0,1,2,3].map(v=>HARD_OFFSET+gi*4+v),clearedHard,HARD_OFFSET);
   } else if(panelCategory==='party'){
-    for(let req=2;req<=6;req++)
-      addBlock(T('partyOnly',{n:req}),partyIndices(req),clearedParty,PARTY_OFFSET);
+    addBlock(T('partyOnly',{n:count}),partyIndices(count),clearedParty,PARTY_OFFSET);
   } else if(panelCategory==='trap'){
     for(let gi=0;gi<2;gi++)
       addBlock(T('genre')+(gi+1)+'「'+genreName('trap',gi)+'」',
@@ -5403,6 +5482,9 @@ function goOpening(){
   online.assignments={}; online.guestInputs={}; online.spectators={};
   online.pending={}; online.helloAcked=false;
   refreshSpectatorUI();
+  const codeEl=document.getElementById('roomCodeDisplay');
+  if(codeEl) codeEl.textContent='';
+  document.getElementById('copyInviteBtn').disabled=true;
   refreshStageButtons();
   showScreen('opening');
 }
@@ -5495,9 +5577,6 @@ function setMode(m){
   document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
   document.querySelectorAll('.openingModeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
   document.getElementById('onlinePanel').classList.toggle('show',m==='online');
-  document.querySelectorAll('.countBtn').forEach(b=>{
-    b.disabled=(m==='local2'&&b.dataset.count!=='2');
-  });
   if(m==='local2'&&playerCount!==2){ playerCount=2; refreshCountButtons(); }
   refreshStageButtons();
   if(m==='practice') setStatus(T('practiceStatus'));
@@ -5527,17 +5606,33 @@ function refreshCountButtons(){
 document.querySelectorAll('.countBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     playerCount=Number(btn.dataset.count);
+    // 同じ画面は2匹固定。3匹以上を設定したらオンラインへ切り替え、
+    // その人数で遊べるステージだけがすぐ表示される形にする。
+    if(playerCount>2&&mode==='local2') setMode('online');
     refreshCountButtons();
     refreshStageButtons();
   });
 });
-/* オープニングのステージ選択（ジャンルごと／人数専用は人数ごと） */
+/* オープニングのステージ選択（ジャンルごと／人数専用は設定人数の面だけ） */
 function refreshStageButtons(){
   const row=document.getElementById('openingStageRow');
   if(!row) return;
   row.innerHTML='';
   const count=openingCatCount();
+  // 表示できる面が1つも無いカテゴリは出さない
+  if(!visibleStageIndices(selectedCategory,count).length)
+    setSelectedCategory('normal');
+  // 選択中の面が設定人数で遊べない場合は、そのカテゴリで表示される
+  // 最初の面へ選択を移す（見えない面が選択されたままにならない）
+  if(partyMismatch(selectedStage,count)){
+    const first=firstVisibleStage(stageCategory(selectedStage),count);
+    selectedStage=first>=0?first:0;
+  }
+  refreshCategoryButtons('.darkBtn',count);
   const addBlock=(labelText,indices,cleared,offset)=>{
+    // 設定した人数で遊べない面は表示しない。空のブロックも出さない
+    const shown=indices.filter(i=>!partyMismatch(i,count));
+    if(!shown.length) return;
     const block=document.createElement('div');
     block.className='genreBlock';
     const label=document.createElement('span');
@@ -5546,10 +5641,9 @@ function refreshStageButtons(){
     block.appendChild(label);
     const btnRow=document.createElement('div');
     btnRow.className='btnRow';
-    indices.forEach(i=>{
+    shown.forEach(i=>{
       const li=i-offset;
       const req=partyRequired(i);
-      const mismatch=req>0&&req!==count;
       const b=document.createElement('button');
       b.className='stageBtn'+(i===selectedStage?' active':'')+
         (cleared.has(li)?' cleared':'');
@@ -5557,8 +5651,6 @@ function refreshStageButtons(){
       b.textContent=(li+1)+' '+stageTitleWord(i)+
         (req>0?(lang==='en'?' ('+req+'P ONLY)':'（'+req+'匹専用）'):'')+
         (cleared.has(li)?' ✓':'');
-      b.disabled=mismatch;
-      if(mismatch) b.title=partyReasonText(i,count);
       b.addEventListener('click',()=>{
         selectedStage=i;
         refreshStageButtons();
@@ -5568,26 +5660,36 @@ function refreshStageButtons(){
     block.appendChild(btnRow);
     row.appendChild(block);
   };
+  // 進捗の分母は、いま表示されている面数に合わせる
+  const progress=(key,indices,cleared,offset,extra)=>{
+    const shown=indices.filter(i=>!partyMismatch(i,count));
+    const done=shown.filter(i=>cleared.has(i-offset)).length;
+    document.getElementById('progressLabel').textContent=
+      T(key,Object.assign({n:done,total:shown.length},extra||{}));
+    return shown.length;
+  };
   if(selectedCategory==='hard'){
-    document.getElementById('stageSelectLabel').textContent=T('stageSelectHard');
+    const n=progress('progressHard',visibleStageIndices('hard',count),
+      clearedHard,HARD_OFFSET);
+    document.getElementById('stageSelectLabel').textContent=
+      T('stageSelectHard',{count:count,n:n});
     for(let gi=0;gi<2;gi++)
       addBlock(T('genre')+(gi+1)+'「'+genreName('hard',gi)+'」',
         [0,1,2,3].map(v=>HARD_OFFSET+gi*4+v),clearedHard,HARD_OFFSET);
-    document.getElementById('progressLabel').textContent=
-      T('progressHard',{n:clearedHard.size,total:HARD_COUNT});
   } else if(selectedCategory==='trap'){
     document.getElementById('stageSelectLabel').textContent=T('stageSelectTrap');
     for(let gi=0;gi<2;gi++)
       addBlock(T('genre')+(gi+1)+'「'+genreName('trap',gi)+'」',
         [0,1,2,3].map(v=>TRAP_OFFSET+gi*4+v),clearedTrap,TRAP_OFFSET);
-    document.getElementById('progressLabel').textContent=
-      T('progressTrap',{n:clearedTrap.size,total:TRAP_COUNT});
+    progress('progressTrap',visibleStageIndices('trap',count),
+      clearedTrap,TRAP_OFFSET);
   } else if(selectedCategory==='party'){
-    document.getElementById('stageSelectLabel').textContent=T('stageSelectParty');
-    for(let req=2;req<=6;req++)
-      addBlock(T('partyOnly',{n:req}),partyIndices(req),clearedParty,PARTY_OFFSET);
-    document.getElementById('progressLabel').textContent=
-      T('progressParty',{n:clearedParty.size,total:PARTY_COUNT});
+    const n=progress('progressParty',partyIndices(count),
+      clearedParty,PARTY_OFFSET,{count:count});
+    document.getElementById('stageSelectLabel').textContent=
+      T('stageSelectParty',{count:count,n:n});
+    addBlock(T('partyOnly',{n:count}),partyIndices(count),
+      clearedParty,PARTY_OFFSET);
   } else {
     const dark=selectedCategory==='dark';
     const genres=dark?DARK_GENRES:GENRES;
@@ -5599,26 +5701,26 @@ function refreshStageButtons(){
       addBlock(T('genre')+(gi+1)+'「'+genreName(selectedCategory,gi)+'」',
         [0,1,2,3].map(v=>offset+gi*4+v),cleared,offset);
     });
-    document.getElementById('progressLabel').textContent=dark?
-      T('progressDark',{n:clearedDark.size,total:DARK_COUNT}):
-      T('progressNormal',{n:clearedStages.size,total:NORMAL_COUNT});
+    progress(dark?'progressDark':'progressNormal',
+      visibleStageIndices(selectedCategory,count),cleared,offset);
   }
-  // 人数が合わない専用面は開始できない（理由を表示し、スタートを止める）
   const mismatch=partyMismatch(selectedStage,count);
-  const reasonEl=document.getElementById('partyReason');
-  if(reasonEl) reasonEl.textContent=mismatch?partyReasonText(selectedStage,count):
-    (selectedCategory==='hard'?T('hardNote',{count:count}):
-      (selectedCategory==='party'?T('partyNote',{count:count}):''));
   const startBtn=document.getElementById('startBtn');
   if(startBtn) startBtn.disabled=mismatch;
+  const startBtnBottom=document.getElementById('startBtnBottom');
+  if(startBtnBottom) startBtnBottom.disabled=mismatch;
+  const summary=document.getElementById('startSummary');
+  if(summary) summary.textContent=T('startSummary',
+    {stage:stageDisplayName(selectedStage),count:count});
+  const startLabel=mode==='online'?T('onlineSetupBtn'):T('start');
+  if(startBtn) startBtn.textContent=startLabel;
+  if(startBtnBottom) startBtnBottom.textContent=startLabel;
 }
 document.querySelectorAll('.darkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     setSelectedCategory(btn.dataset.cat);
-    selectedStage=selectedCategory==='hard'?HARD_OFFSET:
-      (selectedCategory==='trap'?TRAP_OFFSET:
-      (selectedCategory==='party'?PARTY_OFFSET:
-      (selectedCategory==='dark'?NORMAL_COUNT:0)));
+    const first=firstVisibleStage(selectedCategory,openingCatCount());
+    selectedStage=first>=0?first:0;
     refreshStageButtons();
   });
 });
@@ -5627,9 +5729,23 @@ function showScreen(name){
   screen=name;
   document.getElementById('opening').style.display=name==='opening'?'block':'none';
   document.getElementById('gameMain').style.display=name==='game'?'block':'none';
+  // オンライン設定は、オープニングでは選択のすぐ下、ゲーム画面では
+  // 従来の位置に出す（同じ欄を移すだけ）
+  const panel=document.getElementById('onlinePanel');
+  const slot=document.getElementById(name==='opening'?
+    'onlinePanelOpeningSlot':'onlinePanelGameSlot');
+  if(panel&&slot&&panel.parentNode!==slot) slot.appendChild(panel);
   resize();
 }
-document.getElementById('startBtn').addEventListener('click',()=>{
+function startFromOpening(){
+  if(mode==='online'){
+    // オンラインは下の設定欄で部屋を作る／入る／鑑賞する
+    const panel=document.getElementById('onlinePanel');
+    if(panel) panel.scrollIntoView({block:'start'});
+    const nameEl=document.getElementById('onlineNameInput');
+    if(nameEl) nameEl.focus();
+    return;
+  }
   const n=mode==='local2'?2:playerCount;
   if(partyMismatch(selectedStage,n)){
     refreshStageButtons();
@@ -5640,7 +5756,9 @@ document.getElementById('startBtn').addEventListener('click',()=>{
   showScreen('game');
   loadStage(selectedStage,n);
   if(mode==='online') setStatus(T('onlineStart',{n:n}));
-});
+}
+document.getElementById('startBtn').addEventListener('click',startFromOpening);
+document.getElementById('startBtnBottom').addEventListener('click',startFromOpening);
 document.getElementById('toOpeningBtn').addEventListener('click',goOpening);
 /* スタンプ */
 document.querySelectorAll('.stampBtn').forEach(btn=>{
@@ -6007,6 +6125,9 @@ async function startOnline(role,code){
   }
   document.getElementById('copyInviteBtn').disabled=false;
   document.getElementById('roomCodeInput').value=code;
+  const codeEl=document.getElementById('roomCodeDisplay');
+  if(codeEl) codeEl.textContent=T('roomCodeShown',{code:code});
+  showScreen('game');
   return true;
 }
 function snapshotOf(s){
@@ -6208,6 +6329,8 @@ document.getElementById('applyOnlineNameBtn').addEventListener('click',()=>{
 });
 document.getElementById('roomCodeInput').addEventListener('keydown',e=>{
   e.stopPropagation();
+  if(e.code==='Enter'){ e.preventDefault();
+    document.getElementById('joinRoomBtn').click(); }
 });
 document.getElementById('createRoomBtn').addEventListener('click',()=>{
   startOnline('host',makeRoomCode());
@@ -6356,6 +6479,8 @@ function applyLang(){
     os.textContent=T('onlineIntro');
   refreshStageButtons();
   refreshSpectatorUI();
+  // パネルのカテゴリ表示だけ更新する（面ボタンは開くときに作る）
+  refreshCategoryButtons('.panelDarkBtn',displaySim().playerCount);
   if(document.getElementById('stageSelectPanel').classList.contains('show'))
     refreshStagePanel();
   refreshStageInfo();
@@ -6401,11 +6526,15 @@ requestAnimationFrame(frame);
   const params=new URLSearchParams(location.search);
   const code=(params.get('room')||'').trim().toUpperCase();
   if(code){
-    showScreen('game');
+    showScreen('opening');
     setMode('online');
     document.getElementById('roomCodeInput').value=code;
     setOnlineStatus(T('inviteStatus',{code:code}));
     setStatus(T('invitePrompt'));
+    const panel=document.getElementById('onlinePanel');
+    if(panel) panel.scrollIntoView({block:'start'});
+    const nameEl=document.getElementById('onlineNameInput');
+    if(nameEl) nameEl.focus();
   }
 })();
 
@@ -6437,6 +6566,8 @@ window.__nyan={
   clearedTrap:function(){ return [...clearedTrap]; },
   clearedHard:function(){ return [...clearedHard]; },
   partyRequired:partyRequired,
+  visibleStageIndices:visibleStageIndices,
+  firstVisibleStage:firstVisibleStage,
   stageCategory:stageCategory,
   nextStageIndex:nextStageIndex,
   get catNames(){ return catNames.slice(); },
@@ -6446,7 +6577,7 @@ window.__nyan={
   loadStage:function(idx,count){ showScreen('game'); loadStage(idx,count); },
   setPaused:function(v){ paused=!!v; },
   setMode:function(m){ showScreen('game'); setMode(m); },
-  setPlayerCount:function(n){ playerCount=n; refreshCountButtons(); },
+  setPlayerCount:function(n){ playerCount=n; refreshCountButtons(); refreshStageButtons(); },
   setSelectedStage:function(i){ selectedStage=i; },
   step:function(seconds,inputs){
     const n=Math.round(seconds/STEP);
