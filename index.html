@@ -45,7 +45,6 @@
     box-shadow:0 4px 14px rgba(61,44,30,.18);}
   #startBtn{font-size:22px; padding:14px 52px; min-height:56px;}
   #startSummary{font-size:14px; font-weight:700; color:#6b5138;}
-  #startBtnBottom{margin-top:22px; font-size:20px; padding:14px 44px;}
   #gameMain{display:none;}
   #stageInfo{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; padding:6px 2px;}
   #stageName{font-weight:700; font-size:17px;}
@@ -285,7 +284,6 @@
     <div id="progressLabel"></div>
     <div id="openingStageRow"></div>
   </div>
-  <button id="startBtnBottom" class="big" data-i18n="start">スタート</button>
   <div class="btnRow" id="openingLogRow" style="justify-content:center;">
     <button id="openingLogBtn" data-i18n="log">ログ</button>
   </div>
@@ -5707,14 +5705,11 @@ function refreshStageButtons(){
   const mismatch=partyMismatch(selectedStage,count);
   const startBtn=document.getElementById('startBtn');
   if(startBtn) startBtn.disabled=mismatch;
-  const startBtnBottom=document.getElementById('startBtnBottom');
-  if(startBtnBottom) startBtnBottom.disabled=mismatch;
   const summary=document.getElementById('startSummary');
   if(summary) summary.textContent=T('startSummary',
     {stage:stageDisplayName(selectedStage),count:count});
   const startLabel=mode==='online'?T('onlineSetupBtn'):T('start');
   if(startBtn) startBtn.textContent=startLabel;
-  if(startBtnBottom) startBtnBottom.textContent=startLabel;
 }
 document.querySelectorAll('.darkBtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
@@ -5758,7 +5753,6 @@ function startFromOpening(){
   if(mode==='online') setStatus(T('onlineStart',{n:n}));
 }
 document.getElementById('startBtn').addEventListener('click',startFromOpening);
-document.getElementById('startBtnBottom').addEventListener('click',startFromOpening);
 document.getElementById('toOpeningBtn').addEventListener('click',goOpening);
 /* スタンプ */
 document.querySelectorAll('.stampBtn').forEach(btn=>{
