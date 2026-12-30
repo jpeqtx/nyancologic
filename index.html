@@ -77,14 +77,34 @@
   #stageObjective{font-size:14px; color:#6b5138;}
   #stageHint{font-size:13px; color:var(--accent2); font-weight:700;}
   #canvasWrap{position:relative; width:100%; aspect-ratio:16/9; max-height:72vh;
-    border:3px solid var(--border); border-radius:14px; overflow:hidden; background:#f7e8d0;}
+    border:3px solid var(--border); border-radius:14px; overflow:hidden; background:#f7e8d0;
+    container-type:size;}
   canvas{display:block; width:100%; height:100%;}
-  #overlay{position:absolute; inset:0; display:none; flex-direction:column; gap:12px;
+  #overlay{position:absolute; inset:0; display:none; flex-direction:column; gap:10px;
     align-items:center; justify-content:center; text-align:center;
-    background:rgba(61,44,30,.45); color:#fff; padding:16px;}
+    background:rgba(61,44,30,.45); color:#fff; padding:14px 16px; overflow:hidden;}
   #overlay.show{display:flex;}
-  #overlayTitle{font-size:clamp(22px,5vw,38px); font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,.4);}
-  #overlayText{font-size:15px; text-shadow:0 1px 4px rgba(0,0,0,.4);}
+  #overlayTitle{font-size:clamp(22px,5vw,38px); font-weight:800; line-height:1.15;
+    max-width:100%; overflow-wrap:anywhere; text-shadow:0 2px 6px rgba(0,0,0,.4);}
+  #overlayText{font-size:15px; line-height:1.5; max-width:660px;
+    overflow-wrap:anywhere; text-shadow:0 1px 4px rgba(0,0,0,.4);}
+  /* ゲーム画面の高さが小さいとき（スマホ縦向き・横向き最大化）は、
+     クリア／待ち表示の文字とボタンを画面内に収まる大きさにする */
+  @container (max-height:260px){
+    #overlay{gap:6px; padding:8px 10px;}
+    #overlayTitle{font-size:24px;}
+    #overlayText{font-size:13px; line-height:1.42;}
+    #overlayBtns{gap:8px;}
+    #overlayBtns button{min-height:38px; padding:6px 14px; font-size:14px;}
+    #overlayBtns button.big{font-size:15px; padding:7px 18px;}
+  }
+  @container (max-height:175px){
+    #overlay{gap:4px; padding:6px 10px;}
+    #overlayTitle{font-size:20px;}
+    #overlayText{font-size:12px; line-height:1.35;}
+    #overlayBtns button{min-height:34px; padding:5px 12px; font-size:13px;}
+    #overlayBtns button.big{font-size:14px; padding:6px 16px;}
+  }
   .row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;
     overflow-x:auto; padding-bottom:2px;}
   .row .label{font-size:13px; font-weight:700; color:#7a5c3e; white-space:nowrap; flex:none;}
@@ -191,10 +211,11 @@
   #overlayBtns{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
   #stageTitleBig{position:absolute; inset:0; display:flex; flex-direction:column;
     align-items:center; justify-content:center; pointer-events:none;
-    opacity:0; transition:opacity .35s; z-index:5;}
+    opacity:0; transition:opacity .35s; z-index:5; overflow:hidden; padding:8px;}
   #stageTitleBig.show{opacity:1;}
-  #stageTitleBig .word{font-size:clamp(44px,11vw,96px); font-weight:800;
-    letter-spacing:.14em; color:#3d2c1e;
+  #stageTitleBig .word{font-size:clamp(34px,11vw,96px); font-weight:800;
+    letter-spacing:.1em; color:#3d2c1e; white-space:nowrap; max-width:100%;
+    padding:0 10px; line-height:1.15;
     text-shadow:0 3px 0 #fffaf1,0 6px 22px rgba(255,250,241,.95);}
   #stageTitleBig .genre{font-size:clamp(13px,2.6vw,18px); font-weight:700;
     color:#7a5c3e; text-shadow:0 2px 8px rgba(255,250,241,.95);}
@@ -271,6 +292,125 @@
     #progressRow{margin-top:8px;}
     #progressRow button{min-height:44px;}
     #statusBar{margin-top:6px;}
+  }
+
+  /* ===== スマホ前提の表示 =====
+     横スクロールでボタンが切れないよう折り返し、決定ボタンは
+     画面下に残してスクロールしなくても押せるようにする */
+  .btnRow,.row,#wizardNav,.choiceRow,#logBtns,#spectatorBar{
+    overflow-x:visible;}
+  #touchRow{flex-wrap:nowrap;}
+  #progressRow{overflow-x:visible;}
+  #progressRow button{white-space:normal; line-height:1.25;}
+  #wizardPage2 .pageNav{position:sticky; bottom:8px;}
+  @media (max-width:640px){
+    #opening{padding:8px 8px 18px;}
+    #opening h1{font-size:31px;}
+    #opening .logo-en{font-size:17px;}
+    #opening .subtitle{font-size:12px;}
+    #openingCanvasWrap{aspect-ratio:16/6; max-height:72px; margin-top:5px;}
+    body[data-wpage="3"] #opening h1{font-size:26px;}
+    body[data-wpage="3"] #opening .logo-en{display:none;}
+    #onlinePanel{padding:10px;}
+    .onlineStep{margin-top:8px;}
+    #roomCodeInput{min-height:50px;}
+    /* 2・3ページ目では猫の帯を畳み、決定ボタンをスクロールなしで見せる */
+    body[data-wpage="2"] #openingCanvasWrap,
+    body[data-wpage="3"] #openingCanvasWrap,
+    body[data-wpage="2"] #opening .subtitle,
+    body[data-wpage="3"] #opening .subtitle{display:none;}
+    #wizardNav{margin-top:8px;}
+    .selectBlock{margin-top:10px;}
+    .langRow button{min-height:38px; padding:5px 12px;}
+    .pageTitle{font-size:18px; margin-top:12px;}
+    .choiceRow button{flex:1 1 150px; min-height:56px; font-size:16px;}
+    .countRow button{flex:1 1 30%; min-height:52px;}
+    .pageNav button{min-height:50px; padding:9px 18px;}
+    #startBtn{font-size:21px; padding:14px 40px; width:100%;}
+    #startBar{flex-direction:column;}
+    .nameInput{flex:1 1 140px; width:auto; min-width:0; min-height:48px;}
+    #onlineNameRow .nameInput{flex:1 1 150px; width:auto;}
+    #applyOnlineNameBtn{min-height:48px;}
+    #stageSelectPanel .panelHead .btnRow button{flex:1 1 30%;
+      white-space:normal; line-height:1.3; padding:7px 8px;}
+    .stageBtn{flex:1 1 42%; white-space:normal; line-height:1.3;
+      min-height:46px;}
+    #logPanel{padding:8px;}
+    #logBox{padding:10px; max-height:calc(100dvh - 16px);}
+    #replayBar{border-radius:18px; width:calc(100vw - 16px);}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #opening{padding:4px 10px 12px;}
+    #opening h1{font-size:24px; display:inline-block;}
+    #opening .logo-en{display:inline-block; font-size:15px; margin-left:8px;}
+    #opening .subtitle{display:none;}
+    #openingCanvasWrap{display:none;}
+    #wizardNav{margin-top:4px;}
+    .wizardStep{min-height:34px; padding:4px 12px;}
+    .pageTitle{font-size:17px; margin-top:8px; padding:2px 18px;}
+    .pageLead{display:none;}
+    .selectBlock{margin-top:8px;}
+    .choiceRow button{min-height:52px; font-size:15px; padding:8px 12px;}
+    .pathChoice .pathTitle{font-size:16px;}
+    .pathChoice .pathDesc{font-size:12px;}
+    .countRow button{min-height:46px;}
+    .pageNav{margin-top:10px; padding:7px 10px;}
+    .pageNav button{min-height:44px;}
+    header{padding:2px 8px 0;}
+    #gameMain header{display:none;}
+    #stageInfo{padding:2px;}
+    #canvasWrap{height:calc(100dvh - 112px); aspect-ratio:auto; max-height:none;}
+    body.maximized #canvasWrap{height:auto;}
+    body.maximized #stageInfo .langRow{display:none;}
+    /* 横モード: コントローラはゲーム画面の左右下に半透明で重ねる。
+       猫・座布団・鍵が見えなくならない濃さにする */
+    #canvasWrap #touchRow{position:absolute; left:10px; right:10px; bottom:10px;
+      z-index:6; margin:0; pointer-events:none;}
+    #canvasWrap #touchRow .touchBtn{pointer-events:auto; opacity:.88;
+      backdrop-filter:blur(2px);}
+    #touchRow{margin-top:6px;}
+    .touchBtn{width:56px; height:56px;}
+    .touchBtn.action{width:86px; height:56px;}
+    /* メニューとステージ選択は下から出る形にして、進行ボタンを隠さない */
+    #gameMenuPanel.show,#stageSelectPanel.show{
+      position:fixed; left:8px; right:8px; bottom:62px; z-index:60;
+      max-height:calc(100dvh - 76px); overflow:auto; margin-top:0;}
+    #progressRow{margin-top:6px; flex-wrap:nowrap;}
+    #progressRow button{min-height:42px; padding:7px 12px; font-size:14px;}
+    #progressRow #startNextBtn{flex:1 1 auto; min-width:0; font-size:16px;}
+    #statusBar{display:none;}
+  }
+
+  /* 部屋を作る／入る／鑑賞する: 違いと、押した後に起きることをカードで示す */
+  .pathChoice{display:flex; flex-direction:column; align-items:flex-start;
+    gap:5px; text-align:left; white-space:normal; line-height:1.45;}
+  .pathChoice .pathTitle{font-size:18px; font-weight:800;}
+  .pathChoice .pathDesc{font-size:13px; font-weight:600; color:#6b5138;}
+  .pathChoice.active .pathDesc{color:#fff;}
+  .roomChoiceGrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;
+    margin-top:10px;}
+  .roomChoice{border:2.5px solid #f0c49a; border-radius:16px; background:#fff;
+    padding:10px; text-align:left;}
+  .roomChoice button{width:100%; min-height:54px; font-size:17px; font-weight:800;
+    white-space:normal; line-height:1.3;}
+  .roomChoice p{margin:8px 2px 0; font-size:13px; line-height:1.55; color:#6b5138;}
+  #createRoomRow .roomChoice{width:100%;}
+  #roomCodeLabel{display:block; font-size:14px; font-weight:800; color:#5a3418;
+    margin-top:4px;}
+  #roomCodeInput{width:100%; min-height:54px; font-size:22px; font-weight:800;
+    text-align:center; letter-spacing:.3em; margin-top:6px;}
+  #roomCodeInput.invalid{border-color:#c9553e; outline:3px solid rgba(201,85,62,.35);}
+  #roomCodeDisplay{display:block; text-align:center; font-size:24px;
+    border:3px dashed #2a9d8f; border-radius:14px; background:#eafaf4;
+    padding:10px 8px; margin-bottom:10px; overflow-wrap:anywhere;}
+  #onlineStep3{order:-1;}
+  #copyInviteBtn{width:100%; min-height:54px; font-size:17px; font-weight:800;
+    white-space:normal;}
+  .onlineHint{font-size:13px; line-height:1.6;}
+  @media (max-width:480px){
+    .roomChoice{padding:8px;}
+    .roomChoice button{min-height:52px; font-size:16px; padding:8px 6px;}
+    .roomChoice p{font-size:12px;}
   }
 
   /* ===== ポップな見た目 =====
@@ -390,7 +530,7 @@
   <div class="langRow" aria-label="Language">
     <button class="langBtn" data-lang="ja">日本語</button>
     <button class="langBtn" data-lang="en">English</button>
-    <button class="soundBtn" data-i18n="soundOn">♪ 音あり</button>
+    <button class="soundBtn" data-i18n="soundOn">音あり</button>
   </div>
   <h1 class="gameTitle">ニャンコロジック</h1>
   <div class="logo-en">NYAN<span class="co">CO</span>LOGIC</div>
@@ -418,8 +558,14 @@
     <div class="selectBlock" id="onlinePathBlock" style="display:none;">
       <span class="label" data-i18n="onlinePathLabel">オンラインの入り方</span>
       <div class="choiceRow">
-        <button data-path="host" class="onlinePathBtn active" data-i18n="pathHost">部屋を作る</button>
-        <button data-path="join" class="onlinePathBtn" data-i18n="pathJoin">部屋に入る／鑑賞する</button>
+        <button data-path="host" class="onlinePathBtn pathChoice active">
+          <span class="pathTitle" data-i18n="pathHost">部屋を作る（招待する側）</span>
+          <span class="pathDesc" data-i18n="pathHostDesc">あなたがホストです。招待リンクを友だちに送ります。人数とステージはあなたが決めます。</span>
+        </button>
+        <button data-path="join" class="onlinePathBtn pathChoice">
+          <span class="pathTitle" data-i18n="pathJoin">部屋に入る・鑑賞する（招待された側）</span>
+          <span class="pathDesc" data-i18n="pathJoinDesc">招待リンクを開くか、部屋コードで入ります。「鑑賞する」は見るだけです。</span>
+        </button>
       </div>
     </div>
     <div class="selectBlock" id="countBlock">
@@ -553,7 +699,7 @@
   <div id="stageSelectPanel">
     <div class="panelHead">
       <span class="panelTitle" data-i18n="chooseStage">ステージをえらぶ</span>
-      <span class="btnRow" style="overflow-x:auto;">
+      <span class="btnRow">
         <button data-cat="normal" class="panelDarkBtn active" data-i18n="normal60">通常（60面）</button>
         <button data-cat="dark" class="panelDarkBtn" data-i18n="dark16short">DARK（16面）</button>
         <button data-cat="party" class="panelDarkBtn" data-i18n="party10short">人数専用（6面）</button>
@@ -578,7 +724,7 @@
     <button id="dropKeyBtn" data-i18n="dropKey">カギを置く（F）</button>
     <button id="toOpeningBtn" data-i18n="toOpening">オープニングへ戻る</button>
     <button id="logBtn" data-i18n="log">ログ</button>
-    <button class="soundBtn" data-i18n="soundOn">♪ 音あり</button>
+    <button class="soundBtn" data-i18n="soundOn">音あり</button>
   </div>
 
   <div class="row" id="stampRow">
@@ -609,26 +755,36 @@
       </div>
     </div>
     <div class="onlineStep" id="onlineStep2">
-      <span class="stepHead" data-i18n="onlineStep2">2. 部屋を作る／入る／鑑賞する</span>
-      <div class="btnRow" id="createRoomRow">
-        <button id="createRoomBtn" class="big" data-i18n="createRoom">部屋を作る（ホスト）</button>
+      <span class="stepHead" id="onlineStep2Head" data-i18n="onlineStep2">2. 部屋を作る／入る／鑑賞する</span>
+      <div id="createRoomRow">
+        <div class="roomChoice">
+          <button id="createRoomBtn" class="big" data-i18n="createRoom">部屋を作る</button>
+          <p data-i18n="createRoomDesc">押すと部屋コードと招待リンクが出ます。それを友だちに送ってください。全員が揃うと自動で始まります。あなたは1番の猫です。</p>
+        </div>
       </div>
-      <div class="btnRow" id="joinRoomRow" style="margin-top:8px;">
-        <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="部屋コード" autocomplete="off">
-        <button id="joinRoomBtn" class="big" data-i18n="joinRoom">部屋に入る</button>
-        <button id="spectateBtn" data-i18n="spectate">鑑賞する</button>
+      <div id="joinRoomRow">
+        <label id="roomCodeLabel" for="roomCodeInput" data-i18n="roomCodeLabel">部屋コード（6文字）</label>
+        <input id="roomCodeInput" maxlength="6" data-i18n-ph="roomCodePh" placeholder="例：ABC123" autocomplete="off" autocapitalize="characters">
+        <div class="onlineHint" data-i18n="roomCodeHint">招待リンクを開いた人は、部屋コードが入力済みです。そのまま下のどちらかを押してください。コードだけもらった人は、ここに入力してください。</div>
+        <div class="roomChoiceGrid">
+          <div class="roomChoice">
+            <button id="joinRoomBtn" class="big" data-i18n="joinRoom">部屋に入る</button>
+            <p data-i18n="joinRoomDesc">プレイヤーになって、自分の猫を操作します。全員が揃うと自動で始まります。</p>
+          </div>
+          <div class="roomChoice">
+            <button id="spectateBtn" data-i18n="spectate">鑑賞する</button>
+            <p data-i18n="spectateDesc">プレイヤーにならずに、みんなのプレイを見るだけです。人数には数えません。途中からでも入れます。</p>
+          </div>
+        </div>
       </div>
-      <div class="onlineHint" data-i18n="onlineStep2Hint">招待リンクを開いた人は部屋コード入力済みです。「部屋に入る」か「鑑賞する」を押してください。</div>
     </div>
     <div class="onlineStep" id="onlineStep3">
-      <span class="stepHead" data-i18n="onlineStep3">3. 招待リンクを送る</span>
-      <div class="btnRow">
-        <span id="roomCodeDisplay"></span>
-        <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピー</button>
-      </div>
-      <div class="onlineHint" data-i18n="onlineStep3Hint">部屋を作ると、ここに部屋コードが出て招待リンクをコピーできます。</div>
+      <span class="stepHead" data-i18n="onlineStep3">3. 招待リンクを友だちに送る</span>
+      <span id="roomCodeDisplay"></span>
+      <button id="copyInviteBtn" disabled data-i18n="copyInvite">招待リンクをコピーして送る</button>
+      <div class="onlineHint" data-i18n="onlineStep3Hint">コピーしたリンクを、LINEやメールなどで友だちに送ってください。開いた人は「部屋に入る」か「鑑賞する」を押すだけです。部屋コードだけを送っても、入力して入ることができます。</div>
     </div>
-    <div id="onlineStatus">なまえは空欄でも大丈夫です。全員揃うと自動で始まります。</div>
+    <div id="onlineStatus">なまえは空欄でも大丈夫です。部屋を作る側は「部屋を作る」、招待された側は部屋コードを入れて「部屋に入る」か「鑑賞する」を押してください。全員が揃うと自動で始まります。</div>
   </div>
   <div class="credit" style="text-align:center;">Studio Hot Buns @ YNGMT</div>
 </main>
@@ -705,9 +861,9 @@ const I18N={
   subtitle:'協力パズル ― カギを扉まで運んで、みんなで入ろう',
   howToPlay:'遊び方', local2:'ふたり（同じ画面）', online26:'オンライン（2〜6人）',
   online:'オンライン', practice:'練習（切替）',
-  catNamesLabel:'猫のなまえ（8文字まで・空欄なら番号表示。ふたり同じ画面用）',
+  catNamesLabel:'猫のなまえ（空欄なら番号表示）',
   name1Ph:'1Pのなまえ', name2Ph:'2Pのなまえ',
-  catCountLabel:'猫の数（設定した人数で遊べるステージだけ表示されます。3匹以上はオンラインです）',
+  catCountLabel:'猫の数（3匹以上はオンライン）',
   modeLabel:'モード', normal60:'通常（60面）', dark16:'DARK（高難度16面）',
   dark16short:'DARK（16面）', party10:'人数専用（{n}面）',
   party10short:'人数専用（{n}面）', trap8:'トラップ（8面）', trap8short:'トラップ（8面）',
@@ -718,21 +874,29 @@ const I18N={
   page3OnlineTitle:'オンライン設定',
   stepPlay:'1. 遊び方・人数', stepStage:'2. ステージ', stepConfirm:'3. 確認',
   stepOnline:'2. オンライン設定',
-  onlinePathLabel:'オンラインの入り方', pathHost:'部屋を作る',
-  pathJoin:'部屋に入る／鑑賞する',
+  onlinePathLabel:'どちらですか？', pathHost:'部屋を作る（招待する側）',
+  pathJoin:'部屋に入る・鑑賞する（招待された側）',
+  pathHostDesc:'あなたがホストです。招待リンクを友だちに送ります。人数とステージはあなたが決めます。',
+  pathJoinDesc:'招待リンクを開くか、部屋コードで入ります。「鑑賞する」は見るだけです。',
   nextPage:'つぎへ', backPage:'もどる', menu:'メニュー',
-  soundOn:'♪ 音あり', soundLow:'♪ 音小さい', soundOff:'♪ 音なし',
+  soundOn:'音あり', soundLow:'音小さい', soundOff:'音なし',
   confirmLocal:'{mode}・{count}匹・{stage}',
-  confirmOnlineHost:'オンライン・{count}匹・{stage}。なまえを決めて部屋を作ってください。',
-  confirmOnlineJoin:'招待された部屋に入るか、鑑賞してください。なまえは空欄でも大丈夫です。',
+  confirmOnlineHost:'オンライン・{count}匹・{stage}。なまえを入れて（空欄でも大丈夫です）、「部屋を作る」を押してください。',
+  confirmOnlineJoin:'遊ぶなら「部屋に入る」、見るだけなら「鑑賞する」を押してください。なまえは空欄でも大丈夫です。',
   page2Summary:'{mode}・{count}匹で遊べるステージだけ表示しています。',
   startSummary:'選択中：{stage}・{count}匹',
   onlineSetupBtn:'オンラインの設定へ',
   onlineStep1:'1. なまえ（空欄なら番号表示）',
   onlineStep2:'2. 部屋を作る／入る／鑑賞する',
-  onlineStep2Hint:'招待リンクを開いた人は部屋コード入力済みです。「部屋に入る」か「鑑賞する」を押してください。',
-  onlineStep3:'3. 招待リンクを送る',
-  onlineStep3Hint:'部屋を作ると、ここに部屋コードが出て招待リンクをコピーできます。',
+  onlineStep2Host:'2. 部屋を作る',
+  onlineStep2Join:'2. 部屋に入る／鑑賞する',
+  createRoomDesc:'押すと部屋コードと招待リンクが出ます。それを友だちに送ってください。全員が揃うと自動で始まります。あなたは1番の猫です。',
+  roomCodeLabel:'部屋コード（6文字）',
+  roomCodeHint:'招待リンクを開いた人は、部屋コードが入力済みです。そのまま下のどちらかを押してください。コードだけもらった人は、ここに入力してください。',
+  joinRoomDesc:'プレイヤーになって、自分の猫を操作します。全員が揃うと自動で始まります。',
+  spectateDesc:'プレイヤーにならずに、みんなのプレイを見るだけです。人数には数えません。途中からでも入れます。',
+  onlineStep3:'3. 招待リンクを友だちに送る',
+  onlineStep3Hint:'コピーしたリンクを、LINEやメールなどで友だちに送ってください。開いた人は「部屋に入る」か「鑑賞する」を押すだけです。部屋コードだけを送っても、入力して入ることができます。',
   roomCodeShown:'部屋コード {code}',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
@@ -740,8 +904,8 @@ const I18N={
   touchActionWater:'水鉄砲', touchActionFor:'{n}Pの猫：{label}',
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
   myNameLabel:'自分のなまえ（8文字まで・空欄なら番号表示）', myNamePh:'自分のなまえ',
-  setName:'なまえを決める', createRoom:'部屋を作る（ホスト）', roomCodePh:'部屋コード',
-  joinRoom:'部屋に入る', spectate:'鑑賞する', copyInvite:'招待リンクをコピー', stamps:'スタンプ',
+  setName:'なまえを決める', createRoom:'部屋を作る', roomCodePh:'例：ABC123',
+  joinRoom:'部屋に入る', spectate:'鑑賞する', copyInvite:'招待リンクをコピーして送る', stamps:'スタンプ',
   spectatingBadge:'ライブ鑑賞中', leaveSpectate:'鑑賞をやめる',
   spectatorNote:'プレイヤーにはなっていません。猫の操作はできません。',
   maximize:'最大化', unmaximize:'最大化を解除',
@@ -809,7 +973,7 @@ const I18N={
   practiceStatus:'練習モード: Tabキーか「猫を切替」で操作する猫を替えます',
   localStatus:'1P: A/D/W/S、2P: 矢印キー。',
   onlineStatus:'部屋を作るか、部屋コードを入れて入ってください。人数が揃うまで開始しません',
-  onlineStart:'「部屋を作る（ホスト）」で部屋を作るか、部屋コードで入ってください。猫は{n}匹、人数が揃うまで開始しません。',
+  onlineStart:'「部屋を作る」を押すか、部屋コードを入れて「部屋に入る」を押してください。猫は{n}匹、人数が揃うまで開始しません。',
   hostWaiting:'部屋コード「{code}」で待っています。いま {present} / {count} 人。人数が揃うまで開始しません。あなたは1番の猫（茶トラ）です。',
   hostReady:'全員揃いました（{present}人）。開始します。あなたは1番の猫（茶トラ）です。',
   connecting:'接続の準備中…（通信部品を読み込んでいます）',
@@ -825,12 +989,12 @@ const I18N={
   connectedAsShort:'ホストと接続しました。あなたは{n}番の猫です。',
   nameSet:'なまえを「{name}」にしました。',
   nameBlank:'なまえは空欄です。番号で表示されます。',
-  enterRoomCode:'部屋コードを入力してください（6文字）。',
+  enterRoomCode:'部屋コード（6文字）を入力してください。招待リンクをもらった場合は、そのリンクを開くと自動で入ります。',
   inviteCopied:'招待リンクをコピーしました：{url}',
   inviteLink:'招待リンク：{url}',
-  inviteStatus:'招待リンクです（部屋コード「{code}」入力済み）。なまえは空欄でも大丈夫です。「部屋に入る」か「鑑賞する」を押してください。',
+  inviteStatus:'招待リンクを開きました。部屋コード「{code}」は入力済みです。遊ぶなら「部屋に入る」、見るだけなら「鑑賞する」を押してください。なまえは空欄でも大丈夫です。',
   invitePrompt:'「部屋に入る」か「鑑賞する」を押してください',
-  onlineIntro:'なまえは空欄でも大丈夫です。全員揃うと自動で始まります。',
+  onlineIntro:'なまえは空欄でも大丈夫です。部屋を作る側は「部屋を作る」、招待された側は部屋コードを入れて「部屋に入る」か「鑑賞する」を押してください。全員が揃うと自動で始まります。',
   spectatorWaiting:'鑑賞の接続を待っています…ホストとつながると、プレイヤーが揃うまでの待機画面が見えます。',
   spectatorWaitingText:'ライブ鑑賞中です。人数分のプレイヤーが揃うまで開始しません。いま {present} / {count} 人です（鑑賞者は人数に数えません）。',
   spectatorClear:'みんなで扉に入れたね（ライブ鑑賞中）。ホストが「つぎへ」を押すと、次のステージもそのまま鑑賞できます。',
@@ -870,9 +1034,9 @@ const I18N={
   subtitle:'A co-op puzzle — carry the key to the door, and everyone goes in',
   howToPlay:'How to play', local2:'Two players (same screen)', online26:'Online (2–6 players)',
   online:'Online', practice:'Practice (switch)',
-  catNamesLabel:'Cat names (up to 8 characters; blank shows the number. For two players on one screen)',
+  catNamesLabel:'Cat names (blank shows the number)',
   name1Ph:'1P name', name2Ph:'2P name',
-  catCountLabel:'Number of cats (only stages playable with that many cats are shown; 3 or more play online)',
+  catCountLabel:'Number of cats (3 or more play online)',
   modeLabel:'Mode', normal60:'Normal (60 stages)', dark16:'DARK (16 hard stages)',
   dark16short:'DARK (16 stages)', party10:'Party size only ({n} stages)',
   party10short:'Party only ({n})', trap8:'Traps (8 stages)', trap8short:'Traps (8)',
@@ -884,21 +1048,29 @@ const I18N={
   page3OnlineTitle:'Online setup',
   stepPlay:'1. Play & cats', stepStage:'2. Stage', stepConfirm:'3. Check',
   stepOnline:'2. Online setup',
-  onlinePathLabel:'How to enter online', pathHost:'Create a room',
-  pathJoin:'Join / watch a room',
+  onlinePathLabel:'Which one are you?', pathHost:'Create a room (you invite)',
+  pathJoin:'Join / watch a room (you were invited)',
+  pathHostDesc:'You are the host. Send the invite link to friends. You choose the party size and stage.',
+  pathJoinDesc:'Open the invite link, or enter the room code. “Watch live” is watching only.',
   nextPage:'Next', backPage:'Back', menu:'Menu',
-  soundOn:'♪ Sound on', soundLow:'♪ Sound low', soundOff:'♪ Sound off',
+  soundOn:'Sound on', soundLow:'Sound low', soundOff:'Sound off',
   confirmLocal:'{mode}, {count} cats, {stage}',
-  confirmOnlineHost:'Online, {count} cats, {stage}. Set your name and create the room.',
-  confirmOnlineJoin:'Join the invited room, or watch it live. Your name may stay blank.',
+  confirmOnlineHost:'Online, {count} cats, {stage}. Enter your name (blank is fine), then press “Create a room”.',
+  confirmOnlineJoin:'Press “Join room” to play, or “Watch live” to just watch. Your name may stay blank.',
   page2Summary:'Showing only stages playable with {count} cats ({mode}).',
   startSummary:'Selected: {stage}, {count} cats',
   onlineSetupBtn:'Online setup',
   onlineStep1:'1. Name (blank shows your number)',
   onlineStep2:'2. Create / join / watch a room',
-  onlineStep2Hint:'If you opened an invite link, the room code is already filled in. Press “Join room” or “Watch live”.',
-  onlineStep3:'3. Send the invite link',
-  onlineStep3Hint:'After creating a room, the room code appears here and you can copy the invite link.',
+  onlineStep2Host:'2. Create a room',
+  onlineStep2Join:'2. Join / watch a room',
+  createRoomDesc:'Pressing this gives you a room code and an invite link to send to friends. The game starts automatically when everyone is here. You are cat 1.',
+  roomCodeLabel:'Room code (6 characters)',
+  roomCodeHint:'If you opened an invite link, the room code is already filled in — just press one of the buttons below. If you only received the code, type it here.',
+  joinRoomDesc:'Become a player and control your own cat. The game starts automatically when everyone is here.',
+  spectateDesc:'Watch everyone play without becoming a player. You are not counted in the party size, and you can join midway.',
+  onlineStep3:'3. Send the invite link to friends',
+  onlineStep3Hint:'Send the copied link to friends by message or email. They only need to press “Join room” or “Watch live”. You can also send just the room code for them to type in.',
   roomCodeShown:'Room code {code}',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
@@ -906,8 +1078,8 @@ const I18N={
   touchActionWater:'Water pistol', touchActionFor:'Cat {n}P: {label}',
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
   myNameLabel:'Your name (up to 8 characters; blank shows the number)', myNamePh:'Your name',
-  setName:'Set name', createRoom:'Create room (host)', roomCodePh:'Room code',
-  joinRoom:'Join room', spectate:'Watch live', copyInvite:'Copy invite link', stamps:'Stamps',
+  setName:'Set name', createRoom:'Create a room', roomCodePh:'e.g. ABC123',
+  joinRoom:'Join room', spectate:'Watch live', copyInvite:'Copy the invite link to send', stamps:'Stamps',
   spectatingBadge:'Watching live', leaveSpectate:'Stop watching',
   spectatorNote:'You are not a player. You cannot control a cat.',
   maximize:'Maximize', unmaximize:'Exit maximize',
@@ -975,7 +1147,7 @@ const I18N={
   practiceStatus:'Practice mode: press Tab or “Switch cat” to change cats',
   localStatus:'1P: A/D/W/S, 2P: arrow keys.',
   onlineStatus:'Create a room, or enter a room code to join. The game starts when everyone is here',
-  onlineStart:'Create a room with “Create room (host)”, or join with a room code. {n} cats; the game starts when everyone is here.',
+  onlineStart:'Press “Create a room”, or enter a room code and press “Join room”. {n} cats; the game starts when everyone is here.',
   hostWaiting:'Waiting with room code “{code}”. Now {present} / {count}. The game starts when everyone is here. You are cat 1 (brown tabby).',
   hostReady:'Everyone is here ({present} players). Starting. You are cat 1 (brown tabby).',
   connecting:'Preparing connection… (loading the networking part)',
@@ -991,10 +1163,10 @@ const I18N={
   connectedAsShort:'Connected to the host. You are cat {n}.',
   nameSet:'Your name is now “{name}”.',
   nameBlank:'Name is blank. You will be shown by number.',
-  enterRoomCode:'Enter the room code (6 characters).',
+  enterRoomCode:'Enter the room code (6 characters). If you received an invite link, opening it fills the code in for you.',
   inviteCopied:'Invite link copied: {url}',
   inviteLink:'Invite link: {url}',
-  inviteStatus:'Invite link (room code “{code}” filled in). Your name may stay blank. Press “Join room” or “Watch live”.',
+  inviteStatus:'You opened an invite link. Room code “{code}” is filled in. Press “Join room” to play, or “Watch live” to just watch. Your name may stay blank.',
   invitePrompt:'Press “Join room” or “Watch live”',
   onlineIntro:'When creating or joining a room, set your name in the field above (blank shows the number). The room creator is the host (cat 1), and cats are assigned in joining order. The game starts when everyone is here (waiting screen). Enter a room code and press “Watch live” to spectate without becoming a player (no name needed).',
   spectatorWaiting:'Connecting as a spectator… Once connected to the host, you will see the waiting screen until all players are here.',
@@ -4560,26 +4732,23 @@ function drawScene(ctx,view,sim,selectedCat,time){
     ctx.fillText(stampText,c.x+CAT_W/2,by+19);
     ctx.restore();
   });
-  if(sim.phase==='free'){
-    ctx.save();
-    ctx.font='bold 34px sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle='#c9553e';
-    ctx.fillText(localizeMsg(sim.failReason),camera.cx,camera.cy-190);
-    ctx.font='bold 19px sans-serif'; ctx.fillStyle='#6b5138';
-    ctx.fillText(T('tryAgain'),camera.cx,camera.cy-152);
-    ctx.restore();
-  }
   ctx.restore();
   // 状態バナー
-  const banner=(msg,col)=>{
+  const bannerAt=(msg,col,y)=>{
     ctx.save();
-    ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
-    const w=ctx.measureText(msg).width+30;
-    ctx.fillStyle=col; roundRect(ctx,view.w/2-w/2,10,w,34,17); ctx.fill();
+    let size=16;
+    ctx.font='bold '+size+'px sans-serif'; ctx.textAlign='center';
+    const maxW=view.w-16;
+    let w=ctx.measureText(msg).width+30;
+    if(w>maxW){ size=Math.max(11,size*(maxW-30)/(w-30));
+      ctx.font='bold '+size+'px sans-serif';
+      w=Math.min(maxW,ctx.measureText(msg).width+30); }
+    ctx.fillStyle=col; roundRect(ctx,view.w/2-w/2,y,w,34,17); ctx.fill();
     ctx.fillStyle='#fff'; ctx.textBaseline='middle';
-    ctx.fillText(msg,view.w/2,28);
+    ctx.fillText(msg,view.w/2,y+18);
     ctx.restore();
   };
+  const banner=(msg,col)=>bannerAt(msg,col,10);
   if(st.watcher&&wp){
     banner(wp.name==='closed'?T('watcherClosed'):
            wp.name==='warn'?T('watcherWarn'):T('watcherOpen'),
@@ -4621,16 +4790,7 @@ function drawScene(ctx,view,sim,selectedCat,time){
     }
     if(st.seqPads.length&&!sim.seq.done&&sim.seq.next>0)
       msgs.push([T('seqNext',{n:sim.seq.next+1,sec:Math.max(0,sim.seq.timer).toFixed(1)}),'rgba(217,154,22,.95)']);
-    msgs.slice(0,2).forEach((mm,i)=>{
-      ctx.save();
-      ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
-      const w=ctx.measureText(mm[0]).width+30;
-      ctx.fillStyle=mm[1];
-      roundRect(ctx,view.w/2-w/2,52+i*40,w,34,17); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.textBaseline='middle';
-      ctx.fillText(mm[0],view.w/2,70+i*40);
-      ctx.restore();
-    });
+    msgs.slice(0,2).forEach((mm,i)=>bannerAt(mm[0],mm[1],52+i*40));
   })();
   // 画面外のカギ・扉の方向表示
   (function(){
@@ -4654,15 +4814,38 @@ function drawScene(ctx,view,sim,selectedCat,time){
       ctx.restore();
     });
   })();
-  if(camera.clamped){
+  if(camera.clamped) banner(T('tooFar'),'rgba(201,85,62,.92)');
+  /* 失敗表示は画面座標で描く。ワールド座標だとスマホでは文字が
+     小さくなったり画面の外へ切れたりするため、幅に合わせて縮める */
+  if(sim.phase==='free'){
     ctx.save();
-    ctx.fillStyle='rgba(201,85,62,.92)';
-    ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
-    const msg=T('tooFar');
-    const w=ctx.measureText(msg).width+28;
-    roundRect(ctx,view.w/2-w/2,10,w,32,16); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textBaseline='middle';
-    ctx.fillText(msg,view.w/2,27);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const reason=localizeMsg(sim.failReason);
+    let size=Math.min(30,Math.max(19,view.w/13));
+    ctx.font='bold '+size+'px sans-serif';
+    const maxW=view.w-44;
+    const rw=ctx.measureText(reason).width;
+    if(rw>maxW){ size=Math.max(15,size*maxW/rw);
+      ctx.font='bold '+size+'px sans-serif'; }
+    const sub=T('tryAgain');
+    let subSize=Math.min(18,Math.max(13,view.w/22));
+    ctx.font='bold '+subSize+'px sans-serif';
+    const sw=ctx.measureText(sub).width;
+    if(sw>maxW){ subSize=Math.max(12,subSize*maxW/sw);
+      ctx.font='bold '+subSize+'px sans-serif'; }
+    const boxW=Math.min(view.w-16,
+      Math.max(ctx.measureText(sub).width,
+        (()=>{ ctx.font='bold '+size+'px sans-serif';
+               return ctx.measureText(reason).width; })())+36);
+    const boxH=size+subSize+30;
+    const boxY=Math.max(8,Math.min(view.h-boxH-8,view.h*0.42-boxH/2));
+    ctx.fillStyle='rgba(255,250,241,.94)';
+    ctx.strokeStyle='#c9553e'; ctx.lineWidth=2.5;
+    roundRect(ctx,view.w/2-boxW/2,boxY,boxW,boxH,16); ctx.fill(); ctx.stroke();
+    ctx.font='bold '+size+'px sans-serif'; ctx.fillStyle='#c9553e';
+    ctx.fillText(reason,view.w/2,boxY+size/2+10);
+    ctx.font='bold '+subSize+'px sans-serif'; ctx.fillStyle='#6b5138';
+    ctx.fillText(sub,view.w/2,boxY+size+subSize/2+20);
     ctx.restore();
   }
 }
@@ -5387,9 +5570,29 @@ function resize(){
   oc.height=Math.round(Math.max(120,or.height)*dpr);
   oc.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
   openingView.w=Math.max(280,or.width); openingView.h=Math.max(120,or.height);
+  const titleEl=document.getElementById('stageTitleBig');
+  if(titleEl&&titleEl.classList.contains('show')) fitStageTitle();
 }
 const openingView={w:960,h:300};
 window.addEventListener('resize',resize);
+/* 横モードではコントローラをゲーム画面に重ね、縦モードでは
+   ゲーム画面→コントローラ→スタート／つぎへ の順序に戻す */
+const landscapeQuery=window.matchMedia(
+  '(orientation: landscape) and (max-height: 520px)');
+function placeTouchRow(){
+  const row=document.getElementById('touchRow');
+  const wrap=document.getElementById('canvasWrap');
+  const progress=document.getElementById('progressRow');
+  if(!row||!wrap||!progress) return;
+  if(landscapeQuery.matches){
+    if(row.parentElement!==wrap) wrap.appendChild(row);
+  } else if(row.parentElement===wrap){
+    progress.parentElement.insertBefore(row,progress);
+  }
+}
+if(landscapeQuery.addEventListener)
+  landscapeQuery.addEventListener('change',placeTouchRow);
+window.addEventListener('resize',placeTouchRow);
 
 function setStatus(msg){ document.getElementById('statusBar').textContent=msg; }
 function refreshStageInfo(){
@@ -5399,6 +5602,21 @@ function refreshStageInfo(){
 let stageTitleTimer=null;
 let titlePending=false;   // 全員が揃ったら一語タイトルを出す
 let titleShownFor=-1;     // 表示済みのステージ番号（同じ面で二重に出さない）
+/* 一語タイトルが画面幅からはみ出さないよう、文字の大きさを合わせる */
+function fitStageTitle(){
+  const el=document.getElementById('stageTitleBig');
+  const wrap=document.getElementById('canvasWrap');
+  if(!el||!wrap) return;
+  const word=el.querySelector('.word');
+  if(!word||!word.textContent) return;
+  word.style.fontSize='';
+  const avail=Math.max(120,wrap.clientWidth-24);
+  const w=word.scrollWidth;
+  if(w>avail){
+    const cur=parseFloat(getComputedStyle(word).fontSize)||44;
+    word.style.fontSize=Math.max(20,cur*avail/w)+'px';
+  }
+}
 function hideStageTitle(){
   const el=document.getElementById('stageTitleBig');
   if(el) el.classList.remove('show');
@@ -5416,6 +5634,7 @@ function maybeShowStageTitle(){
   el.querySelector('.genre').textContent='';
   el.querySelector('.word').textContent=stageTitleWord(ds.stageIndex);
   el.classList.add('show');
+  fitStageTitle();
   titlePending=false;
   titleShownFor=ds.stageIndex;
   if(stageTitleTimer) clearTimeout(stageTitleTimer);
@@ -5495,15 +5714,19 @@ function refreshOverlay(){
   const btn3=document.getElementById('overlayBtn3');
   const ds=displaySim();
   const waiting=(mode==='online'&&!onlineStarted());
-  if(waiting) hideStageTitle(); else maybeShowStageTitle();
+  const overlayShown=waiting||ds.phase==='clear'||ds.phase==='done'||ds.phase==='free';
+  if(overlayShown) hideStageTitle(); else maybeShowStageTitle();
   refreshProgressRow();
   if(waiting){
     title.textContent=T('waitingTitle');
     text.textContent=isSpectator()?
       T('spectatorWaitingText',{present:onlinePresent(),count:ds.playerCount}):
       T('waitingText',{present:onlinePresent(),count:ds.playerCount});
-    btn.textContent=isSpectator()?T('leaveSpectate'):T('leaveRoom');
-    btn2.style.display='none';
+    const canInvite=!isSpectator()&&!!online.code;
+    btn.textContent=canInvite?T('copyInvite'):
+      (isSpectator()?T('leaveSpectate'):T('leaveRoom'));
+    btn2.textContent=T('leaveRoom');
+    btn2.style.display=canInvite?'':'none';
     btn3.style.display='none';
     ov.classList.add('show');
   } else if(ds.phase==='clear'){
@@ -5685,10 +5908,15 @@ const pendingDrop={};
 document.getElementById('restartBtn').addEventListener('click',requestRestart);
 document.getElementById('overlayBtn').addEventListener('click',()=>{
   if(isSpectator()){ leaveSpectating(); return; }
-  if(mode==='online'&&!onlineStarted()){ goOpening(); return; }
+  if(mode==='online'&&!onlineStarted()){
+    if(online.code) document.getElementById('copyInviteBtn').click();
+    else goOpening();
+    return;
+  }
   requestNext();
 });
 document.getElementById('overlayBtn2').addEventListener('click',()=>{
+  if(mode==='online'&&!onlineStarted()){ goOpening(); return; }
   toggleStagePanel(false);
   requestRestart();
 });
@@ -5856,6 +6084,7 @@ function modeLabelText(){
 function refreshWizard(){
   const skip=wizardSkipsStage();
   if(skip&&openingPage===2) openingPage=3;
+  document.body.dataset.wpage=String(openingPage);
   for(let n=1;n<=3;n++){
     const page=document.getElementById('wizardPage'+n);
     if(page) page.classList.toggle('active',openingPage===n);
@@ -5917,6 +6146,15 @@ function refreshOnlineActions(){
   if(joinRow) joinRow.style.display=showJoin?'':'none';
   if(step2) step2.style.display=(showCreate||showJoin)?'':'none';
   if(step3) step3.style.display=inRoom?'':'none';
+  const head=document.getElementById('onlineStep2Head');
+  if(head) head.textContent=(showCreate&&!showJoin)?T('onlineStep2Host'):
+    (showJoin&&!showCreate)?T('onlineStep2Join'):T('onlineStep2');
+  try{
+    if(online.code){
+      const codeEl=document.getElementById('roomCodeDisplay');
+      if(codeEl) codeEl.textContent=T('roomCodeShown',{code:online.code});
+    }
+  }catch(e){ /* 初期化前 */ }
   panel.classList.toggle('show',mode==='online');
 }
 function showOpeningPage(n){
@@ -7061,15 +7299,28 @@ document.getElementById('roomCodeInput').addEventListener('keydown',e=>{
 document.getElementById('createRoomBtn').addEventListener('click',()=>{
   startOnline('host',makeRoomCode());
 });
+function readRoomCode(){
+  const input=document.getElementById('roomCodeInput');
+  const code=input.value.trim().toUpperCase();
+  if(code.length<4){
+    input.classList.add('invalid');
+    setOnlineStatus(T('enterRoomCode'));
+    input.focus();
+    return '';
+  }
+  input.classList.remove('invalid');
+  return code;
+}
+document.getElementById('roomCodeInput').addEventListener('input',e=>{
+  e.target.classList.remove('invalid');
+});
 document.getElementById('joinRoomBtn').addEventListener('click',()=>{
-  const code=document.getElementById('roomCodeInput').value.trim().toUpperCase();
-  if(code.length<4){ setOnlineStatus(T('enterRoomCode')); return; }
-  startOnline('guest',code);
+  const code=readRoomCode();
+  if(code) startOnline('guest',code);
 });
 document.getElementById('spectateBtn').addEventListener('click',()=>{
-  const code=document.getElementById('roomCodeInput').value.trim().toUpperCase();
-  if(code.length<4){ setOnlineStatus(T('enterRoomCode')); return; }
-  startOnline('spectator',code);
+  const code=readRoomCode();
+  if(code) startOnline('spectator',code);
 });
 document.getElementById('leaveSpectateBtn').addEventListener('click',leaveSpectating);
 document.getElementById('copyInviteBtn').addEventListener('click',async()=>{
@@ -7103,11 +7354,11 @@ function drawOpening(time){
   const floorY=h-56;
   octx.fillStyle='#c99a63'; octx.fillRect(0,floorY,w,56);
   octx.fillStyle='#e0b57e'; octx.fillRect(0,floorY,w,10);
-  const span=Math.max(320,w-160);
+  const span=Math.max(120,w-150);
   openingCats.forEach((c,i)=>{
     const speed=46+i*7;
     const pos=((time*speed)+i*(span/5.5))%(span*2);
-    const x=70+(pos<span?pos:span*2-pos);
+    const x=52+(pos<span?pos:span*2-pos);
     c.x=x; c.y=floorY-CAT_H;
     c.face=pos<span?1:-1;
     c.vx=c.face*120;
@@ -7221,6 +7472,7 @@ function applyLang(){
   if(titleEl&&titleEl.classList.contains('show')){
     titleEl.querySelector('.word').textContent=
       stageTitleWord(displaySim().stageIndex);
+    fitStageTitle();
   }
 }
 function setLang(next){
@@ -7241,6 +7493,7 @@ try{
   document.getElementById('onlineNameInput').value=
     savedOnlineName!==null?savedOnlineName:(savedNames[0]||'');
 }catch(e){}
+placeTouchRow();
 showScreen('opening');
 loadStage(0,2);
 setMode('local2');
@@ -7264,8 +7517,6 @@ requestAnimationFrame(frame);
     document.getElementById('roomCodeInput').value=code;
     setOnlineStatus(T('inviteStatus',{code:code}));
     setStatus(T('invitePrompt'));
-    const nameEl=document.getElementById('onlineNameInput');
-    if(nameEl) nameEl.focus();
   }
 })();
 
