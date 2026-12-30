@@ -5978,17 +5978,20 @@ function seMeow(cat,kind,delay){
     stamp:{dur:0.18,from:0.9,peak:1.4,to:1.1,vol:0.08},
     clear:{dur:0.30,from:0.9,peak:1.55,to:1.25,vol:0.09},
     fail:{dur:0.45,from:1.15,peak:1.25,to:0.55,vol:0.09},
+    // 穴へ落ちていく声: 高いところから長く下がり続ける（失敗の声より長く低い）
+    fall:{dur:0.72,from:1.32,peak:1.42,peakAt:0.10,to:0.40,vol:0.10},
     sit:{dur:0.14,from:0.85,peak:1.1,to:0.85,vol:0.04}
   }[kind]||{dur:0.18,from:0.9,peak:1.35,to:1.05,vol:0.07};
   const osc=ctx.createOscillator(), gain=ctx.createGain();
   const filter=ctx.createBiquadFilter();
   filter.type='bandpass'; filter.Q.value=2.2;
   osc.type='sawtooth';
+  const peakAt=conf.peakAt===undefined?0.4:conf.peakAt;
   osc.frequency.setValueAtTime(base*conf.from,t0);
-  osc.frequency.exponentialRampToValueAtTime(base*conf.peak,t0+conf.dur*0.4);
+  osc.frequency.exponentialRampToValueAtTime(base*conf.peak,t0+conf.dur*peakAt);
   osc.frequency.exponentialRampToValueAtTime(base*conf.to,t0+conf.dur);
   filter.frequency.setValueAtTime(base*2.4,t0);
-  filter.frequency.exponentialRampToValueAtTime(base*3.4,t0+conf.dur*0.4);
+  filter.frequency.exponentialRampToValueAtTime(base*3.4,t0+conf.dur*peakAt);
   filter.frequency.exponentialRampToValueAtTime(base*2.0,t0+conf.dur);
   gain.gain.setValueAtTime(0.0001,t0);
   gain.gain.exponentialRampToValueAtTime(conf.vol,t0+0.03);
@@ -6016,6 +6019,12 @@ const SE_DEFS={
   door:()=>{ seTone(440,0.25,'triangle',0,0.13,880); seTone(880,0.3,'sine',0.16,0.12); },
   clear:()=>[523,659,784,1047,1319].forEach((f,i)=>seTone(f,0.28,'triangle',i*0.11,0.14)),
   fail:cat=>{ seTone(392,0.4,'sawtooth',0,0.06,147); seMeow(cat,'fail',0.03); },
+  // 穴に落ちた猫の声（落ちながら遠ざかる長鳴き。失敗の声とは別）
+  pitFall:cat=>{ seMeow(cat,'fall'); seTone(1200,0.55,'sine',0,0.03,300); },
+  // チェックポイントを切った音（旗が上がる合図の上昇チャイム）
+  checkpoint:()=>{ seNoise(0.14,0,0.045,1600,'bandpass');
+                   [784,988,1319].forEach((f,i)=>seTone(f,0.24,'sine',i*0.09,0.14));
+                   seTone(1568,0.34,'sine',0.27,0.12); },
   stamp:cat=>{ seTone(980,0.08,'square',0,0.05,620); seMeow(cat,'stamp',0.02); },
   room:()=>[784,988,1175].forEach((f,i)=>seTone(f,0.16,'triangle',i*0.08,0.13)),
   shutterOpen:()=>{ seNoise(0.22,0,0.06,900,'bandpass');
@@ -6036,7 +6045,11 @@ const SE_DEFS={
   punch:()=>{ seNoise(0.12,0,0.09,500); seTone(160,0.16,'sine',0,0.12,420); },
   ballRoll:()=>seNoise(0.35,0,0.045,360),
   boxPush:()=>seNoise(0.35,0,0.05,260),
-  rope:()=>seTone(340,0.22,'sawtooth',0,0.035,430),
+  // 紐が伸びる音: 張り具合（0〜100）で高さと強さが上がる軋み
+  rope:tension=>{ const t=Math.max(0,Math.min(100,tension||80));
+                  const f=240+t*3.2;
+                  seTone(f,0.18,'sawtooth',0,0.018+t*0.00035,f*1.28);
+                  seNoise(0.12,0,0.012+t*0.0002,900+t*8,'bandpass'); },
   mine:()=>seTone(1560,0.07,'square',0,0.04)
 };
 let lastSeAt={};
@@ -6044,13 +6057,13 @@ function playSE(name,arg){
   if(soundMode==='off'||!SE_DEFS[name]) return false;
   const now=performance.now();
   const gap=(name==='water'||name==='vacuum'||name==='lift')?1400:
-    (name==='ballRoll'||name==='boxPush'||name==='rope')?650:70;
+    (name==='ballRoll'||name==='boxPush')?650:(name==='rope'?240:70);
   if(lastSeAt[name]&&now-lastSeAt[name]<gap) return false;
   if(!ensureAudio()) return false;
   lastSeAt[name]=now;
   try{ SE_DEFS[name](arg); }catch(e){ return false; }
   sePlayed[name]=(sePlayed[name]||0)+1;
-  if(['jump','land','key','fail','stamp'].includes(name))
+  if(['jump','land','key','fail','stamp','pitFall'].includes(name))
     sePlayed.meow=(sePlayed.meow||0)+1;
   return true;
 }
@@ -6093,6 +6106,8 @@ document.addEventListener('click',e=>{
 });
 /* ゲーム中の場面変化を検知して鳴らす（自分の画面だけ） */
 let sePrev=null;
+let lastPitFallAt=0, lastPitCat=0;
+let seRopeMark=0; // 紐の伸び音を最後に鳴らした張り具合
 function soundObserve(){
   if(screen!=='game') { sePrev=null; return; }
   let ds;
@@ -6103,6 +6118,20 @@ function soundObserve(){
   let watcherName='', dogName='';
   try{ if(ds.stage.watcher) watcherName=watcherPhase(ds).name; }catch(e){}
   try{ if(ds.stage.dog) dogName=dogPhase(ds).name; }catch(e){}
+  // 穴へ落ちている猫: 床より下まで落ちて速く落下し、下に足場が無い。
+  // 谷底へ落ちる場合や橋・棚へ落ちる場合は下に足場があるので含めない。
+  // 紐でぶら下がっている間（張力が強い）は落下ではないので含めない。
+  let solList=[];
+  try{ solList=solids(ds); }catch(e){ solList=ds.stage.platforms||[]; }
+  const pitCats=ds.cats.map(c=>{
+    if(c.entered||c.inBox>=0||c.sucked>=0||c.ground) return false;
+    const feet=c.y+CAT_H;
+    if(!(c.vy>300&&feet>ds.stage.killY-72)) return false;
+    if(ds.stage.rope&&(ds.ropeTension||0)>30) return false;
+    const cx=c.x+CAT_W/2;
+    const below=solList.some(p=>p.y>=feet-8&&cx>p.x-6&&cx<p.x+(p.w||0)+6);
+    return !below;
+  });
   const cur={
     stage:ds.stageIndex, count:ds.playerCount, time:ds.time, phase:ds.phase,
     doorOpen:!!ds.doorOpen, bridgeOn:!!ds.bridgeOn, gateCount:gateCount,
@@ -6127,14 +6156,33 @@ function soundObserve(){
     boxSpeed:Math.max(0,...(ds.boxes||[]).map(b=>Math.abs(b.vx||0))),
     ropeTension:ds.ropeTension||0,
     watcherName:watcherName, dogName:dogName,
+    checkpoint:(ds.checkpoint===undefined?-1:ds.checkpoint),
+    failReason:ds.failReason||'', pitCats:pitCats,
     vy:ds.cats.map(c=>c.vy), ground:ds.cats.map(c=>!!c.ground)
   };
   const prev=sePrev; sePrev=cur;
   if(!prev||prev.stage!==cur.stage||prev.count!==cur.count||
      cur.time<prev.time-0.5) return;
   if(mode==='online'&&!onlineStarted()) return;
+  // チェックポイントを切った瞬間（全員通過して記録されたとき）
+  if(cur.checkpoint>prev.checkpoint) playSE('checkpoint');
+  // 穴へ落ち始めた猫の声（落ちていく途中で鳴らす）
+  if(cur.phase==='playing'){
+    cur.pitCats.forEach((pit,i)=>{
+      if(pit&&!(prev.pitCats&&prev.pitCats[i])){
+        if(playSE('pitFall',i)){ lastPitFallAt=performance.now(); lastPitCat=i; }
+      }
+    });
+  }
   if(cur.phase!=='playing'&&prev.phase==='playing'){
-    if(cur.phase==='free') playSE('fail',0);
+    if(cur.phase==='free'){
+      if(cur.failReason==='落ちてしまった！'){
+        // 落下の声が鳴っていれば失敗の声は重ねない。
+        // 検知できなかった場合も、穴落ちは落下の声で知らせる。
+        if(performance.now()-lastPitFallAt>900&&playSE('pitFall',lastPitCat))
+          lastPitFallAt=performance.now();
+      } else playSE('fail',0);
+    }
     else if(cur.phase==='clear'||cur.phase==='done'){
       playSE('clear');
       ds.cats.forEach((c,i)=>{ if(seMeow&&audioCtx) setTimeout(()=>playSE('stamp',i),350+i*160); });
@@ -6167,7 +6215,12 @@ function soundObserve(){
      ds.time>ds.stage.autoscroll.delay) playSE('water');
   if(cur.ballSpeed>60) playSE('ballRoll');
   if(cur.boxSpeed>30) playSE('boxPush');
-  if(cur.ropeTension>82&&prev.ropeTension<=82) playSE('rope');
+  // 紐が伸びる音: 張り始めたときと、伸びが一段進むごとに鳴らす。
+  // 緩んだら印を戻し、次に張ったときにまた鳴る形にする。
+  if(cur.ropeTension<40) seRopeMark=0;
+  else if(cur.ropeTension>=55&&cur.ropeTension-seRopeMark>=12){
+    if(playSE('rope',cur.ropeTension)) seRopeMark=cur.ropeTension;
+  }
   if(cur.watcherName&&cur.watcherName!==prev.watcherName){
     if(cur.watcherName==='warn') playSE('watcherWarn');
     if(cur.watcherName==='open') playSE('watcherOpen');
