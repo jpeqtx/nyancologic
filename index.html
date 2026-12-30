@@ -161,6 +161,7 @@
   @media (max-height:640px){
     body.maximized .touchBtn{width:52px; height:52px;}
     body.maximized .touchBtn.wide{height:52px;}
+    body.maximized .touchBtn.action{width:80px; height:52px; font-size:13px;}
     body.maximized #progressRow{flex-wrap:nowrap; overflow-x:auto;}
     body.maximized #progressRow button{min-height:40px;}
     body.maximized #statusBar{display:none;}
@@ -172,6 +173,14 @@
     touch-action:none; user-select:none; -webkit-user-select:none; background:rgba(255,255,255,.9);}
   .touchBtn.pressed{background:var(--btn-on); border-color:var(--accent);}
   .touchBtn.wide{width:auto; border-radius:999px; font-size:14px; padding:0 18px; height:64px;}
+  /* アクション（鍵を置く／水鉄砲）: しゃがむ・ジャンプの左に置く横長のボタン。
+     上段に用途、下段に効く猫（1Pなど）を出す。 */
+  .touchBtn.action{width:92px; border-radius:999px; font-size:14px; font-weight:800;
+    line-height:1.15; padding:0 6px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1px;}
+  #touchActionLabel{white-space:nowrap;}
+  #touchActionCat{font-size:11px; font-weight:800; line-height:1;
+    background:rgba(255,255,255,.75); border-radius:999px; padding:2px 8px;}
   #help{font-size:13px; line-height:1.7; color:#6b5138; margin-top:12px;
     background:var(--panel); border:2px solid var(--border); border-radius:12px; padding:10px 14px;}
   #help b{color:var(--ink);}
@@ -258,6 +267,7 @@
     #touchRow{margin-top:8px;}
     .touchBtn{width:60px; height:60px;}
     .touchBtn.wide{height:60px;}
+    .touchBtn.action{width:82px; height:60px; font-size:13px;}
     #progressRow{margin-top:8px;}
     #progressRow button{min-height:44px;}
     #statusBar{margin-top:6px;}
@@ -349,6 +359,10 @@
   #touchRight{background:#d9f4ec; border-color:#2a9d8f;}
   #touchDown{background:#fff3d6; border-color:#f2b544;}
   #touchJump{background:#e2ecff; border-color:#6d9bff;}
+  #touchAction{background:#fff0d6; border-color:#e8833a;}
+  #touchAction.has-key{background:linear-gradient(135deg,#ffd166,#f4a259);
+    border-color:#c96a12; color:#5a3418;}
+  #touchAction.shooting{background:#d6f0ff; border-color:#3a9ad9; color:#174a6b;}
   .touchBtn.pressed{background:linear-gradient(135deg,#f07300,#d6336c);
     border-color:#c2255c; color:#fff;}
   #progressRow button{background:#fff;}
@@ -520,6 +534,7 @@
     </div>
     <div class="touchGroup">
       <button class="touchBtn wide" id="touchSwitch" style="display:none;" data-i18n="switchCat">猫を切替</button>
+      <button class="touchBtn action" id="touchAction" aria-label="アクション"><span id="touchActionLabel">アクション</span><span id="touchActionCat">1P</span></button>
       <button class="touchBtn" id="touchDown" data-i18n-aria="crouch" aria-label="しゃがむ">▼</button>
       <button class="touchBtn" id="touchJump" data-i18n-aria="jump" aria-label="ジャンプ">▲</button>
     </div>
@@ -578,7 +593,7 @@
   <div id="help" data-i18n-html="help">
     <b>操作</b>：1Pは A / D で移動、W でジャンプ、S でしゃがむ（長押し）、F でカギを置く。
     2Pは ← / → で移動、↑ でジャンプ、↓ でしゃがむ（長押し）、/ でカギを置く。
-    スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン）。<br>
+    スマホではゲーム画面のすぐ下のボタンで操作します（▼がしゃがむボタン、「鍵を置く／水鉄砲」ボタンで鍵を置いたり水鉄砲を撃ったりできます）。<br>
     <b>オンラインのなまえ</b>：部屋を作る／入るときに、オンライン欄の「自分のなまえ」で名前を付けられます（空欄なら番号表示）。入った後でも書き換えて「なまえを決める」を押せば全員に反映されます。<br>
     <b>最大化</b>：「最大化」ボタンでゲーム画面を表示領域いっぱいに広げられます。もう一度押すと元の配置に戻ります。<br>
     <b>進み方</b>：クリアしたら「つぎへ」でそのまま次のステージへ進めます。オンラインでも部屋に入り直す必要はありません（ホストが「つぎへ」やステージ選択を押すと全員が移ります）。最終面をクリアしたら「最初へ」で最初の面に戻るか、「ステージをえらぶ」で好きな面を選べます。
@@ -721,6 +736,8 @@ const I18N={
   roomCodeShown:'部屋コード {code}',
   chooseStage:'ステージをえらぶ', close:'とじる', left:'左', right:'右',
   switchCat:'猫を切替', crouch:'しゃがむ', jump:'ジャンプ',
+  touchAction:'アクション', touchActionKey:'鍵を置く',
+  touchActionWater:'水鉄砲', touchActionFor:'{n}Pの猫：{label}',
   restart:'リスタート（R）', dropKey:'カギを置く（F）', toOpening:'オープニングへ戻る',
   myNameLabel:'自分のなまえ（8文字まで・空欄なら番号表示）', myNamePh:'自分のなまえ',
   setName:'なまえを決める', createRoom:'部屋を作る（ホスト）', roomCodePh:'部屋コード',
@@ -885,6 +902,8 @@ const I18N={
   roomCodeShown:'Room code {code}',
   chooseStage:'Choose stage', close:'Close', left:'Left', right:'Right',
   switchCat:'Switch cat', crouch:'Crouch', jump:'Jump',
+  touchAction:'Action', touchActionKey:'Drop key',
+  touchActionWater:'Water pistol', touchActionFor:'Cat {n}P: {label}',
   restart:'Restart (R)', dropKey:'Drop key (F)', toOpening:'Back to opening',
   myNameLabel:'Your name (up to 8 characters; blank shows the number)', myNamePh:'Your name',
   setName:'Set name', createRoom:'Create room (host)', roomCodePh:'Room code',
@@ -985,7 +1004,7 @@ const I18N={
   spectatorConnected:'Connected as a spectator. You are not a player.',
   spectatorLeft:'You stopped watching and left the room. Enter a room code, then choose “Join room” or “Watch live”.',
   spectatingStatus:'Watching live. You cannot control a cat, send stamps, restart, or choose a stage.',
-  help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key / fires the water pistol with F (hold jump to aim up). 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.<br><b>Log</b>: the “Log” button shows the play record (starts, fails, clears, anomalies) and can copy or save it. The record stays in this browser only.',
+  help:'<b>Controls</b>: 1P moves with A / D, jumps with W, crouches with S (hold), drops the key / fires the water pistol with F (hold jump to aim up). 2P moves with ← / →, jumps with ↑, crouches with ↓ (hold), drops the key with /. On phones, use the buttons right below the game screen (▼ crouches; the “Drop key / Water pistol” button drops the key or fires the water pistol).<br><b>Online names</b>: when creating or joining a room, set your name in “Your name” in the online panel (blank shows the number). You can change it after joining and press “Set name” to update everyone.<br><b>Maximize</b>: the “Maximize” button stretches the game screen to fill the display. Press it again to return.<br><b>Flow</b>: after clearing, “Next” goes straight to the next stage. Online, there is no need to rejoin the room (when the host presses “Next” or chooses a stage, everyone moves). After the final stage, “First” returns to the first stage, or “Choose stage” picks one.<br><b>Log</b>: the “Log” button shows the play record (starts, fails, clears, anomalies) and can copy or save it. The record stays in this browser only.',
   stampWait:'Wait', stampGo:'Let’s go', stampReady:'3·2·1·GO',
   stampSorry:'Sorry', stampNice:'Nice',
   heavy:'HEAVY', delivery:'DELIVERY', capacity:'Seats {n}', vacuum:'VACUUM',
@@ -2507,7 +2526,7 @@ function newSim(stageIndex, playerCount){
     stageIndex:stageIndex, stage:st, playerCount:n, seed:seed,
     cats:st.spawns.map((s,i)=>makeCat(i,s)),
     keys:st.keys.map(k=>({x:k.x,y:k.y,ox:k.x,oy:k.y,heavy:!!k.heavy,
-      taken:false,carrier:-1,delivered:false})),
+      taken:false,carrier:-1,delivered:false,noPickupBy:-1})),
     doorOpen:false, bridgeOn:!!st.bridgeOpen, bridgeTimer:st.bridgeOpen?Infinity:0,
     charge:0, markHold:0, doorHold:0, ropeTension:0,
     seq:{next:0,lastCat:-1,timer:0,done:false,used:[]}, notice:'', noticeUntil:0,
@@ -3140,7 +3159,7 @@ function stepSim(sim, inputs, dt){
       c.prevJump=!!inp.jump;
       if(inp.drop&&sim.keys.some(k=>k.carrier===ci)){
         sim.keys.forEach(k=>{ if(k.carrier===ci){ k.carrier=-1; k.taken=false;
-          k.x=c.x+6; k.y=c.y+CAT_H-34; } });
+          k.noPickupBy=ci; k.x=c.x+6; k.y=c.y+CAT_H-34; } });
         c.hasKey=false;
       }
       return;
@@ -3194,7 +3213,7 @@ function stepSim(sim, inputs, dt){
     }
     if(inp.drop&&carrying){
       sim.keys.forEach(k=>{ if(k.carrier===ci){ k.carrier=-1; k.taken=false;
-        k.x=c.x+CAT_W/2-17; k.y=c.y+CAT_H-40; } });
+        k.noPickupBy=ci; k.x=c.x+CAT_W/2-17; k.y=c.y+CAT_H-40; } });
       c.hasKey=false;
     }
     c.vy=Math.min(c.vy+GRAVITY*dt,1100);
@@ -3353,9 +3372,15 @@ function stepSim(sim, inputs, dt){
     }
     if(k.carrier<0){
       const kb={x:k.x,y:k.y,w:34,h:34};
+      // 置いた猫は、鍵から離れるまで拾い直さない（置いた瞬間の再取得防止）。
+      // 他の猫はすぐに拾えるので、受け渡しはそのままできる。
+      if(k.noPickupBy>=0){
+        const dc=sim.cats[k.noPickupBy];
+        if(!dc||!overlap(catBox(dc),kb)) k.noPickupBy=-1;
+      }
       sim.cats.forEach((c,ci)=>{
         const carrying=sim.keys.some(o=>o.carrier===ci);
-        if(k.carrier<0&&!carrying&&!c.entered&&c.inBox<0&&c.sucked<0&&overlap(catBox(c),kb)){
+        if(k.carrier<0&&ci!==k.noPickupBy&&!carrying&&!c.entered&&c.inBox<0&&c.sucked<0&&overlap(catBox(c),kb)){
           k.taken=true; k.carrier=ci; c.hasKey=true;
         }
       });
@@ -4704,7 +4729,7 @@ let screen='opening';       // opening | game
 let openingPage=1;          // 設定ページ 1|2|3
 let onlinePath='host';      // host（部屋を作る）| join（入る／鑑賞）
 const keys={};
-const touch={left:false,right:false,jump:false,down:false};
+const touch={left:false,right:false,jump:false,down:false,drop:false};
 /* クリア進捗（localStorage） */
 const PROGRESS_KEY='nyancologic-cleared-v3';
 const DARK_PROGRESS_KEY='nyancologic-cleared-dark-v1';
@@ -5441,6 +5466,7 @@ function nextStageIndex(idx,phase,count){
 function refreshProgressRow(){
   const btn=document.getElementById('startNextBtn');
   const ds=displaySim();
+  refreshTouchAction();
   const waiting=(mode==='online'&&!onlineStarted());
   if(waiting){
     btn.textContent=T('waitingBtn',{present:onlinePresent(),count:ds.playerCount});
@@ -5755,7 +5781,8 @@ function localInputs(){
   }
   const t=inputs[myCatIndex()];
   if(t){ t.left=t.left||touch.left; t.right=t.right||touch.right;
-         t.jump=t.jump||touch.jump; t.down=t.down||touch.down; }
+         t.jump=t.jump||touch.jump; t.down=t.down||touch.down;
+         t.drop=t.drop||touch.drop; }
   Object.keys(pendingDrop).forEach(k=>{
     if(inputs[k]) inputs[k].drop=true;
     delete pendingDrop[k];
@@ -5786,6 +5813,34 @@ function bindTouch(id,prop){
 }
 bindTouch('touchLeft','left'); bindTouch('touchRight','right');
 bindTouch('touchJump','jump'); bindTouch('touchDown','down');
+bindTouch('touchAction','drop');
+/* アクションボタンの表示: 鍵を持っていれば「鍵を置く」、水鉄砲の面では
+   「水鉄砲」、それ以外は「アクション」。下段に効く猫（1Pなど）を出す。
+   同じ画面ではタッチ対象の猫、オンラインでは自分の猫、練習では選択中の猫。 */
+let touchActionSig='';
+function refreshTouchAction(){
+  const btn=document.getElementById('touchAction');
+  if(!btn) return;
+  const ds=displaySim();
+  const idx=myCatIndex();
+  const cat=(idx>=0&&ds.cats)?ds.cats[idx]:null;
+  const hasKey=!!cat&&(cat.hasKey||ds.keys.some(k=>k.carrier===idx));
+  const shooting=!!(ds.stage&&ds.stage.targets&&ds.stage.targets.length);
+  const kind=hasKey?'key':(shooting?'water':'action');
+  const label=T(kind==='key'?'touchActionKey':
+    (kind==='water'?'touchActionWater':'touchAction'));
+  const badge=idx>=0?(idx+1)+'P':'';
+  const sig=lang+'|'+kind+'|'+badge;
+  if(sig===touchActionSig) return;
+  touchActionSig=sig;
+  document.getElementById('touchActionLabel').textContent=label;
+  document.getElementById('touchActionCat').textContent=badge;
+  btn.classList.toggle('has-key',kind==='key');
+  btn.classList.toggle('shooting',kind==='water');
+  btn.setAttribute('aria-label',idx>=0?
+    T('touchActionFor',{n:idx+1,label:label}):label);
+  btn.title=btn.getAttribute('aria-label');
+}
 document.getElementById('touchSwitch').addEventListener('click',()=>{
   if(mode==='practice') cycleCat();
 });
@@ -6933,7 +6988,7 @@ function sendGuestInput(){
     right:!!keys['KeyD']||!!keys['ArrowRight']||touch.right,
     jump:!!keys['KeyW']||!!keys['ArrowUp']||touch.jump,
     down:!!keys['KeyS']||!!keys['ArrowDown']||touch.down,
-    drop:!!keys['KeyF']||!!keys['Slash']
+    drop:!!keys['KeyF']||!!keys['Slash']||touch.drop
   };
   const key=JSON.stringify(mine);
   const now=performance.now();
@@ -7098,6 +7153,7 @@ function frame(now){
     }
   }
   const ds=displaySim();
+  refreshTouchAction();
   updateCamera(view,ds.cats,dt,false,ds.stage);
   const sel=(mode==='online'||mode==='practice')?myCatIndex():-1;
   drawScene(ctx,view,ds,sel,now/1000);
